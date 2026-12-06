@@ -15,5 +15,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Comprobar librerías locales
         run: test -f vendor/xlsx.full.min.js && test -f vendor/chart.umd.min.js && test -f vendor/jspdf.umd.min.js
+      - name: Empaquetar index.html para pruebas (copia de CI)
+        run: node tests/bundle.js index.html index.html
       - name: Pruebas
         run: npm test
