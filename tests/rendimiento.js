@@ -1,6 +1,10 @@
 const { JSDOM, VirtualConsole } = require('jsdom');
 const fs = require('fs');
-const html = fs.readFileSync(process.argv[2], 'utf8');
+const path = require('path');
+const html0 = fs.readFileSync(process.argv[2], 'utf8');
+// Inserta en línea los scripts locales (js/...) para que jsdom los ejecute.
+const html = html0.replace(/<script src="(js\/[^"]+)"><\/script>/g, (m, rel) =>
+  '<script>' + fs.readFileSync(path.join(path.dirname(process.argv[2]), rel), 'utf8') + '</script>');
 const N = parseInt(process.argv[3]||'50000', 10);
 const errors=[]; const vc=new VirtualConsole(); vc.on('jsdomError',e=>errors.push(String(e.message||e))); vc.on('error',e=>errors.push('console:'+e));
 const stubChart=function(){this.destroy=()=>{};this.toBase64Image=()=>'data:image/png;base64,AA==';this.update=()=>{};}; stubChart.getChart=()=>null;
@@ -18,7 +22,6 @@ const w=dom.window,d=w.document; const wait=ms=>new Promise(r=>setTimeout(r,ms))
   await wait(300);
   const base=w.generarDemo();
   const big=[]; const t0=Date.now();
-  // Una ráfaga masiva desde una sola IP externa + tráfico normal
   const start=new Date(2026,9,26,1,0,0).getTime();
   for(let i=0;i<N;i++){
     const r={...base[i%base.length]};
