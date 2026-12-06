@@ -23,4 +23,4 @@ Base: el archivo adjunto (SHA-256 7384627d575516813e0982162abe63161c6230f57746f5
 
 ## Requisito de despliegue
 
-- Mantener la carpeta `vendor/` con `xlsx.full.min.js`, `chart.umd.js` y `jspdf.umd.min.js` (los archivos que el cargador busca primero), o confiar en jsDelivr con SRI.
+- Mantener la carpeta `vendor/` con `xlsx.full.min.js`, `chart.umd.min.js` y `jspdf.umd.min.js` (los archivos que el cargador busca primero), o confiar en jsDelivr con SRI.
