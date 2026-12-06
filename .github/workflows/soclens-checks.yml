@@ -1,0 +1,38 @@
+name: SOC Lens checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax of JavaScript files
+        run: |
+          node --check js/libs.js
+          node --check js/app.js
+
+      - name: Security rules in index.html
+        run: |
+          set -e
+          # script-src must not allow unsafe-inline
+          if grep -o "script-src[^;]*" index.html | grep -q "unsafe-inline"; then
+            echo "ERROR: script-src allows unsafe-inline"; exit 1
+          fi
+          # no inline event handlers in the page markup
+          if grep -nE ' on[a-z]+="' index.html; then
+            echo "ERROR: inline event handler found in index.html"; exit 1
+          fi
+          # no inline <script> blocks without src
+          if grep -nE '<script>' index.html; then
+            echo "ERROR: inline script block found in index.html"; exit 1
+          fi
+          # referrer policy must be present
+          grep -q 'name="referrer" content="no-referrer"' index.html || { echo "ERROR: referrer policy missing"; exit 1; }
+          echo "Security checks passed"
