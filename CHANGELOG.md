@@ -1,26 +1,38 @@
-# SOC Lens · cambios respecto a v5.0
+# SOC Lens · changes from v5.0
 
-Base: el archivo adjunto (SHA-256 7384627d575516813e0982162abe63161c6230f57746f59bc65a61c07062f7cf).
+Base: the original attached file (SHA-256 7384627d575516813e0982162abe63161c6230f57746f59bc65a61c07062f7cf).
 
-## Seguridad
+## Security
 
-- Scripts inline movidos a `js/libs.js` (cargador de librerías) y `js/app.js` (aplicación). Mismo orden de ejecución, síncronos.
-- Eliminado el manejador en línea `onclick="window.print()"`. Ahora es un botón con `data-print` y un listener delegado en `js/app.js`.
-- CSP: `script-src` ya no permite `'unsafe-inline'`. Solo `'self'` y `https://cdn.jsdelivr.net`.
-- `style-src` mantiene `'unsafe-inline'`: la app usa atributos `style=` en muchas plantillas. Pendiente: migrar a clases CSS.
+- Inline scripts moved to `js/libs.js` (library loader) and `js/app.js` (application). Same execution order, synchronous.
+- Removed the inline handler `onclick="window.print()"`. The print button now uses `data-print` and a delegated listener in `js/app.js`.
+- CSP: `script-src` no longer allows `'unsafe-inline'`. Only `'self'` and `https://cdn.jsdelivr.net`.
+- `style-src` still allows `'unsafe-inline'`, because the app uses `style=` attributes in many templates. Pending: move these to CSS classes.
 
-## Pendiente (no incluido en esta versión)
+## Language (Spanish / English)
 
-- Revisar los puntos de inserción `innerHTML` que usan datos del archivo (usuario, IP, equipo, proceso). La revisión de esta versión fue parcial.
-- Revisar las heurísticas de detección (`detectBrute`, `detectSpray`, `detectLogins`, `detectEscalation`, `detectAnomalies`).
-- Mapa de campos y catálogo JSON (`soclens_catalog.json`, `soclens_field_map.json`) aún no integrados.
+- EN / ES button at the start of the top bar. The choice is saved in this browser (`soclens.v5.lang`).
+- Translates: the menu, tab titles, headings, buttons and the home page. The document title also changes.
+- Still in Spanish: findings, incidents, generated reports, toast messages, KPI labels, and paragraphs that mix text and bold markup (for example, "Privacy and limits"). These come from the analysis engine and will be translated in a later release.
 
-## Pruebas realizadas
+## Verification of this version
 
-- Sintaxis: `node --check` sobre `js/libs.js` y `js/app.js`: OK.
-- Navegador headless (Chromium): carga de la página, `loadDemo()` genera 8 KPIs, sin errores de CSP ni de JavaScript.
-- No probado: exportaciones (XLSX, PDF, Word), gráficos (Chart.js). Requieren `vendor/` o acceso a jsDelivr.
+- Full test suite (`tests/run-all.js`) against the packaged page: all tests pass.
+- Chromium (Playwright): language switch, persistence after reload, switching back to Spanish, English demo with translated tabs, no console errors.
+- Escaping review: `chips()` escapes with `esc()`, and `enlaces()` only inserts URL-encoded values.
 
-## Requisito de despliegue
+## Pending (not included in this version)
 
-- Mantener la carpeta `vendor/` con `xlsx.full.min.js`, `chart.umd.min.js` y `jspdf.umd.min.js` (los archivos que el cargador busca primero), o confiar en jsDelivr con SRI.
+- Review the `innerHTML` insertion points that use file data (user, IP, host, process). This version's review is partial.
+- Review the detection heuristics (`detectBrute`, `detectSpray`, `detectLogins`, `detectEscalation`, `detectAnomalies`).
+- Field map and JSON catalog (`soclens_catalog.json`, `soclens_field_map.json`) not yet integrated.
+
+## Tests performed
+
+- Syntax: `node --check` on `js/libs.js` and `js/app.js`: OK.
+- Headless Chromium: page loads, `loadDemo()` generates 8 KPIs, no CSP or JavaScript errors.
+- Not tested: exports (XLSX, PDF, Word) and charts (Chart.js). They require `vendor/` or access to jsDelivr.
+
+## Deployment requirement
+
+- Keep the `vendor/` folder with `xlsx.full.min.js`, `chart.umd.min.js` and `jspdf.umd.min.js` (the files the loader looks for first), or rely on jsDelivr with SRI.
