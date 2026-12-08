@@ -1,0 +1,1168 @@
+{
+  "source": "data/catalog/soclens_catalog.json + ATT&CK techniques and mitigations",
+  "status": "mechanical_crossref_pending_human_review",
+  "rules": [
+    {
+      "id": "MS-SENT-001",
+      "name": "Microsoft Sentinel - Rare Process Execution on Linux Endpoint",
+      "mitre_technique_raw": "T1059, T1204",
+      "techniques": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1021",
+              "name": "Restrict Web-Based Content"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1033",
+              "name": "Limit Software Installation"
+            },
+            {
+              "id": "M1038",
+              "name": "Execution Prevention"
+            },
+            {
+              "id": "M1040",
+              "name": "Behavior Prevention on Endpoint"
+            },
+            {
+              "id": "M1042",
+              "name": "Disable or Remove Feature or Program"
+            },
+            {
+              "id": "M1045",
+              "name": "Code Signing"
+            },
+            {
+              "id": "M1047",
+              "name": "Audit"
+            },
+            {
+              "id": "M1049",
+              "name": "Antivirus/Antimalware"
+            }
+          ]
+        },
+        {
+          "id": "T1204",
+          "name": "User Execution",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1021",
+              "name": "Restrict Web-Based Content"
+            },
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1033",
+              "name": "Limit Software Installation"
+            },
+            {
+              "id": "M1038",
+              "name": "Execution Prevention"
+            },
+            {
+              "id": "M1040",
+              "name": "Behavior Prevention on Endpoint"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Isolate suspicious hosts if unauthorized binaries or reverse-shell arguments are observed, revoke exposed credentials, and audit command history.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "MS-SENT-002",
+      "name": "Microsoft Sentinel - Entra ID Sign-In From Tor Exit Node",
+      "mitre_technique_raw": "T1078.004, T1090.003",
+      "techniques": [
+        {
+          "id": "T1078.004",
+          "name": "Cloud Accounts",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1015",
+              "name": "Active Directory Configuration"
+            },
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        },
+        {
+          "id": "T1090.003",
+          "name": "Multi-hop Proxy",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1037",
+              "name": "Filter Network Traffic"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Block sign-in via Conditional Access if unauthorized, force session revocation and password reset, and audit mailbox/app consent changes.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "MS-SENT-003",
+      "name": "Microsoft Sentinel - Multiple Failed Logins Followed by Success (Anomalous Authentication)",
+      "mitre_technique_raw": "T1110.003, T1078.004",
+      "techniques": [
+        {
+          "id": "T1110.003",
+          "name": "Password Spraying",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        },
+        {
+          "id": "T1078.004",
+          "name": "Cloud Accounts",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1015",
+              "name": "Active Directory Configuration"
+            },
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Reset user credentials, revoke active refresh tokens, enforce phishing-resistant MFA, and block malicious source IPs.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "MS-SENT-004",
+      "name": "Microsoft Sentinel - Azure Key Vault Secret or Certificate Access Spike",
+      "mitre_technique_raw": "T1555.006, T1528",
+      "techniques": [
+        {
+          "id": "T1555.006",
+          "name": "Cloud Secrets Management Stores",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            }
+          ]
+        },
+        {
+          "id": "T1528",
+          "name": "Steal Application Access Token",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1021",
+              "name": "Restrict Web-Based Content"
+            },
+            {
+              "id": "M1047",
+              "name": "Audit"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Rotate accessed secrets/keys/certificates if unauthorized, disable compromised service principal credentials, and review downstream cloud resource usage.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "SPLK-ES-001",
+      "name": "Splunk ES - Detect Excessive Failed SSH Logins From External Source",
+      "mitre_technique_raw": "T1110.001, T1021.004",
+      "techniques": [
+        {
+          "id": "T1110.001",
+          "name": "Password Guessing",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            },
+            {
+              "id": "M1051",
+              "name": "Update Software"
+            }
+          ]
+        },
+        {
+          "id": "T1021.004",
+          "name": "SSH",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1042",
+              "name": "Disable or Remove Feature or Program"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Block offending source IPs at perimeter firewalls, enforce key-based authentication with fail2ban/rate limiting, and audit targeted accounts.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "SPLK-ES-002",
+      "name": "Splunk ES - Windows Scheduled Task Created via Schtasks Utility",
+      "mitre_technique_raw": "T1053.005",
+      "techniques": [
+        {
+          "id": "T1053.005",
+          "name": "Scheduled Task",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1028",
+              "name": "Operating System Configuration"
+            },
+            {
+              "id": "M1047",
+              "name": "Audit"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Remove unauthorized scheduled tasks, inspect referenced scripts/binaries, and check the host for lateral movement or persistence artifacts.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "SPLK-ES-003",
+      "name": "Splunk ES - Suspicious Outbound Connection to Rare Destination Domain",
+      "mitre_technique_raw": "T1071.001, T1041",
+      "techniques": [
+        {
+          "id": "T1071.001",
+          "name": "Web Protocols",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1037",
+              "name": "Filter Network Traffic"
+            }
+          ]
+        },
+        {
+          "id": "T1041",
+          "name": "Exfiltration Over C2 Channel",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1057",
+              "name": "Data Loss Prevention"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Block suspicious domains/IPs at proxy or firewall controls, scan source endpoints, and investigate potential data staging or C2 beaconing.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "SPLK-ES-004",
+      "name": "Splunk ES - LSASS Memory Access by Non-System Process",
+      "mitre_technique_raw": "T1003.001",
+      "techniques": [
+        {
+          "id": "T1003.001",
+          "name": "LSASS Memory",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1025",
+              "name": "Privileged Process Integrity"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1028",
+              "name": "Operating System Configuration"
+            },
+            {
+              "id": "M1040",
+              "name": "Behavior Prevention on Endpoint"
+            },
+            {
+              "id": "M1043",
+              "name": "Credential Access Protection"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Isolate the endpoint immediately, terminate unauthorized source processes, rotate exposed credentials/Kerberos tickets, and conduct credential compromise scoping.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "QRADAR-001",
+      "name": "IBM QRadar - Multiple Authentication Failures Followed by Success",
+      "mitre_technique_raw": "T1110, T1078",
+      "techniques": [
+        {
+          "id": "T1110",
+          "name": "Brute Force",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1013",
+              "name": "Application Developer Guidance"
+            },
+            {
+              "id": "M1015",
+              "name": "Active Directory Configuration"
+            },
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Disable or reset the potentially compromised account, block abusive source IPs, and verify subsequent session activity.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "QRADAR-002",
+      "name": "IBM QRadar - High Volume Outbound Traffic to External Destination",
+      "mitre_technique_raw": "T1048, T1041",
+      "techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1022",
+              "name": "Restrict File and Directory Permissions"
+            },
+            {
+              "id": "M1030",
+              "name": "Network Segmentation"
+            },
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1037",
+              "name": "Filter Network Traffic"
+            },
+            {
+              "id": "M1057",
+              "name": "Data Loss Prevention"
+            }
+          ]
+        },
+        {
+          "id": "T1041",
+          "name": "Exfiltration Over C2 Channel",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1057",
+              "name": "Data Loss Prevention"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Throttle or block unauthorized external transfers at firewall/proxy gateways and investigate the source host for staging or exfiltration activity.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "QRADAR-003",
+      "name": "IBM QRadar - Firewall Policy or Security Group Modification Activity",
+      "mitre_technique_raw": "T1562.004",
+      "techniques": [
+        {
+          "id": "T1562.004",
+          "name": "Disable or Modify System Firewall",
+          "status": "revoked",
+          "replaced_by": "T1686",
+          "official_mitigations": []
+        }
+      ],
+      "original_response_text": "Revert unauthorized firewall changes immediately, audit administrative access on the device, and check for newly permitted inbound/outbound traffic.",
+      "review": "pending_human_review",
+      "issues": [
+        "T1562.004 revocada; reemplazada por T1686"
+      ]
+    },
+    {
+      "id": "GSECOPS-001",
+      "name": "Google SecOps - Suspicious PowerShell Encoded Command Execution",
+      "mitre_technique_raw": "T1059.001, T1027.010",
+      "techniques": [
+        {
+          "id": "T1059.001",
+          "name": "PowerShell",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1038",
+              "name": "Execution Prevention"
+            },
+            {
+              "id": "M1042",
+              "name": "Disable or Remove Feature or Program"
+            },
+            {
+              "id": "M1045",
+              "name": "Code Signing"
+            },
+            {
+              "id": "M1049",
+              "name": "Antivirus/Antimalware"
+            }
+          ]
+        },
+        {
+          "id": "T1027.010",
+          "name": "Command Obfuscation",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1040",
+              "name": "Behavior Prevention on Endpoint"
+            },
+            {
+              "id": "M1049",
+              "name": "Antivirus/Antimalware"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Terminate malicious PowerShell processes, isolate compromised hosts if payload activity is confirmed, and remediate entry vectors.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "GSECOPS-002",
+      "name": "Google SecOps - Multiple Failed Logins Followed by Successful User Login",
+      "mitre_technique_raw": "T1110, T1078",
+      "techniques": [
+        {
+          "id": "T1110",
+          "name": "Brute Force",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1013",
+              "name": "Application Developer Guidance"
+            },
+            {
+              "id": "M1015",
+              "name": "Active Directory Configuration"
+            },
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Reset credentials, revoke active sessions, verify MFA enrollment integrity, and inspect post-login actions.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "GSECOPS-003",
+      "name": "Google SecOps - Outbound Connection to Rare External IP Across Environment",
+      "mitre_technique_raw": "T1071, T1571",
+      "techniques": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1037",
+              "name": "Filter Network Traffic"
+            }
+          ]
+        },
+        {
+          "id": "T1571",
+          "name": "Non-Standard Port",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1030",
+              "name": "Network Segmentation"
+            },
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Block suspicious destination IPs if malicious or unapproved, isolate affected hosts, and hunt for related C2 indicators.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "ELAST-001",
+      "name": "Elastic Security - Suspicious Child Process of Office Application",
+      "mitre_technique_raw": "T1204.002, T1059.001, T1059.003",
+      "techniques": [
+        {
+          "id": "T1204.002",
+          "name": "Malicious File",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1038",
+              "name": "Execution Prevention"
+            },
+            {
+              "id": "M1040",
+              "name": "Behavior Prevention on Endpoint"
+            }
+          ]
+        },
+        {
+          "id": "T1059.001",
+          "name": "PowerShell",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1038",
+              "name": "Execution Prevention"
+            },
+            {
+              "id": "M1042",
+              "name": "Disable or Remove Feature or Program"
+            },
+            {
+              "id": "M1045",
+              "name": "Code Signing"
+            },
+            {
+              "id": "M1049",
+              "name": "Antivirus/Antimalware"
+            }
+          ]
+        },
+        {
+          "id": "T1059.003",
+          "name": "Windows Command Shell",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1038",
+              "name": "Execution Prevention"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Kill the spawned process tree, quarantine suspicious documents/attachments, isolate the host if post-exploitation occurs, and review email/web gateway logs.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "ELAST-002",
+      "name": "Elastic Security - Web Server High Error Rate Spike (Potential Scanning or Exploitation)",
+      "mitre_technique_raw": "T1595.002, T1190",
+      "techniques": [
+        {
+          "id": "T1595.002",
+          "name": "Vulnerability Scanning",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1056",
+              "name": "Pre-compromise"
+            }
+          ]
+        },
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1016",
+              "name": "Vulnerability Scanning"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1030",
+              "name": "Network Segmentation"
+            },
+            {
+              "id": "M1035",
+              "name": "Limit Access to Resource Over Network"
+            },
+            {
+              "id": "M1037",
+              "name": "Filter Network Traffic"
+            },
+            {
+              "id": "M1048",
+              "name": "Application Isolation and Sandboxing"
+            },
+            {
+              "id": "M1050",
+              "name": "Exploit Protection"
+            },
+            {
+              "id": "M1051",
+              "name": "Update Software"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Rate-limit or block aggressive scanning source IPs at WAF/edge controls and patch any exposed endpoints identified in probes.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "ELAST-003",
+      "name": "Elastic Security - Linux Cron Job Modification or Creation",
+      "mitre_technique_raw": "T1053.003",
+      "techniques": [
+        {
+          "id": "T1053.003",
+          "name": "Cron",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1047",
+              "name": "Audit"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Remove unauthorized cron jobs, audit modified scripts/binaries, and check for additional persistence mechanisms on the host.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "EXB-001",
+      "name": "Exabeam - Anomalous Authentication After Multiple Failures (Rule Logic Reference)",
+      "mitre_technique_raw": "T1110, T1078",
+      "techniques": [
+        {
+          "id": "T1110",
+          "name": "Brute Force",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1013",
+              "name": "Application Developer Guidance"
+            },
+            {
+              "id": "M1015",
+              "name": "Active Directory Configuration"
+            },
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Reset user credentials, revoke active sessions, and verify whether anomalous lateral movement or data access followed.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "EXB-002",
+      "name": "Exabeam - Privilege Escalation / Admin Group Addition Alert Logic",
+      "mitre_technique_raw": "T1098, T1078",
+      "techniques": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1022",
+              "name": "Restrict File and Directory Permissions"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1028",
+              "name": "Operating System Configuration"
+            },
+            {
+              "id": "M1030",
+              "name": "Network Segmentation"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1042",
+              "name": "Disable or Remove Feature or Program"
+            }
+          ]
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1013",
+              "name": "Application Developer Guidance"
+            },
+            {
+              "id": "M1015",
+              "name": "Active Directory Configuration"
+            },
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1026",
+              "name": "Privileged Account Management"
+            },
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Remove unauthorized group memberships immediately, audit privileged actions taken by target_user, and review identity provider logs.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "FSIEM-001",
+      "name": "FortiSIEM - Repeated Authentication Failures From Single Source",
+      "mitre_technique_raw": "T1110.001",
+      "techniques": [
+        {
+          "id": "T1110.001",
+          "name": "Password Guessing",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1027",
+              "name": "Password Policies"
+            },
+            {
+              "id": "M1032",
+              "name": "Multi-factor Authentication"
+            },
+            {
+              "id": "M1036",
+              "name": "Account Use Policies"
+            },
+            {
+              "id": "M1051",
+              "name": "Update Software"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Block malicious source IPs via FortiGate/firewall policy or NAC, unlock/reset affected accounts as needed, and review authentication logs.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "FSIEM-002",
+      "name": "FortiSIEM - Firewall Configuration or Policy Change Detected",
+      "mitre_technique_raw": "T1562.004",
+      "techniques": [
+        {
+          "id": "T1562.004",
+          "name": "Disable or Modify System Firewall",
+          "status": "revoked",
+          "replaced_by": "T1686",
+          "official_mitigations": []
+        }
+      ],
+      "original_response_text": "Roll back unauthorized rule changes, rotate device administrative credentials, and inspect traffic flows impacted by the change.",
+      "review": "pending_human_review",
+      "issues": [
+        "T1562.004 revocada; reemplazada por T1686"
+      ]
+    },
+    {
+      "id": "ZSC-001",
+      "name": "Zscaler (SIEM Log Analysis) - High Volume Data Upload to Uncategorized or Personal Cloud Storage",
+      "mitre_technique_raw": "T1567.002",
+      "techniques": [
+        {
+          "id": "T1567.002",
+          "name": "Exfiltration to Cloud Storage",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1021",
+              "name": "Restrict Web-Based Content"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Enforce Zscaler URL/DLP policy blocks on unauthorized destinations, investigate potential sensitive data exposure, and notify data owners.",
+      "review": "pending_human_review",
+      "issues": []
+    },
+    {
+      "id": "ZSC-002",
+      "name": "Zscaler (SIEM Log Analysis) - Repeated Blocked Access to Newly Registered Domains (NRD)",
+      "mitre_technique_raw": "T1566.002, T1071.001",
+      "techniques": [
+        {
+          "id": "T1566.002",
+          "name": "Spearphishing Link",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1017",
+              "name": "User Training"
+            },
+            {
+              "id": "M1018",
+              "name": "User Account Management"
+            },
+            {
+              "id": "M1021",
+              "name": "Restrict Web-Based Content"
+            },
+            {
+              "id": "M1047",
+              "name": "Audit"
+            },
+            {
+              "id": "M1054",
+              "name": "Software Configuration"
+            }
+          ]
+        },
+        {
+          "id": "T1071.001",
+          "name": "Web Protocols",
+          "status": "current",
+          "official_mitigations": [
+            {
+              "id": "M1031",
+              "name": "Network Intrusion Prevention"
+            },
+            {
+              "id": "M1037",
+              "name": "Filter Network Traffic"
+            }
+          ]
+        }
+      ],
+      "original_response_text": "Maintain block enforcement in Zscaler ZIA policy, scan endpoints for compromise indicators, and conduct targeted user awareness follow-up if needed.",
+      "review": "pending_human_review",
+      "issues": []
+    }
+  ]
+}

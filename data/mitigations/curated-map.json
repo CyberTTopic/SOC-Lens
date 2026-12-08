@@ -1,0 +1,749 @@
+{
+  "SL-ATT-001": {
+    "attack_technique_ids": [
+      "T1110.001"
+    ],
+    "d3fend_countermeasures": [
+      "Account Locking",
+      "Authentication Event Thresholding",
+      "Multi-factor Authentication"
+    ],
+    "nist_800_53_controls": [
+      "AC-7",
+      "IA-5",
+      "AU-6"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-002": {
+    "attack_technique_ids": [
+      "T1110.003"
+    ],
+    "d3fend_countermeasures": [
+      "Authentication Event Thresholding",
+      "Multi-factor Authentication"
+    ],
+    "nist_800_53_controls": [
+      "AC-7",
+      "IA-2",
+      "SI-4"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-003": {
+    "attack_technique_ids": [
+      "T1078"
+    ],
+    "d3fend_countermeasures": [
+      "Multi-factor Authentication",
+      "Credential Compromise Scope Analysis"
+    ],
+    "nist_800_53_controls": [
+      "IA-2",
+      "AC-17",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2013-02-008",
+      "CAR-2013-02-012",
+      "CAR-2013-05-003",
+      "CAR-2013-05-005",
+      "CAR-2013-10-001"
+    ]
+  },
+  "SL-ATT-004": {
+    "attack_technique_ids": [
+      "T1021.001"
+    ],
+    "d3fend_countermeasures": [
+      "User Account Permissions",
+      "Local Account Monitoring"
+    ],
+    "nist_800_53_controls": [
+      "AC-6",
+      "AC-17",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-003",
+      "CAR-2013-04-002",
+      "CAR-2013-05-003",
+      "CAR-2013-05-005",
+      "CAR-2013-07-001",
+      "CAR-2013-07-002",
+      "CAR-2013-10-001",
+      "CAR-2014-05-001",
+      "CAR-2014-11-004",
+      "CAR-2014-11-006",
+      "CAR-2016-04-005"
+    ]
+  },
+  "SL-ATT-005": {
+    "attack_technique_ids": [
+      "T1059.001"
+    ],
+    "d3fend_countermeasures": [
+      "Process Spawn Analysis",
+      "Process Lineage Analysis",
+      "Executable Allowlisting"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-3",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2013-02-003",
+      "CAR-2013-04-002",
+      "CAR-2014-04-003",
+      "CAR-2014-11-002",
+      "CAR-2014-11-004",
+      "CAR-2021-01-002"
+    ]
+  },
+  "SL-ATT-006": {
+    "attack_technique_ids": [
+      "T1105"
+    ],
+    "d3fend_countermeasures": [
+      "Executable Allowlisting",
+      "File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-3",
+      "SC-7"
+    ],
+    "car_analytics": [
+      "CAR-2013-07-001",
+      "CAR-2021-05-005",
+      "CAR-2021-05-006",
+      "CAR-2021-05-007"
+    ]
+  },
+  "SL-ATT-007": {
+    "attack_technique_ids": [
+      "T1490"
+    ],
+    "d3fend_countermeasures": [
+      "Process Spawn Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CP-9",
+      "CP-10",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2021-01-009",
+      "CAR-2021-05-003"
+    ]
+  },
+  "SL-ATT-008": {
+    "attack_technique_ids": [
+      "T1098"
+    ],
+    "d3fend_countermeasures": [
+      "Domain Account Monitoring",
+      "User Account Permissions"
+    ],
+    "nist_800_53_controls": [
+      "AC-2",
+      "AC-6",
+      "AU-2"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002"
+    ]
+  },
+  "SL-ATT-009": {
+    "attack_technique_ids": [
+      "T1053.005"
+    ],
+    "d3fend_countermeasures": [
+      "Scheduled Job Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-4",
+      "AU-12"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-002",
+      "CAR-2013-04-002",
+      "CAR-2013-05-004",
+      "CAR-2013-08-001",
+      "CAR-2015-04-001",
+      "CAR-2015-04-002",
+      "CAR-2020-09-001",
+      "CAR-2021-12-001"
+    ]
+  },
+  "SL-ATT-010": {
+    "attack_technique_ids": [
+      "T1003.001"
+    ],
+    "d3fend_countermeasures": [
+      "Credential Hardening",
+      "Credential Rotation"
+    ],
+    "nist_800_53_controls": [
+      "IA-5",
+      "SI-3",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2013-07-001",
+      "CAR-2019-04-004",
+      "CAR-2019-07-002",
+      "CAR-2019-08-001",
+      "CAR-2019-08-002",
+      "CAR-2020-05-001",
+      "CAR-2021-05-011"
+    ]
+  },
+  "SL-ATT-011": {
+    "attack_technique_ids": [
+      "T1685.005"
+    ],
+    "d3fend_countermeasures": [
+      "File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "AU-9",
+      "AU-6",
+      "AU-12"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-012": {
+    "attack_technique_ids": [
+      "T1685"
+    ],
+    "d3fend_countermeasures": [
+      "Process Analysis"
+    ],
+    "nist_800_53_controls": [
+      "SI-3",
+      "SI-4",
+      "CM-7"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-013": {
+    "attack_technique_ids": [
+      "T1136.001"
+    ],
+    "d3fend_countermeasures": [
+      "Local Account Monitoring",
+      "User Account Permissions"
+    ],
+    "nist_800_53_controls": [
+      "AC-2",
+      "AU-2"
+    ],
+    "car_analytics": [
+      "CAR-2021-05-010"
+    ]
+  },
+  "SL-ATT-014": {
+    "attack_technique_ids": [
+      "T1204.002"
+    ],
+    "d3fend_countermeasures": [
+      "Process Lineage Analysis",
+      "Process Spawn Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-3",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2021-05-002"
+    ]
+  },
+  "SL-ATT-015": {
+    "attack_technique_ids": [
+      "T1046",
+      "T1595"
+    ],
+    "d3fend_countermeasures": [
+      "Network Traffic Analysis",
+      "Network Traffic Filtering"
+    ],
+    "nist_800_53_controls": [
+      "SC-7",
+      "SI-4",
+      "RA-5"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2021-01-001"
+    ]
+  },
+  "SL-ATT-016": {
+    "attack_technique_ids": [
+      "T1053.003"
+    ],
+    "d3fend_countermeasures": [
+      "Scheduled Job Analysis",
+      "System File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-3",
+      "AU-2",
+      "CM-5"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-002",
+      "CAR-2013-04-002",
+      "CAR-2013-05-004",
+      "CAR-2013-08-001",
+      "CAR-2015-04-001",
+      "CAR-2015-04-002",
+      "CAR-2020-09-001",
+      "CAR-2021-12-001"
+    ]
+  },
+  "SL-ATT-017": {
+    "attack_technique_ids": [
+      "T1047"
+    ],
+    "d3fend_countermeasures": [
+      "Process Spawn Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2014-11-007",
+      "CAR-2014-12-001",
+      "CAR-2016-03-002"
+    ]
+  },
+  "SL-ATT-018": {
+    "attack_technique_ids": [
+      "T1218.010"
+    ],
+    "d3fend_countermeasures": [
+      "Executable Allowlisting",
+      "Process Spawn Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "CM-14",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2014-03-006",
+      "CAR-2019-04-002",
+      "CAR-2019-04-003",
+      "CAR-2020-11-009",
+      "CAR-2020-11-010"
+    ]
+  },
+  "SL-ATT-019": {
+    "attack_technique_ids": [
+      "T1218.005"
+    ],
+    "d3fend_countermeasures": [
+      "Executable Allowlisting",
+      "Network Traffic Filtering"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SC-7"
+    ],
+    "car_analytics": [
+      "CAR-2014-03-006",
+      "CAR-2019-04-002",
+      "CAR-2019-04-003",
+      "CAR-2020-11-009",
+      "CAR-2020-11-010"
+    ]
+  },
+  "SL-ATT-020": {
+    "attack_technique_ids": [
+      "T1197"
+    ],
+    "d3fend_countermeasures": [
+      "Network Traffic Analysis",
+      "Executable Allowlisting"
+    ],
+    "nist_800_53_controls": [
+      "SC-7",
+      "CM-7"
+    ],
+    "car_analytics": [
+      "CAR-2021-05-004",
+      "CAR-2021-05-005"
+    ]
+  },
+  "SL-ATT-021": {
+    "attack_technique_ids": [
+      "T1569.002"
+    ],
+    "d3fend_countermeasures": [
+      "Network Traffic Analysis",
+      "Local Account Monitoring"
+    ],
+    "nist_800_53_controls": [
+      "AC-6",
+      "AC-17",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2014-02-001",
+      "CAR-2014-03-005",
+      "CAR-2021-05-012"
+    ]
+  },
+  "SL-ATT-022": {
+    "attack_technique_ids": [
+      "T1543.003"
+    ],
+    "d3fend_countermeasures": [
+      "Service Binary Verification",
+      "Service Dependency Mapping"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "CM-3",
+      "AU-2"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-002",
+      "CAR-2013-04-002",
+      "CAR-2013-09-005",
+      "CAR-2014-02-001",
+      "CAR-2014-03-005",
+      "CAR-2014-05-002"
+    ]
+  },
+  "SL-ATT-023": {
+    "attack_technique_ids": [
+      "T1003.003"
+    ],
+    "d3fend_countermeasures": [
+      "Credential Hardening",
+      "Credential Rotation"
+    ],
+    "nist_800_53_controls": [
+      "IA-5",
+      "AC-6",
+      "AU-2"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2013-07-001",
+      "CAR-2019-04-004",
+      "CAR-2019-07-002",
+      "CAR-2019-08-001",
+      "CAR-2019-08-002",
+      "CAR-2020-05-001",
+      "CAR-2021-05-011"
+    ]
+  },
+  "SL-ATT-024": {
+    "attack_technique_ids": [
+      "T1003.002"
+    ],
+    "d3fend_countermeasures": [
+      "Credential Hardening",
+      "Credential Rotation"
+    ],
+    "nist_800_53_controls": [
+      "IA-5",
+      "AC-6",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2013-07-001",
+      "CAR-2019-04-004",
+      "CAR-2019-07-002",
+      "CAR-2019-08-001",
+      "CAR-2019-08-002",
+      "CAR-2020-05-001",
+      "CAR-2021-05-011"
+    ]
+  },
+  "SL-ATT-025": {
+    "attack_technique_ids": [
+      "T1087.002"
+    ],
+    "d3fend_countermeasures": [
+      "Domain Account Monitoring"
+    ],
+    "nist_800_53_controls": [
+      "AC-2",
+      "AU-2",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2016-03-001"
+    ]
+  },
+  "SL-ATT-026": {
+    "attack_technique_ids": [
+      "T1136.002"
+    ],
+    "d3fend_countermeasures": [
+      "Domain Account Monitoring",
+      "User Account Permissions"
+    ],
+    "nist_800_53_controls": [
+      "AC-2",
+      "AU-2",
+      "AU-12"
+    ],
+    "car_analytics": [
+      "CAR-2021-05-010"
+    ]
+  },
+  "SL-ATT-027": {
+    "attack_technique_ids": [
+      "T1558.003"
+    ],
+    "d3fend_countermeasures": [
+      "Credential Hardening",
+      "Credential Rotation"
+    ],
+    "nist_800_53_controls": [
+      "IA-5",
+      "AC-2",
+      "AU-2"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-028": {
+    "attack_technique_ids": [
+      "T1486"
+    ],
+    "d3fend_countermeasures": [
+      "File Analysis",
+      "Process Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CP-9",
+      "CP-10",
+      "SI-3"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-029": {
+    "attack_technique_ids": [
+      "T1547.001"
+    ],
+    "d3fend_countermeasures": [
+      "System File Analysis",
+      "Process Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-3",
+      "CM-7",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-002",
+      "CAR-2013-03-001",
+      "CAR-2020-05-003",
+      "CAR-2021-11-002",
+      "CAR-2021-12-002"
+    ]
+  },
+  "SL-ATT-030": {
+    "attack_technique_ids": [
+      "T1021.002"
+    ],
+    "d3fend_countermeasures": [
+      "Network Traffic Analysis",
+      "Local Account Monitoring"
+    ],
+    "nist_800_53_controls": [
+      "AC-6",
+      "AC-17",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-003",
+      "CAR-2013-04-002",
+      "CAR-2013-05-003",
+      "CAR-2013-05-005",
+      "CAR-2013-07-001",
+      "CAR-2013-07-002",
+      "CAR-2013-10-001",
+      "CAR-2014-05-001",
+      "CAR-2014-11-004",
+      "CAR-2014-11-006",
+      "CAR-2016-04-005"
+    ]
+  },
+  "SL-ATT-031": {
+    "attack_technique_ids": [
+      "T1041"
+    ],
+    "d3fend_countermeasures": [
+      "Network Traffic Analysis",
+      "Network Traffic Filtering"
+    ],
+    "nist_800_53_controls": [
+      "SC-7",
+      "SI-4",
+      "AU-6"
+    ],
+    "car_analytics": []
+  },
+  "SL-ATT-032": {
+    "attack_technique_ids": [
+      "T1560.001"
+    ],
+    "d3fend_countermeasures": [
+      "Process Spawn Analysis",
+      "File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "AU-6",
+      "SI-4",
+      "SC-7"
+    ],
+    "car_analytics": [
+      "CAR-2013-07-005"
+    ]
+  },
+  "SL-ATT-033": {
+    "attack_technique_ids": [
+      "T1098.004"
+    ],
+    "d3fend_countermeasures": [
+      "Local Account Monitoring",
+      "File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "AC-2",
+      "AU-6",
+      "SI-7"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002"
+    ]
+  },
+  "SL-ATT-034": {
+    "attack_technique_ids": [
+      "T1548.003"
+    ],
+    "d3fend_countermeasures": [
+      "User Account Permissions",
+      "File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "AC-6",
+      "CM-5",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2013-10-002",
+      "CAR-2019-04-001",
+      "CAR-2021-01-008",
+      "CAR-2021-02-002"
+    ]
+  },
+  "SL-ATT-035": {
+    "attack_technique_ids": [
+      "T1547.006"
+    ],
+    "d3fend_countermeasures": [
+      "Executable Allowlisting",
+      "Process Spawn Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-3",
+      "SI-4"
+    ],
+    "car_analytics": [
+      "CAR-2013-01-002",
+      "CAR-2013-03-001",
+      "CAR-2020-05-003",
+      "CAR-2021-11-002",
+      "CAR-2021-12-002"
+    ]
+  },
+  "SL-ATT-036": {
+    "attack_technique_ids": [
+      "T1553.001"
+    ],
+    "d3fend_countermeasures": [
+      "Executable Allowlisting",
+      "File Analysis"
+    ],
+    "nist_800_53_controls": [
+      "CM-7",
+      "SI-3",
+      "AU-6"
+    ],
+    "car_analytics": [
+      "CAR-2021-05-001"
+    ]
+  },
+  "SL-ATT-037": {
+    "attack_technique_ids": [
+      "T1548.006"
+    ],
+    "d3fend_countermeasures": [
+      "User Account Permissions",
+      "Local Account Monitoring"
+    ],
+    "nist_800_53_controls": [
+      "AC-6",
+      "AU-6",
+      "CM-5"
+    ],
+    "car_analytics": [
+      "CAR-2013-10-002",
+      "CAR-2019-04-001",
+      "CAR-2021-01-008",
+      "CAR-2021-02-002"
+    ]
+  },
+  "SL-ATT-038": {
+    "attack_technique_ids": [
+      "T1098"
+    ],
+    "d3fend_countermeasures": [
+      "File Analysis",
+      "Local Account Monitoring"
+    ],
+    "nist_800_53_controls": [
+      "AC-2",
+      "AU-6",
+      "SI-7"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002"
+    ]
+  },
+  "SL-ATT-039": {
+    "attack_technique_ids": [
+      "T1046",
+      "T1595"
+    ],
+    "d3fend_countermeasures": [
+      "Network Traffic Analysis",
+      "Network Traffic Filtering"
+    ],
+    "nist_800_53_controls": [
+      "SC-7",
+      "SI-4",
+      "RA-5"
+    ],
+    "car_analytics": [
+      "CAR-2013-04-002",
+      "CAR-2021-01-001"
+    ]
+  }
+}

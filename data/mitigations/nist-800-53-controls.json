@@ -1,0 +1,114 @@
+{
+  "source": {
+    "repo": "usnistgov/oscal-content",
+    "publication": "NIST SP 800-53 Rev. 5",
+    "license": "Public domain (LICENSE.md: CC0 1.0 worldwide waiver)"
+  },
+  "controls": {
+    "AC-17": {
+      "id": "AC-17",
+      "title": "Remote Access",
+      "statement": "Establish and document usage restrictions, configuration/connection requirements, and implementation guidance for each type of remote access allowed; and Authorize each type of remote access to the system prior to allowing such connections."
+    },
+    "AC-2": {
+      "id": "AC-2",
+      "title": "Account Management",
+      "statement": "Define and document the types of accounts allowed and specifically prohibited for use within the system; Assign account managers; Require [parámetro ac-02_odp.01] for group and role membership; Specify: Authorized users of the system; Group and role membership; and Access authorizations (i.e., privileges) and [parámetro ac-02_odp.02] for each account; Require approvals by [parámetro ac-02_odp.03] for requests to create accounts; Create, enable, modify, disable, and remove accounts in accordance with [parámetro ac-02_odp.04]; Monitor the use of accounts; Notify account managers and [parámetro ac-02_odp.05] within: [parámetro ac-02_odp.06] when accounts are no longer required; [parámetro ac-02_odp.07] when users are terminated or transferred; and [parámetro ac-02_odp.08] when system usage or need-to-know changes for an individual; Authorize access to the system based on: A valid access authorization; Intended system usage; and [parámetro ac-02_odp.09]; Review accounts for compliance with account management requirements [parámetro ac-02_odp.10]; Establish and implement a process for changing shared or group account authenticators (if deployed) when individuals are removed from the group; and Align account management processes with personnel termination and transfer processes."
+    },
+    "AC-6": {
+      "id": "AC-6",
+      "title": "Least Privilege",
+      "statement": "Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks."
+    },
+    "AC-7": {
+      "id": "AC-7",
+      "title": "Unsuccessful Logon Attempts",
+      "statement": "Enforce a limit of [parámetro ac-07_odp.01] consecutive invalid logon attempts by a user during a [parámetro ac-07_odp.02] ; and Automatically [parámetro ac-07_odp.03] when the maximum number of unsuccessful attempts is exceeded."
+    },
+    "AU-12": {
+      "id": "AU-12",
+      "title": "Audit Record Generation",
+      "statement": "Provide audit record generation capability for the event types the system is capable of auditing as defined in [AU-2a](#au-2_smt.a) on [parámetro au-12_odp.01]; Allow [parámetro au-12_odp.02] to select the event types that are to be logged by specific components of the system; and Generate audit records for the event types defined in [AU-2c](#au-2_smt.c) that include the audit record content defined in [AU-3](#au-3)."
+    },
+    "AU-2": {
+      "id": "AU-2",
+      "title": "Event Logging",
+      "statement": "Identify the types of events that the system is capable of logging in support of the audit function: [parámetro au-02_odp.01]; Coordinate the event logging function with other organizational entities requiring audit-related information to guide and inform the selection criteria for events to be logged; Specify the following event types for logging within the system: [parámetro au-2_prm_2]; Provide a rationale for why the event types selected for logging are deemed to be adequate to support after-the-fact investigations of incidents; and Review and update the event types selected for logging [parámetro au-02_odp.04]."
+    },
+    "AU-6": {
+      "id": "AU-6",
+      "title": "Audit Record Review, Analysis, and Reporting",
+      "statement": "Review and analyze system audit records [parámetro au-06_odp.01] for indications of [parámetro au-06_odp.02] and the potential impact of the inappropriate or unusual activity; Report findings to [parámetro au-06_odp.03] ; and Adjust the level of audit record review, analysis, and reporting within the system when there is a change in risk based on law enforcement information, intelligence information, or other credible sources of information."
+    },
+    "AU-9": {
+      "id": "AU-9",
+      "title": "Protection of Audit Information",
+      "statement": "Protect audit information and audit logging tools from unauthorized access, modification, and deletion; and Alert [parámetro au-09_odp] upon detection of unauthorized access, modification, or deletion of audit information."
+    },
+    "CM-14": {
+      "id": "CM-14",
+      "title": "Signed Components",
+      "statement": "Prevent the installation of [parámetro cm-14_prm_1] without verification that the component has been digitally signed using a certificate that is recognized and approved by the organization."
+    },
+    "CM-3": {
+      "id": "CM-3",
+      "title": "Configuration Change Control",
+      "statement": "Determine and document the types of changes to the system that are configuration-controlled; Review proposed configuration-controlled changes to the system and approve or disapprove such changes with explicit consideration for security and privacy impact analyses; Document configuration change decisions associated with the system; Implement approved configuration-controlled changes to the system; Retain records of configuration-controlled changes to the system for [parámetro cm-03_odp.01]; Monitor and review activities associated with configuration-controlled changes to the system; and Coordinate and provide oversight for configuration change control activities through [parámetro cm-03_odp.02] that convenes [parámetro cm-03_odp.03]."
+    },
+    "CM-5": {
+      "id": "CM-5",
+      "title": "Access Restrictions for Change",
+      "statement": "Define, document, approve, and enforce physical and logical access restrictions associated with changes to the system."
+    },
+    "CM-7": {
+      "id": "CM-7",
+      "title": "Least Functionality",
+      "statement": "Configure the system to provide only [parámetro cm-07_odp.01] ; and Prohibit or restrict the use of the following functions, ports, protocols, software, and/or services: [parámetro cm-7_prm_2]."
+    },
+    "CP-10": {
+      "id": "CP-10",
+      "title": "System Recovery and Reconstitution",
+      "statement": "Provide for the recovery and reconstitution of the system to a known state within [parámetro cp-10_prm_1] after a disruption, compromise, or failure."
+    },
+    "CP-9": {
+      "id": "CP-9",
+      "title": "System Backup",
+      "statement": "Conduct backups of user-level information contained in [parámetro cp-09_odp.01] [parámetro cp-09_odp.02]; Conduct backups of system-level information contained in the system [parámetro cp-09_odp.03]; Conduct backups of system documentation, including security- and privacy-related documentation [parámetro cp-09_odp.04] ; and Protect the confidentiality, integrity, and availability of backup information."
+    },
+    "IA-2": {
+      "id": "IA-2",
+      "title": "Identification and Authentication (Organizational Users)",
+      "statement": "Uniquely identify and authenticate organizational users and associate that unique identification with processes acting on behalf of those users."
+    },
+    "IA-5": {
+      "id": "IA-5",
+      "title": "Authenticator Management",
+      "statement": "Manage system authenticators by: Verifying, as part of the initial authenticator distribution, the identity of the individual, group, role, service, or device receiving the authenticator; Establishing initial authenticator content for any authenticators issued by the organization; Ensuring that authenticators have sufficient strength of mechanism for their intended use; Establishing and implementing administrative procedures for initial authenticator distribution, for lost or compromised or damaged authenticators, and for revoking authenticators; Changing default authenticators prior to first use; Changing or refreshing authenticators [parámetro ia-05_odp.01] or when [parámetro ia-05_odp.02] occur; Protecting authenticator content from unauthorized disclosure and modification; Requiring individuals to take, and having devices implement, specific controls to protect authenticators; and Changing authenticators for group or role accounts when membership to those accounts changes."
+    },
+    "RA-5": {
+      "id": "RA-5",
+      "title": "Vulnerability Monitoring and Scanning",
+      "statement": "Monitor and scan for vulnerabilities in the system and hosted applications [parámetro ra-5_prm_1] and when new vulnerabilities potentially affecting the system are identified and reported; Employ vulnerability monitoring tools and techniques that facilitate interoperability among tools and automate parts of the vulnerability management process by using standards for: Enumerating platforms, software flaws, and improper configurations; Formatting checklists and test procedures; and Measuring vulnerability impact; Analyze vulnerability scan reports and results from vulnerability monitoring; Remediate legitimate vulnerabilities [parámetro ra-05_odp.03] in accordance with an organizational assessment of risk; Share information obtained from the vulnerability monitoring process and control assessments with [parámetro ra-05_odp.04] to help eliminate similar vulnerabilities in other systems; and Employ vulnerability monitoring tools that include the capability to readily update the vulnerabilities to be scanned."
+    },
+    "SC-7": {
+      "id": "SC-7",
+      "title": "Boundary Protection",
+      "statement": "Monitor and control communications at the external managed interfaces to the system and at key internal managed interfaces within the system; Implement subnetworks for publicly accessible system components that are [parámetro sc-07_odp] separated from internal organizational networks; and Connect to external networks or systems only through managed interfaces consisting of boundary protection devices arranged in accordance with an organizational security and privacy architecture."
+    },
+    "SI-3": {
+      "id": "SI-3",
+      "title": "Malicious Code Protection",
+      "statement": "Implement [parámetro si-03_odp.01] malicious code protection mechanisms at system entry and exit points to detect and eradicate malicious code; Automatically update malicious code protection mechanisms as new releases are available in accordance with organizational configuration management policy and procedures; Configure malicious code protection mechanisms to: Perform periodic scans of the system [parámetro si-03_odp.02] and real-time scans of files from external sources at [parámetro si-03_odp.03] as the files are downloaded, opened, or executed in accordance with organizational policy; and [parámetro si-03_odp.04] ; and send alert to [parámetro si-03_odp.06] in response to malicious code detection; and Address the receipt of false positives during malicious code detection and eradication and the resulting potential impact on the availability of the system."
+    },
+    "SI-4": {
+      "id": "SI-4",
+      "title": "System Monitoring",
+      "statement": "Monitor the system to detect: Attacks and indicators of potential attacks in accordance with the following monitoring objectives: [parámetro si-04_odp.01] ; and Unauthorized local, network, and remote connections; Identify unauthorized use of the system through the following techniques and methods: [parámetro si-04_odp.02]; Invoke internal monitoring capabilities or deploy monitoring devices: Strategically within the system to collect organization-determined essential information; and At ad hoc locations within the system to track specific types of transactions of interest to the organization; Analyze detected events and anomalies; Adjust the level of system monitoring activity when there is a change in risk to organizational operations and assets, individuals, other organizations, or the Nation; Obtain legal opinion regarding system monitoring activities; and Provide [parámetro si-04_odp.03] to [parámetro si-04_odp.04] [parámetro si-04_odp.05]."
+    },
+    "SI-7": {
+      "id": "SI-7",
+      "title": "Software, Firmware, and Information Integrity",
+      "statement": "Employ integrity verification tools to detect unauthorized changes to the following software, firmware, and information: [parámetro si-7_prm_1] ; and Take the following actions when unauthorized changes to the software, firmware, and information are detected: [parámetro si-7_prm_2]."
+    }
+  }
+}

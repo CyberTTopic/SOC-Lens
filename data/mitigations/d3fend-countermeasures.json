@@ -1,0 +1,89 @@
+{
+  "source": {
+    "repo": "d3fend/d3fend-ontology",
+    "license": "MIT (Copyright 2022 The MITRE Corporation)",
+    "commit": "ref: refs/heads/develop"
+  },
+  "countermeasures": {
+    "Account Locking": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#AccountLocking",
+      "definition": "The process of temporarily disabling user accounts on a system or domain."
+    },
+    "Authentication Event Thresholding": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#AuthenticationEventThresholding",
+      "definition": "Collecting authentication events, creating a baseline user profile, and determining whether authentication events are consistent with the baseline profile."
+    },
+    "Credential Compromise Scope Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#CredentialCompromiseScopeAnalysis",
+      "definition": "Determining which credentials may have been compromised by analyzing the user logon history of a particular system."
+    },
+    "Credential Hardening": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#CredentialHardening",
+      "definition": "Credential Hardening techniques modify system or network properties in order to protect system or network/domain credentials."
+    },
+    "Credential Rotation": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#CredentialRotation",
+      "definition": "Credential rotation is a security procedure in which authentication credentials, such as passwords, API keys, or certificates, are regularly changed or replaced to minimize the risk of unauthorized access."
+    },
+    "Domain Account Monitoring": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#DomainAccountMonitoring",
+      "definition": "Monitoring the existence of or changes to Domain User Accounts."
+    },
+    "Executable Allowlisting": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ExecutableAllowlisting",
+      "definition": "Using a digital signature to authenticate a file before opening."
+    },
+    "File Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#FileAnalysis",
+      "definition": "File Analysis is an analytic process to determine a file's status. For example: virus, trojan, benign, malicious, trusted, unauthorized, sensitive, etc."
+    },
+    "Local Account Monitoring": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#LocalAccountMonitoring",
+      "definition": "Analyzing local user accounts to detect unauthorized activity."
+    },
+    "Multi-factor Authentication": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#Multi-factorAuthentication",
+      "definition": "Requiring proof of two or more pieces of evidence in order to authenticate a user."
+    },
+    "Network Traffic Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#NetworkTrafficAnalysis",
+      "definition": "Analyzing intercepted or summarized computer network traffic to detect unauthorized activity."
+    },
+    "Network Traffic Filtering": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#NetworkTrafficFiltering",
+      "definition": "Restricting network traffic originating from any location."
+    },
+    "Process Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ProcessAnalysis",
+      "definition": "Process Analysis consists of observing a running application process and analyzing it to watch for certain behaviors or conditions which may indicate adversary activity. Analysis can occur inside of the process or through a third-party monitoring application. Examples include monitoring system and privileged calls, monitoring process initiation chains, and memory boundary allocations."
+    },
+    "Process Lineage Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ProcessLineageAnalysis",
+      "definition": "Identification of suspicious processes executing on an end-point device by examining the ancestry and siblings of a process, and the associated metadata of each node on the tree, such as process execution, duration, and order relative to siblings and ancestors."
+    },
+    "Process Spawn Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ProcessSpawnAnalysis",
+      "definition": "Analyzing spawn arguments or attributes of a process to detect processes that are unauthorized."
+    },
+    "Scheduled Job Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ScheduledJobAnalysis",
+      "definition": "Analysis of source files, processes, destination files, or destination servers associated with a scheduled job to detect unauthorized use of job scheduling."
+    },
+    "Service Binary Verification": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ServiceBinaryVerification",
+      "definition": "Analyzing changes in service binary files by comparing to a source of truth."
+    },
+    "Service Dependency Mapping": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#ServiceDependencyMapping",
+      "definition": "Service dependency mapping determines the services on which each given service relies."
+    },
+    "System File Analysis": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#SystemFileAnalysis",
+      "definition": "Monitoring system files such as authentication databases, configuration files, system logs, and system executables for modification or tampering."
+    },
+    "User Account Permissions": {
+      "iri": "http://d3fend.mitre.org/ontologies/d3fend.owl#UserAccountPermissions",
+      "definition": "Restricting a user account's access to resources."
+    }
+  }
+}

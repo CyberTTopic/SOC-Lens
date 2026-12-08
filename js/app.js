@@ -165,7 +165,7 @@ function toast(msg, type = 'info', ms = 4200) {
   el.className = 'toast ' + (type === 'ok' || type === 'warn' || type === 'err' ? type : '');
   el.setAttribute('role', type === 'err' ? 'alert' : 'status');
   const ic = type === 'ok' ? '✓' : type === 'warn' ? '!' : type === 'err' ? '×' : 'i';
-  el.innerHTML = `<span class="t-ic" aria-hidden="true">${ic}</span><span>${esc(msg)}</span>`;
+  el.innerHTML = `<span class="t-ic" aria-hidden="true">${ic}</span><span>${esc(tr(msg))}</span>`;
   box.appendChild(el);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 240); }, ms);
 }
@@ -244,16 +244,23 @@ function sanitizeCfg(src) {
 let CFG = sanitizeCfg(lsGet('config', DEFAULT_CFG));
 
 const FIELDS = {
-  ts:     { label: 'Fecha/hora del evento', kw: ['timestamp', 'time', 'fecha', 'date', 'hora', 'datetime', 'fechahora', 'eventtime'] },
+  ts:     { label: 'Fecha/hora del evento', kw: ['timestamp', 'time', 'fecha', 'date', 'hora', 'datetime', 'fechahora', 'eventtime', 'utctime', 'timecreated', 'systemtime'] },
+  enc:    { label: 'Cifrado del ticket (Kerberos)', kw: ['ticketencryptiontype', 'ticketencryption', 'encryptiontype', 'etype', 'cifrado'] },
+  file:   { label: 'Archivo (ruta o nombre)', kw: ['targetfilename', 'filename', 'filepath', 'objectname', 'archivo', 'ruta'] },
+  reg:    { label: 'Clave de registro', kw: ['targetobject', 'registrykey', 'registrypath', 'clavederegistro'] },
+  share:  { label: 'Recurso compartido', kw: ['sharename', 'recursocompartido'] },
+  bytes:  { label: 'Bytes enviados', kw: ['bytesout', 'sentbytes', 'bytessent', 'outbytes', 'bytesenviados'] },
   user:   { label: 'Usuario', kw: ['user', 'username', 'usuario', 'account', 'cuenta', 'targetusername', 'subjectusername', 'accountname'] },
   ip:     { label: 'IP origen', kw: ['ip', 'srcip', 'sourceip', 'ipaddress', 'ipaddr', 'iporigen', 'origen', 'clientip', 'src', 'sourceaddress'] },
   host:   { label: 'Equipo de origen', kw: ['host', 'hostname', 'computer', 'equipo', 'workstation', 'device', 'dispositivo', 'maquina', 'activo', 'asset'] },
-  dest:   { label: 'Equipo de destino', kw: ['destination', 'destino', 'desthost', 'dsthost', 'dest', 'target', 'targethost', 'servidordestino'] },
+  port:   { label: 'Puerto de destino', kw: ['destinationport', 'destport', 'dstport', 'dport', 'destination_port', 'dest_port', 'targetport', 'puertodestino', 'puertodedestino'] },
+  dest:   { label: 'Equipo de destino', kw: ['destination', 'destino', 'desthost', 'dsthost', 'dest', 'target', 'targethost', 'servidordestino', 'destinationip', 'destinationaddress'] },
   dept:   { label: 'Departamento', kw: ['departamento', 'department', 'depto', 'area', 'unidad', 'gerencia'] },
   eid:    { label: 'Event ID / Código', kw: ['eventid', 'idevento', 'evento', 'eventcode', 'codigo', 'code'] },
   action: { label: 'Acción / Descripción', kw: ['action', 'accion', 'description', 'descripcion', 'message', 'mensaje', 'activity', 'actividad', 'evento', 'detalle'] },
   status: { label: 'Resultado / Estado', kw: ['status', 'estado', 'resultado', 'result', 'outcome', 'disposition'] },
   proc:   { label: 'Proceso / Comando', kw: ['process', 'proceso', 'commandline', 'command', 'comando', 'image', 'cmd', 'processname'] },
+  parent: { label: 'Proceso padre', kw: ['parentimage', 'parentcommandline', 'parentprocessname', 'parentprocess', 'procesopadre'] },
   logon:  { label: 'Tipo de logon', kw: ['logontype', 'logon', 'tipologon'] },
   tdet:   { label: 'Fecha de detección (opcional)', kw: ['detectiontime', 'deteccion', 'detection', 'detected', 'fechadeteccion', 'alerttime'] },
   tres:   { label: 'Fecha de respuesta/cierre (opcional)', kw: ['responsetime', 'respuesta', 'response', 'resolucion', 'resolved', 'cierre', 'closed', 'closedtime'] }
@@ -263,22 +270,44 @@ const ALL_KW = Object.values(FIELDS).flatMap((f) => f.kw);
 const PATRONES = [
   { re: /mimikatz|sekurlsa|lsass|procdump.*lsass|comsvcs.*minidump/i, sev: 'Crítico', title: 'Posible volcado de credenciales', tactic: 'Credential Access', mitre: ['T1003.001'], accion: 'Aislar el equipo, preservar memoria y restablecer las credenciales expuestas.', why: 'Herramientas o rutas asociadas a la extracción de secretos de LSASS.' },
   { re: /vssadmin.*delete|wbadmin.*delete|bcdedit.*recoveryenabled|cipher\s+\/w|wmic.*shadowcopy.*delete/i, sev: 'Crítico', title: 'Eliminación de copias de respaldo o recuperación', tactic: 'Impact', mitre: ['T1490'], accion: 'Aislar el equipo de inmediato, verificar respaldos y buscar señales de cifrado masivo.', why: 'Patrón clásico de preparación de ransomware.' },
-  { re: /wevtutil\s+(cl|clear-log)|clear-eventlog|remove-eventlog/i, sev: 'Crítico', title: 'Borrado de registros de eventos', tactic: 'Defense Evasion', mitre: ['T1070.001'], accion: 'Preservar copias externas de los logs y revisar qué cuenta ejecutó el borrado.', why: 'La eliminación de logs busca ocultar la actividad del atacante.' },
+  { re: /wevtutil\s+(cl|clear-log)|clear-eventlog|remove-eventlog/i, sev: 'Crítico', title: 'Borrado de registros de eventos', tactic: 'Stealth', mitre: ['T1070.001'], accion: 'Preservar copias externas de los logs y revisar qué cuenta ejecutó el borrado.', why: 'La eliminación de logs busca ocultar la actividad del atacante.' },
   { re: /reg(\.exe)?\s+save\s+hklm\\(sam|security|system)|ntdsutil.*(ifm|ntds)|vssadmin.*ntds/i, sev: 'Crítico', title: 'Copia de bases de credenciales (SAM/NTDS)', tactic: 'Credential Access', mitre: ['T1003.002', 'T1003.003'], accion: 'Aislar el equipo, rotar credenciales de dominio y revisar el destino del archivo.', why: 'Copia de SAM, SECURITY o NTDS.dit para extraer hashes.' },
   { re: /-enc(odedcommand)?\b|frombase64string|-[eE][nN][cC]\s+[A-Za-z0-9+/=]{20,}/, sev: 'Alto', title: 'PowerShell con comando codificado', tactic: 'Execution', mitre: ['T1059.001', 'T1027'], accion: 'Decodificar el comando en Base64 y revisar qué ejecutó.', why: 'La codificación se usa para evadir inspección de línea de comandos.' },
   { re: /invoke-expression|\biex\b|downloadstring|downloadfile|invoke-webrequest|\biwr\b|net\.webclient/i, sev: 'Alto', title: 'Descarga o ejecución remota desde PowerShell', tactic: 'Execution', mitre: ['T1059.001', 'T1105'], accion: 'Revisar la URL descargada, el proceso padre y los archivos creados.', why: 'Descarga y ejecución de contenido remoto desde una shell.' },
-  { re: /certutil.*-urlcache|bitsadmin.*\/transfer|mshta|regsvr32.*\/i:|rundll32.*javascript/i, sev: 'Alto', title: 'Binario del sistema usado para descargar o ejecutar', tactic: 'Defense Evasion', mitre: ['T1218', 'T1105'], accion: 'Revisar el archivo descargado, su firma digital y el dominio de origen.', why: 'Living-off-the-land: binarios firmados usados para evadir controles.' },
+  { re: /certutil.*-urlcache|bitsadmin.*\/transfer|mshta|regsvr32.*\/i:|rundll32.*javascript/i, sev: 'Alto', title: 'Binario del sistema usado para descargar o ejecutar', tactic: 'Stealth', mitre: ['T1218', 'T1105'], accion: 'Revisar el archivo descargado, su firma digital y el dominio de origen.', why: 'Living-off-the-land: binarios firmados usados para evadir controles.' },
   { re: /net(\.exe)?\s+user\s+\S+\s+.*\/add|net(\.exe)?\s+localgroup\s+administrators/i, sev: 'Alto', title: 'Creación de cuenta o adición a administradores', tactic: 'Persistence', mitre: ['T1136.001', 'T1098'], accion: 'Verificar si la cuenta o la membresía fue autorizada y revertir lo que no lo esté.', why: 'Alta persistencia mediante cuentas o privilegios nuevos.' },
   { re: /sc(\.exe)?\s+create|new-service|sc\.exe\s+config/i, sev: 'Alto', title: 'Instalación o modificación de servicio', tactic: 'Persistence', mitre: ['T1543.003'], accion: 'Revisar el binario del servicio, su firma y el proceso que lo creó.', why: 'Los servicios son un mecanismo frecuente de persistencia y ejecución.' },
   { re: /schtasks.*\/create|reg(\.exe)?\s+add.*\\run/i, sev: 'Medio', title: 'Posible persistencia (tarea programada o clave Run)', tactic: 'Persistence', mitre: ['T1053.005'], accion: 'Revisar la tarea o clave creada y el binario que ejecuta.', why: 'Persistencia automática al iniciar sesión o por programación.' },
-  { re: /netsh.*advfirewall.*(off|disable)|set-mppreference.*disable|add-mppreference.*exclusion|disable-windowsoptionalfeature.*defender/i, sev: 'Alto', title: 'Desactivación de defensas del sistema', tactic: 'Defense Evasion', mitre: ['T1562.001'], accion: 'Reactivar las protecciones, revisar exclusiones y buscar los binarios que las desactivaron.', why: 'El atacante intenta operar sin antivirus ni firewall.' },
-  { re: /taskkill.*(msmpeng|windefend)|net\s+stop\s+(windefend|sense|mpssvc|sharedaccess)/i, sev: 'Alto', title: 'Intento de detener servicios de seguridad', tactic: 'Defense Evasion', mitre: ['T1562.001'], accion: 'Revisar qué proceso intentó detener la protección y si tuvo éxito.', why: 'Detener EDR/Defender suele preceder a la ejecución maliciosa.' },
+  { re: /netsh.*advfirewall.*(off|disable)|set-mppreference.*disable|add-mppreference.*exclusion|disable-windowsoptionalfeature.*defender/i, sev: 'Alto', title: 'Desactivación de defensas del sistema', tactic: 'Stealth', mitre: ['T1562.001'], accion: 'Reactivar las protecciones, revisar exclusiones y buscar los binarios que las desactivaron.', why: 'El atacante intenta operar sin antivirus ni firewall.' },
+  { re: /taskkill.*(msmpeng|windefend)|net\s+stop\s+(windefend|sense|mpssvc|sharedaccess)/i, sev: 'Alto', title: 'Intento de detener servicios de seguridad', tactic: 'Stealth', mitre: ['T1562.001'], accion: 'Revisar qué proceso intentó detener la protección y si tuvo éxito.', why: 'Detener EDR/Defender suele preceder a la ejecución maliciosa.' },
   { re: /psexec|wmic.*process.*call.*create|winrs|enter-pssession|invoke-command/i, sev: 'Medio', title: 'Ejecución remota de comandos', tactic: 'Lateral Movement', mitre: ['T1021.002', 'T1047'], accion: 'Validar si la ejecución remota era administración legítima y desde qué cuenta.', why: 'Movimiento lateral mediante ejecución remota.' },
   { re: /nltest|adfind|sharphound|bloodhound|net\s+group\s+.*\/domain/i, sev: 'Medio', title: 'Enumeración de dominio o directorio activo', tactic: 'Discovery', mitre: ['T1087.002', 'T1018'], accion: 'Revisar la cuenta, el equipo y si la enumeración precede a otros hallazgos.', why: 'Reconocimiento del dominio antes de escalar o moverse lateralmente.' },
   { re: /rclone|megasync|dropbox.*upload|onedrive.*upload/i, sev: 'Medio', title: 'Herramienta de sincronización o exfiltración', tactic: 'Exfiltration', mitre: ['T1567'], accion: 'Revisar qué datos se copiaron y el destino externo.', why: 'Herramientas de nube usadas para sacar información.' },
-  { re: /whoami|systeminfo|ipconfig\s+\/all|net\s+(view|group)\b|tasklist|quser/i, sev: 'Bajo', title: 'Reconocimiento del sistema', tactic: 'Discovery', mitre: ['T1033', 'T1082'], accion: 'Correlacionar con otros eventos de la misma cuenta y equipo.', why: 'Comandos de reconocimiento local; por sí solos no confirman ataque.' }
+  { re: /whoami|systeminfo|ipconfig\s+\/all|net\s+(view|group)\b|tasklist|quser/i, sev: 'Bajo', title: 'Reconocimiento del sistema', tactic: 'Discovery', mitre: ['T1033', 'T1082'], accion: 'Correlacionar con otros eventos de la misma cuenta y equipo.', why: 'Comandos de reconocimiento local; por sí solos no confirman ataque.' },
+  { re: /\b(7z|7za|rar|winrar|zip)(\.exe)?\s+(a|-a)\b|\bzip\s+-r\b|compress-archive\b|\btar\s+-?[czj]+f\b/i, sev: 'Medio', title: 'Archivado de datos antes de su salida', tactic: 'Collection', mitre: ['T1560.001'], accion: 'Revisar qué se archivó, quién lo hizo y si el archivo salió del equipo o se protegió con contraseña.', why: 'Comprimir datos en un único archivo es un paso habitual antes de sacarlos del entorno.' },
+  { re: /\b(curl|wget)\b[^|\n]*\|\s*(ba|z|da)?sh\b/i, sev: 'Alto', title: 'Descarga que se ejecuta directamente en una shell', tactic: 'Execution', mitre: ['T1059.004', 'T1105'], accion: 'Revisar el contenido descargado y el origen; bloquear el dominio y revisar otros equipos que lo hayan contactado.', why: 'Ejecutar lo descargado sin revisarlo es un patrón común de instalación de software malicioso en Linux y macOS.' },
+  { re: /base64\s+(-d|--decode)[^|\n]*\|\s*(ba|z|da)?sh\b|openssl\s+enc\s+-d[^|\n]*\|\s*(ba)?sh\b/i, sev: 'Alto', title: 'Comando codificado ejecutado en una shell', tactic: 'Execution', mitre: ['T1027', 'T1059.004'], accion: 'Decodificar el contenido sin ejecutarlo y revisar qué hace; revisar el proceso padre.', why: 'Ocultar comandos con base64 para ejecutarlos en una shell es una forma habitual de evadir revisiones.' },
+  { re: /crontab\s+-[le]\b|\/etc\/cron\.(d|daily|hourly|weekly|monthly)\/|\/etc\/crontab|systemctl\s+(enable|daemon-reload)|\/etc\/systemd\/system\/\S+\.service|\.config\/autostart\//i, sev: 'Medio', title: 'Persistencia por cron o servicio systemd', tactic: 'Persistence', mitre: ['T1053.003', 'T1543.002'], accion: 'Revisar la tarea o servicio, quién lo creó y si está previsto por el equipo de administración.', why: 'Las tareas programadas y los servicios se ejecutan en cada arranque o intervalo y permiten mantener el acceso.' },
+  { re: /\buseradd\b|\badduser\b|usermod\s+-aG\s+(sudo|wheel|admin)\b|dscl\s+\.\s+-create\s+\/Users|sysadminctl\s+-addUser/i, sev: 'Alto', title: 'Cuenta local creada o añadida a un grupo privilegiado', tactic: 'Persistence', mitre: ['T1136.001', 'T1098'], accion: 'Confirmar con el administrador que la cuenta es legítima; si no lo es, deshabilitarla y revisar su actividad.', why: 'Una cuenta nueva o con privilegios de administrador permite volver a entrar aunque se cambien las credenciales originales.' },
+  { re: /launchctl\s+(load|bootstrap)\b|\/Library\/LaunchAgents\/|\/Library\/LaunchDaemons\//i, sev: 'Medio', title: 'Persistencia con launchd en macOS', tactic: 'Persistence', mitre: ['T1543.001', 'T1543.004'], accion: 'Revisar el archivo .plist, el programa al que apunta y si su instalación fue aprobada.', why: 'Los agentes y demonios de launchd se cargan al iniciar sesión o al arrancar el equipo.' },
+  { re: /security\s+(dump-keychain|find-generic-password\s+-g|find-internet-password\s+-g)/i, sev: 'Alto', title: 'Acceso al llavero de macOS', tactic: 'Credential Access', mitre: ['T1555.001'], accion: 'Identificar el proceso y la cuenta; revisar si se extrajeron contraseñas y cambiarlas.', why: 'El llavero guarda contraseñas de aplicaciones y sitios web; volcarlo expone credenciales reutilizables.' },
+  { re: /\bosascript\b/i, sev: 'Medio', title: 'Ejecución de AppleScript', tactic: 'Execution', mitre: ['T1059.002'], accion: 'Revisar el script y el proceso que lo lanzó; confirmar si es administración legítima.', why: 'AppleScript puede controlar aplicaciones y pedir credenciales; es un uso habitual en ataques contra macOS.' },
+  { re: /chmod\s+\+x\s+(\/tmp|\/var\/tmp|\/dev\/shm)\/|(^|\s)(\/tmp|\/var\/tmp|\/dev\/shm)\/\S+(\s*&)?\s*$/i, sev: 'Alto', title: 'Ejecución desde un directorio temporal', tactic: 'Execution', mitre: ['T1059.004'], accion: 'Conservar el archivo para análisis, identificar quién lo creó y revisar el proceso que lo ejecuta.', why: 'Los directorios temporales son escribibles por cualquier usuario; los atacantes dejan allí sus herramientas.' },
+  { re: /history\s+-c\b|unset\s+HISTFILE|HISTFILE=\/dev\/null|rm\s+-rf?\s+~?\/?\.(bash|zsh)_history/i, sev: 'Alto', title: 'Borrado del historial de comandos', tactic: 'Stealth', mitre: ['T1070.003'], accion: 'Revisar qué comandos se ejecutaron antes y quién lo hizo.', why: 'Borrar el historial de comandos oculta la actividad del atacante.' },
+  { re: />\s*\/var\/log\/(auth\.log|secure|syslog|wtmp|btmp)/i, sev: 'Alto', title: 'Vaciado de registros del sistema (Linux/macOS)', tactic: 'Defense Impairment', mitre: ['T1685.006'], accion: 'Preservar los registros que queden y revisar qué se borró y cuándo.', why: 'Vaciar los registros del sistema oculta la actividad del atacante.' },
+  { re: /authorized_keys|\bssh-(rsa|ed25519|ecdsa)\s+[A-Za-z0-9+\/=]{20,}/i, sev: 'Alto', title: 'Clave SSH añadida o modificada', tactic: 'Persistence', mitre: ['T1098.004'], accion: 'Confirmar con el dueño de la cuenta que la clave es suya; si no, retirarla y revisar los inicios de sesión por SSH de esa cuenta.', why: 'Una clave pública añadida a authorized_keys permite volver a entrar sin contraseña, aunque cambien la contraseña.' },
+  { re: /(>>?|tee(\s+-a)?|sed\s+-i)\s*\S*\/etc\/sudoers|\bvisudo\b|\/etc\/sudoers\.d\//i, sev: 'Alto', title: 'Cambio en la configuración de sudo', tactic: 'Privilege Escalation', mitre: ['T1548.003'], accion: 'Revisar la línea añadida en sudoers y quién la escribió; restaurar el archivo desde una copia conocida.', why: 'Modificar sudoers concede privilegios de administrador a una cuenta sin pasar por el proceso de cuentas.' },
+  { re: /\b(insmod|modprobe)\s+\S+|\bkextload\b/i, sev: 'Alto', title: 'Carga de módulo de kernel', tactic: 'Persistence', mitre: ['T1547.006'], accion: 'Identificar el módulo, su origen y si está aprobado; un módulo no firmado puede ocultar procesos y archivos.', why: 'Los módulos del kernel se ejecutan con el máximo privilegio y pueden ocultar la actividad del atacante.' },
+  { re: /xattr\s+(-\S+\s+)*-d\s+com\.apple\.quarantine|\bxattr\s+-cr?\b/i, sev: 'Alto', title: 'Eliminación de la marca de cuarentena de macOS', tactic: 'Defense Impairment', mitre: ['T1553.001'], accion: 'Revisar qué archivo se liberó de Gatekeeper, de dónde vino y si el programa se ejecutó después.', why: 'Quitar la marca de cuarentena evita que Gatekeeper revise un archivo descargado de internet.' },
+  { re: /\bTCC\.db\b|\btccutil\s+reset\b/i, sev: 'Alto', title: 'Modificación de los permisos de privacidad de macOS (TCC)', tactic: 'Privilege Escalation', mitre: ['T1548.006'], accion: 'Revisar qué aplicación recibió acceso a cámara, micrófono, disco o accesibilidad y si fue aprobado.', why: 'La base TCC decide qué aplicaciones pueden leer datos personales; modificarla da acceso sin que el usuario lo vea.' },
+  { re: /(>>?|tee(\s+-a)?)\s*\/etc\/(passwd|shadow|group)\b|\bsed\s+-i\b[^\n]*\/etc\/(passwd|shadow)\b/i, sev: 'Alto', title: 'Escritura directa en /etc/passwd, /etc/shadow o /etc/group', tactic: 'Persistence', mitre: ['T1098'], accion: 'Revisar la línea añadida o cambiada, quién lo hizo y comparar el archivo con una copia conocida.', why: 'Editar los archivos de cuentas a mano evita la herramienta de administración y permite crear o cambiar cuentas sin dejar el registro habitual.' },
 ];
 const PLAN = {
+  'Kerberoasting': { imp: 'Robo de credenciales de cuentas de servicio y acceso con sus permisos.', i: 'identificar la cuenta solicitante y los servicios pedidos.', c: 'cambiar la contraseña de las cuentas de servicio afectadas.', r: 'migrar las cuentas de servicio a AES y usar contraseñas largas.' },
+  'Cifrado masivo de archivos': { imp: 'Cifrado de datos, pérdida de disponibilidad y posible extorsión.', i: 'identificar el proceso que creó los archivos y el primer archivo cifrado.', c: 'aislar el equipo y bloquear la cuenta usada.', r: 'restaurar desde respaldos verificados y revisar cómo entró el atacante.' },
+  'Persistencia por clave Run': { imp: 'Persistencia que se ejecuta en cada inicio de sesión.', i: 'revisar el programa al que apunta la clave y si su instalación fue aprobada.', c: 'eliminar la entrada si no está justificada.', r: 'revisar si otros equipos tienen la misma entrada.' },
+  'Acceso a recurso administrativo': { imp: 'Movimiento lateral con acceso administrativo a otros equipos.', i: 'confirmar qué cuenta y origen accedieron y qué archivos se copiaron o ejecutaron.', c: 'restringir el acceso administrativo por red y aislar el origen si no está autorizado.', r: 'revisar la reutilización de credenciales de administrador.' },
+  'Transferencia grande de salida': { imp: 'Posible fuga de datos hacia un destino externo.', i: 'identificar el destino, el proceso y el contenido enviado.', c: 'bloquear el destino si no está autorizado.', r: 'revisar los controles de salida de datos y los límites de transferencia.' },
   'Fuerza bruta': { imp: 'Compromiso de cuentas y acceso no autorizado a sistemas.', i: 'revisar intentos por origen y cuenta, y confirmar si hubo inicio exitoso.', c: 'bloquear o limitar el origen y forzar cambio de contraseña en las cuentas afectadas.', r: 'aplicar bloqueo tras intentos fallidos y MFA.' },
   'Inicio sospechoso': { imp: 'Uso no autorizado de una cuenta legítima.', i: 'confirmar con el usuario o su gerente si el acceso fue legítimo y revisar la actividad de la sesión.', c: 'suspender la sesión si no se confirma y cambiar la contraseña.', r: 'definir alertas de acceso fuera de horario y ubicaciones inusuales.' },
   'Escalamiento': { imp: 'Control ampliado del entorno por una cuenta no autorizada.', i: 'verificar si cada cambio de privilegios tiene ticket de cambio aprobado.', c: 'revertir privilegios no justificados.', r: 'restringir la administración a cuentas dedicadas y auditar grupos privilegiados.' },
@@ -294,13 +323,22 @@ const PLAYBOOK = {
   'Movimiento lateral': ['Validar si la administración es legítima', 'Aislar los equipos afectados', 'Restringir las cuentas usadas', 'Revisar reutilización de credenciales'],
   'Otras anomalías': ['Confirmar si es un proceso programado', 'Revisar acciones de la hora señalada', 'Documentar como falso positivo si aplica']
 };
-const TACTICAS = ['Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Defense Evasion', 'Credential Access', 'Discovery', 'Lateral Movement', 'Command and Control', 'Impact', 'Other'];
+// Tácticas de ATT&CK Enterprise v20.1 en orden de la cadena. Stealth y Defense Impairment sustituyen a Defense Evasion desde v18.
+const TACTICAS = ['Reconnaissance', 'Resource Development', 'Initial Access', 'Execution', 'Persistence', 'Privilege Escalation', 'Stealth', 'Defense Impairment', 'Credential Access', 'Discovery', 'Lateral Movement', 'Collection', 'Command and Control', 'Exfiltration', 'Impact', 'Other'];
+const TAC_EN = {
+  'Reconnaissance': 'Reconnaissance', 'Resource Development': 'Resource development', 'Initial Access': 'Initial access',
+  'Execution': 'Execution', 'Persistence': 'Persistence', 'Privilege Escalation': 'Privilege escalation',
+  'Stealth': 'Stealth', 'Defense Impairment': 'Defense impairment', 'Credential Access': 'Credential access',
+  'Discovery': 'Discovery', 'Lateral Movement': 'Lateral movement', 'Collection': 'Collection',
+  'Command and Control': 'Command and control', 'Exfiltration': 'Exfiltration', 'Impact': 'Impact', 'Other': 'Other'
+};
+function tacPlain(t, fb) { const v = isUiEn() ? TAC_EN[t] : TAC_PLAIN[t]; return v || (fb === undefined ? t : fb); }
 const TAC_PLAIN = {
-  'Initial Access': 'Entrada inicial', 'Execution': 'Ejecución', 'Persistence': 'Persistencia',
-  'Privilege Escalation': 'Escalada de privilegios', 'Defense Evasion': 'Evasión de defensas',
-  'Credential Access': 'Robo de credenciales', 'Discovery': 'Reconocimiento',
-  'Lateral Movement': 'Movimiento lateral', 'Command and Control': 'Conexión con el atacante',
-  'Impact': 'Impacto', 'Other': 'Otras anomalías'
+  'Reconnaissance': 'Reconocimiento externo', 'Resource Development': 'Desarrollo de recursos', 'Initial Access': 'Entrada inicial',
+  'Execution': 'Ejecución', 'Persistence': 'Persistencia', 'Privilege Escalation': 'Escalada de privilegios',
+  'Stealth': 'Sigilo', 'Defense Impairment': 'Deterioro de defensas', 'Credential Access': 'Robo de credenciales',
+  'Discovery': 'Descubrimiento', 'Lateral Movement': 'Movimiento lateral', 'Collection': 'Recopilación de datos',
+  'Command and Control': 'Conexión con el atacante', 'Exfiltration': 'Exfiltración', 'Impact': 'Impacto', 'Other': 'Otras anomalías'
 };
 const TAC_ORDER = Object.fromEntries(TACTICAS.map((t, i) => [t, i]));
 const RECS = [
@@ -321,7 +359,8 @@ const ESTADOS = ['Nuevo', 'En investigación', 'Confirmado', 'Falso positivo', '
 /* ---------- estado ---------- */
 let RAW = [], HEADERS = [], EVT = [], ACTIVE = [], TIMED = [], FINDINGS = [], INCIDENTS = [], map = {};
 let FLAG = Object.create(null), RISK = Object.create(null), IOC = {}, IOC_COUNTS = {};
-let TRI = {}, PB = {}, NOTES = { inc: {}, ev: {}, sb: {} }, MARKS = {};
+let TRI = {}, PB = {}, NOTES = { inc: {}, ev: {}, sb: {} }, MARKS = {}, CONT = {};
+const CONT_ACC = ['Aislar equipo', 'Deshabilitar cuenta', 'Restablecer contraseña', 'Revocar sesiones', 'Bloquear IP', 'Otra acción'];
 let analyzed = false, analyzing = false;
 let charts = [], chTrend = null;
 let chatMsgs = [];
@@ -335,6 +374,8 @@ let srcName = '', srcLabelBase = '', WB = null, SHEETS = [], FILE_HASH = null, F
 let iaResumen = null, iaUsada = false;
 let aiKey = '', aiProvider = 'local', aiKeys = {}, aiModels = {};
 let ALLOW = { users: [], ips: [], hosts: [] };
+let ACTIVOS = { hosts: [], users: [] };
+let RELEVO = {}, CAMBIOS = [], FICHAS = {}, FICHAS_TXT = '', LISTAS = null, LISTAS_TXT = '';
 let dirty = new Set();
 let SB = { ds: null, incKey: null, inc: null, g: null, zoom: 1, px: 0, py: 0, pos: {}, sel: null, evt: null, edge: null, listFilter: null, filt: 'todos', drag: null, pan: null, moved: false };
 let saveTriageTimer = null, saveNotesTimer = null;
@@ -386,7 +427,7 @@ function showTab(t) {
     b.tabIndex = on ? 0 : -1;
   });
   $$('.tab').forEach((s) => { s.hidden = s.id !== 't-' + t; });
-  $('title').textContent = TITLES[t] || meta.label;
+  $('title').textContent = tr(TITLES[t] || meta.label);
   if (document.body.classList.contains('nav-open')) closeNav();
   try { if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); } catch (_) {}
   if (t !== 'mitre' && SB.play && SB.play.playing) sbPausePlay();
@@ -491,6 +532,18 @@ function uniqueHeaders(row) {
   });
   return out;
 }
+// Lee un archivo como libro. Los binarios (xlsx, xls) siguen igual. El texto (CSV, TSV) se decodifica antes:
+// UTF-8 si es válido; si no, Windows-1252. Así "sesión" no se convierte en "sesiÃ³n" cuando el CSV no tiene BOM.
+function decodificarTexto(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch (_) { return new TextDecoder('windows-1252').decode(buf); }
+}
+function leerLibro(buf) {
+  const b = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+  const binario = (b[0] === 0x50 && b[1] === 0x4b) || (b[0] === 0xd0 && b[1] === 0xcf);
+  if (binario) return XLSX.read(buf, { type: 'array', cellDates: true, dense: true });
+  return XLSX.read(decodificarTexto(buf), { type: 'string', cellDates: true, dense: true });
+}
 function parseWorkbook(wb) {
   DATE1904 = !!(wb && wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904);
   const rows = []; const sheets = [];
@@ -517,7 +570,7 @@ function parseWorkbook(wb) {
   const headers = uniq(rows.flatMap((r) => Object.keys(r)).filter((h) => h !== '_sheet'));
   return { rows, sheets, headers, date1904: DATE1904 };
 }
-const CANON = { ts:'Timestamp', user:'User', ip:'SourceIP', host:'Host', dept:'Department', eid:'EventID', action:'Action', status:'Status', proc:'Process', logon:'LogonType', dest:'Destination', tdet:'DetectionTime', tres:'ResponseTime' };
+const CANON = { ts:'Timestamp', user:'User', ip:'SourceIP', host:'Host', dept:'Department', eid:'EventID', action:'Action', status:'Status', proc:'Process', logon:'LogonType', dest:'Destination', port:'DestinationPort', tdet:'DetectionTime', tres:'ResponseTime', enc:'TicketEncryptionType', file:'TargetFilename', reg:'RegistryKey', share:'ShareName', bytes:'BytesOut' };
 function canonRows(rows){
   if (!rows.length) return rows;
   const hs = Object.keys(rows[0]).filter((h) => h !== '_sheet' && h !== '_archivo');
@@ -551,7 +604,8 @@ async function handleFiles(files) {
     for (const file of list) {
       const buf = await file.arrayBuffer();
       hashes.push((await sha256(buf)) || fnv(file.name + '|' + file.size));
-      WB = XLSX.read(buf, { type: 'array', cellDates: true });
+      if (esLogTexto(file.name)) { const lt = analizarLogTexto(file, buf); lt.filas.forEach((r) => { r._archivo = file.name; rows.push(r); }); sheets.push({ name: file.name, rows: lt.filas.length, headerRow: 1, cols: 10 }); names.push(file.name); continue; }
+      WB = leerLibro(buf);
       const parsed = parseWorkbook(WB);
       canonRows(parsed.rows).forEach((r) => { r._archivo = file.name; rows.push(r); });
       parsed.sheets.forEach((sh) => sheets.push({ ...sh, name: file.name + ' · ' + sh.name }));
@@ -568,6 +622,18 @@ async function handleFiles(files) {
     toast('No se pudieron combinar los archivos: ' + (err && err.message ? err.message : err), 'err', 8000);
   }
 }
+// Logs de texto (syslog / auth.log de Linux y líneas con marca ISO de macOS): se analizan con js/fuentes.js.
+function esLogTexto(nombre) { return /\.(log|out|txt)$/i.test(String(nombre || '')); }
+function analizarLogTexto(file, buf) {
+  const anio = new Date(file.lastModified || Date.now()).getFullYear();
+  return window.SOCFUENTES.parsear(decodificarTexto(buf), { anio });
+}
+async function cargarLogTexto(file, buf, hash) {
+  const lt = analizarLogTexto(file, buf);
+  if (!lt.filas.length) { toast(L('El archivo no tiene líneas de syslog ni de marca ISO reconocibles.', 'The file has no recognizable syslog or ISO-stamped lines.'), 'warn', 6000); return; }
+  if (lt.omitidas) toast(L(`${fmtN(lt.omitidas)} línea(s) sin formato reconocido; no se incluyen.`, `${fmtN(lt.omitidas)} line(s) with no recognized format; not included.`), 'warn', 6000);
+  await loadRows(lt.filas, { name: file.name, hash: hash || fnv(file.name + '|' + file.size + '|' + lt.filas.length), size: file.size, sheets: [{ name: file.name, rows: lt.filas.length, headerRow: 1, cols: 10 }], date1904: false });
+}
 async function handleFile(file) {
   if (!file) return;
   const s = libStatus();
@@ -578,7 +644,8 @@ async function handleFile(file) {
   try {
     const buf = await file.arrayBuffer();
     const hash = await sha256(buf);
-    WB = XLSX.read(buf, { type: 'array', cellDates: true });
+    if (esLogTexto(file.name)) { hideLoading(); return cargarLogTexto(file, buf, hash); }
+    WB = leerLibro(buf);
     const parsed = parseWorkbook(WB);
     hideLoading();
     if (!parsed.rows.length) { toast('El archivo no contiene filas de datos después de los encabezados.', 'warn', 6000); return; }
@@ -629,6 +696,7 @@ function fieldStats(h, limit = 3000) {
   return { fill: total ? Math.round((n / total) * 100) : 0, sample };
 }
 async function loadRows(rows, meta) {
+  rows = window.SOCOP.expandirEventData(rows);
   RAW = rows;
   srcName = meta.name;
   FILE_HASH = meta.hash;
@@ -640,6 +708,9 @@ async function loadRows(rows, meta) {
   TRI = lsGet('triage:' + DS_KEY, {}) || {};
   auditLoad();
   PB = lsGet('pb:' + DS_KEY, {}) || {};
+  CONT = lsGet('cont:' + DS_KEY, {}) || {};
+  RELEVO = lsGet('relevo:' + DS_KEY, {}) || {};
+  if (!CONT || typeof CONT !== 'object' || Array.isArray(CONT)) CONT = {};
   NOTES = lsGet('notes:' + DS_KEY, { inc: {}, ev: {}, sb: {} }) || { inc: {}, ev: {}, sb: {} };
   if (!TRI || typeof TRI !== 'object' || Array.isArray(TRI)) TRI = {};
   if (!PB || typeof PB !== 'object' || Array.isArray(PB)) PB = {};
@@ -702,7 +773,7 @@ function updateSideStats() {
   const abiertos = INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length;
   $('sideStats').innerHTML = `<b>${fmtN(INCIDENTS.length)}</b> incidentes · <b>${fmtN(abiertos)}</b> abiertos<br>
     <b>${fmtN(FINDINGS.length)}</b> hallazgos · <b>${fmtN(EVT.length)}</b> eventos<br>
-    <span class="privacy-note">Fuente: ${esc(srcName || 'demo')}</span>`;
+    <span class="privacy-note">${isUiEn() ? 'Source' : 'Fuente'}: ${esc(srcName || 'demo')}</span>`;
 }
 function calidad() {
   const req = { 'Fecha/hora': map.ts, 'Usuario': map.user, 'IP origen': map.ip, 'Equipo / Activo': map.host || map.dest, 'Event ID': map.eid, 'Acción': map.action, 'Resultado': map.status };
@@ -756,6 +827,8 @@ function normalize(r, i) {
   return {
     id: i, ts, aprox: !ts0, tdet, tres,
     user: g('user'), ip: g('ip'), host: g('host'), dest: g('dest'), dept: g('dept'), sheet: r._sheet || '',
+    enc: g('enc'), file: g('file'), reg: g('reg'), share: g('share'), port: g('port'),
+    bytes: (() => { const v = parseFloat(g('bytes').replace(/[^\d.-]/g, '')); return Number.isFinite(v) ? v : null; })(),
     eid, action, proc, logon, isFail, isOk, isLogon, ignored: false,
     detail: action || proc || eid
   };
@@ -817,13 +890,15 @@ function detectBrute(timed) {
     const val = k.slice(isIp ? 3 : 5);
     const succ = timed.filter((e) => e.isOk && e.isLogon && e.ts >= burst[0].ts && e.ts - last <= 30 * 60000 &&
       (isIp ? e.ip === val : users.includes(e.user)));
-    const sev = succ.length ? 'Crítico' : w.best >= CFG.umbralFallosAlto ? 'Alto' : 'Medio';
+    // ATT&CK T1110.001 analytics 1522 and 1524 describe a success from the same source after failures.
+    // Critical needs that: same IP. A burst grouped only by account has no source to match, so it is High.
+    const sev = succ.length && isIp ? 'Crítico' : succ.length ? 'Alto' : w.best >= CFG.umbralFallosAlto ? 'Alto' : 'Medio';
     out.push(mkFinding({
       cat: 'Fuerza bruta', tactic: 'Credential Access', mitre: ['T1110'], exito: succ.length > 0, sev,
       title: isIp ? `Ráfaga de fallos desde ${val}` : `Ráfaga de fallos contra ${val}`,
       desc: `${g.length} intento(s) fallido(s) desde ${isIp ? 'la IP ' + val : 'la cuenta ' + val}; pico de ${w.best} en ${CFG.ventanaFuerzaBruta} min. Cuentas afectadas: ${users.join(', ') || 'no identificadas'}.`,
       justification: succ.length
-        ? `Hay ${succ.length} inicio(s) exitoso(s) del mismo origen o de las mismas cuentas dentro de los 30 min posteriores a la ráfaga: el acceso debe considerarse potencialmente comprometido.`
+        ? (isIp ? `Hay ${succ.length} inicio(s) exitoso(s) desde la misma IP dentro de los 30 min posteriores a la ráfaga: el acceso debe considerarse potencialmente comprometido.` : `Hay ${succ.length} inicio(s) exitoso(s) de las mismas cuentas dentro de los 30 min posteriores a la ráfaga, pero la ráfaga no tiene IP de origen para confirmar que es el mismo origen: revisar antes de dar por comprometido el acceso.`)
         : `Ráfaga de ${w.best} fallos sin inicio exitoso posterior en los registros. Puede ser un error de configuración, una contraseña vencida o un ataque no consumado.`,
       accion: succ.length ? 'Validar la sesión exitosa, revocar sesiones, forzar cambio de contraseña y revisar la actividad posterior.' : 'Bloquear o limitar el origen y verificar si es un usuario legítimo.'
     }, burst.concat(succ)));
@@ -900,12 +975,12 @@ function detectEscalation(active) {
   if (!hits.length) return [];
   const groups = new Map();
   hits.forEach((e) => {
-    const k = (e.user || 'sin usuario') + '|' + (e.host || 'sin equipo');
+    const k = JSON.stringify([e.user || 'sin usuario', e.host || 'sin equipo']);
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(e);
   });
   return [...groups.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 20).map(([k, list]) => {
-    const [u, h] = k.split('|');
+    const [u, h] = JSON.parse(k);
     const strong = list.some((e) => ['4728', '4732', '4756'].includes(String(e.eid)) || /localgroup\s+administrators/i.test((e.proc || '') + ' ' + (e.action || '')));
     return mkFinding({
       cat: 'Escalamiento', tactic: 'Privilege Escalation', mitre: ['T1098'], sev: strong ? 'Alto' : 'Medio',
@@ -964,6 +1039,45 @@ function detectLateral(timed) {
     }, evs));
   });
   return out.sort((a, b) => b.evidenceTotal - a.evidenceTotal).slice(0, 15);
+}
+// Barrido o escaneo de red: una misma IP origen recibe bloqueos hacia muchos pares destino-puerto distintos en 5 min.
+// Muchos destinos con el mismo puerto = barrido de red; muchos puertos en el mismo destino = escaneo de puertos.
+// Desde fuera es reconocimiento (T1595); desde dentro, descubrimiento de red (T1046). Sin campo de puerto solo se cuentan destinos.
+function detectEscaneo(timed) {
+  const out = [];
+  const bloqueos = timed.filter((e) => e.ip && e.dest && /deny|denied|block|bloque|drop|reject|rechaz|denega/i.test(e.action || ''));
+  const grupos = new Map();
+  bloqueos.forEach((e) => { if (!grupos.has(e.ip)) grupos.set(e.ip, []); grupos.get(e.ip).push(e); });
+  const winMs = 5 * 60000, minPares = 5;
+  const clave = (e) => e.dest + '|' + (e.port || '');
+  grupos.forEach((g, ip) => {
+    g.sort((a, b) => a.ts - b.ts);
+    const cuenta = new Map(); let ini = 0, mejor = null;
+    for (let j = 0; j < g.length; j++) {
+      const k = clave(g[j]); cuenta.set(k, (cuenta.get(k) || 0) + 1);
+      while (g[j].ts - g[ini].ts > winMs) { const ki = clave(g[ini]); cuenta.set(ki, cuenta.get(ki) - 1); if (!cuenta.get(ki)) cuenta.delete(ki); ini++; }
+      if (cuenta.size >= minPares && (!mejor || cuenta.size > mejor.n)) mejor = { n: cuenta.size, ini, fin: j };
+    }
+    if (!mejor) return;
+    const rafaga = g.slice(mejor.ini, mejor.fin + 1);
+    const destinos = uniq(rafaga.map((e) => e.dest)).length;
+    const puertos = uniq(rafaga.map((e) => e.port).filter(Boolean)).length;
+    const escaneoPuertos = destinos === 1 && puertos >= minPares;
+    const externo = !isPrivate(ip);
+    const tipo = escaneoPuertos ? 'Escaneo de puertos' : 'Barrido de red';
+    out.push(mkFinding({
+      cat: 'Barrido de red', tactic: externo ? 'Reconnaissance' : 'Discovery', mitre: externo ? ['T1595'] : ['T1046'], sev: 'Medio',
+      title: `${tipo} ${externo ? 'desde el exterior' : 'desde la red interna'}: ${ip}`,
+      desc: `${ip} tuvo ${rafaga.length} bloqueo(s) hacia ${destinos} destino(s) y ${puertos || 'sin'} puerto(s) distinto(s) en 5 min.`,
+      justification: externo
+        ? 'Un origen externo que prueba muchos destinos o puertos es reconocimiento previo a un ataque. Es un indicador: puede ser un escáner autorizado.'
+        : 'Un equipo interno que contacta muchos destinos o puertos bloqueados puede estar buscando servicios. Puede ser un escáner autorizado o software en el equipo.',
+      accion: externo
+        ? 'Confirmar si el origen es un escáner autorizado; si no lo es, bloquearlo y revisar si hubo conexiones permitidas desde esa IP.'
+        : 'Identificar el equipo y el proceso que genera el tráfico; aislarlo si no es un escáner autorizado.'
+    }, rafaga));
+  });
+  return out;
 }
 function detectAnomalies(timed) {
   const out = [];
@@ -1037,6 +1151,19 @@ function detectAnomalies(timed) {
   }
   return out;
 }
+/* Contexto de activos: sube un nivel la criticidad si el hallazgo involucra un equipo crítico o una cuenta privilegiada. Nunca la baja. */
+function enriquecerActivos(list) {
+  const hosts = new Set(ACTIVOS.hosts.map(low)), users = new Set(ACTIVOS.users.map(low));
+  if (!hosts.size && !users.size) return list;
+  const subir = { 'Bajo': 'Medio', 'Medio': 'Alto', 'Alto': 'Crítico', 'Crítico': 'Crítico' };
+  return list.map((f) => {
+    const ctx = [];
+    if ((f.hosts || []).some((h) => hosts.has(low(h)))) ctx.push('Equipo crítico');
+    if ((f.users || []).some((u) => users.has(low(u)) || users.has(low(String(u).split('\\').pop())))) ctx.push('Cuenta privilegiada');
+    if (!ctx.length) return f;
+    return { ...f, sev: subir[f.sev] || f.sev, contexto: ctx };
+  });
+}
 function finalizeFindings(list) {
   const used = new Set();
   const out = [];
@@ -1048,7 +1175,7 @@ function finalizeFindings(list) {
     out.push({ ...f, key });
   });
   out.sort((a, b) => SEV[b.sev] - SEV[a.sev] || b.evidenceTotal - a.evidenceTotal);
-  return out.map((f, i) => ({ ...f, id: 'H-' + p2(i + 1), confianza: confianzaDe(f), explicacion: explicacionSimple(f) }));
+  return out.map((f, i) => ({ ...f, id: 'H-' + p2(i + 1), confianza: confianzaDe(f), explicacion: explicacionSimple(f), regla: window.SOCOP.reglaParaHallazgo(f, COBERTURA_REGLAS) }));
 }
 function buildFlags() {
   FLAG = Object.create(null);
@@ -1167,10 +1294,10 @@ function buildIncidents() {
     const all = ids.map((id) => EVT[id]).filter(Boolean).sort((a, b) => a.ts - b.ts);
     const events = all.slice(0, 2500);
     const sev = fs.reduce((m, f) => SEV[f.sev] > SEV[m] ? f.sev : m, 'Bajo');
-    const chain = TACTICAS.map((t) => {
-      const at = ids.map((id) => EVT[id]).filter((e) => e && fs.some((f) => f.tactic === t && f.ids.includes(e.id))).map((e) => +e.ts);
-      return { t, at: at.length ? arrMin(at) : Infinity };
-    }).filter((x) => x.at !== Infinity).sort((a, b) => a.at - b.at).map((x) => x.t);
+    // Primer instante por táctica en un solo recorrido (antes: búsqueda cuadrática por táctica).
+    const idsDeInc = new Set(ids), primero = new Map();
+    fs.forEach((f) => { if (!f.tactic) return; f.ids.forEach((id) => { if (!idsDeInc.has(id)) return; const e = EVT[id]; if (!e) return; const t = +e.ts; const cur = primero.get(f.tactic); if (cur === undefined || t < cur) primero.set(f.tactic, t); }); });
+    const chain = TACTICAS.filter((t) => primero.has(t)).map((t) => ({ t, at: primero.get(t) })).sort((a, b) => a.at - b.at).map((x) => x.t);
     const users = uniq(fs.flatMap((f) => f.users));
     const ips = uniq(fs.flatMap((f) => f.ips));
     const hosts = uniq(fs.flatMap((f) => f.hosts));
@@ -1190,6 +1317,7 @@ function estadoInc(inc) {
   return inc.findings.some((f) => !CERRADOS.includes(estadoFinding(f.key))) ? 'Abierto' : 'Cerrado';
 }
 function decide(inc) {
+  if (isUiEn()) return decideEn(inc);
   const tac = new Set(inc.findings.map((f) => f.tactic));
   if (inc.sev === 'Crítico') return { nivel: 'Escalar a respuesta a incidentes', accion: 'Aislar los equipos afectados, deshabilitar las cuentas comprometidas, preservar evidencia y restablecer credenciales.', confianza: inc.hasSuccess ? 'Alta' : 'Media' };
   if (tac.has('Lateral Movement')) return { nivel: 'Contener', accion: 'Restringir las cuentas usadas para moverse y validar sesiones en equipos sensibles.', confianza: 'Media' };
@@ -1197,6 +1325,7 @@ function decide(inc) {
   return { nivel: 'Monitorear y validar', accion: 'Confirmar que la actividad es legítima y documentar si es falso positivo.', confianza: 'Baja' };
 }
 function narrativa(inc) {
+  if (isUiEn()) return narrativaEn(inc);
   const rango = inc.t0 && inc.t1 ? `Entre ${fmt(inc.t0)} y ${fmt(inc.t1)}` : 'Sin fechas válidas';
   const ext = inc.ips.filter((ip) => !isPrivate(ip)), int = inc.ips.filter((ip) => isPrivate(ip));
   const origen = ext.length ? `desde el exterior (${ext.slice(0, 3).join(', ')})` : int.length ? `desde la red interna (${int.slice(0, 3).join(', ')})` : 'sin origen identificado';
@@ -1208,6 +1337,7 @@ function narrativa(inc) {
   return t;
 }
 function remediacion(inc) {
+  if (isUiEn()) return remediacionEn(inc);
   const cats = uniq(inc.findings.map((f) => f.cat));
   return {
     contener: uniq([decide(inc).accion, ...(inc.hasSuccess ? ['Revocar sesiones activas y restablecer las credenciales de las cuentas implicadas.'] : []), ...cats.map((c) => (PLAN[c] || {}).c).filter(Boolean)]),
@@ -1226,6 +1356,7 @@ function pbPendientes() {
   }, 0);
 }
 function accionesRealizadas(inc) {
+  if (isUiEn()) return accionesRealizadasEn(inc);
   const st = inc.findings.map((f) => estadoFinding(f.key));
   const cnt = (s) => st.filter((x) => x === s).length;
   const partes = [`Triage: ${cnt('Nuevo')} nuevo(s), ${cnt('En investigación')} en investigación, ${cnt('Confirmado')} confirmado(s), ${cnt('Falso positivo')} falso(s) positivo(s), ${cnt('Cerrado')} cerrado(s).`];
@@ -1235,6 +1366,8 @@ function accionesRealizadas(inc) {
   partes.push(`Playbook: ${hechos} de ${steps.length} pasos marcados como completados.`);
   const notas = inc.findings.map((f) => (TRI[f.key] || {}).nota).filter(Boolean);
   if (notas.length) partes.push('Notas del analista: ' + notas.join(' | '));
+  const cont = CONT[inc.key] || [];
+  if (cont.length) partes.push('Contención registrada: ' + cont.map((c) => `${c.accion} en ${c.objetivo} (${fmt(new Date(c.t))}${c.por ? ', ' + c.por : ''})`).join('; ') + '.');
   return partes.join(' ');
 }
 
@@ -1265,11 +1398,12 @@ async function analyze({ goDash = false } = {}) {
     rawF.push(...detectEscalation(ACTIVE), ...detectCommands(ACTIVE));
     await tick(0);
     rawF.push(...detectLateral(TIMED));
+    rawF.push(...detectEscaneo(TIMED));
     await tick(0);
     rawF.push(...detectAnomalies(TIMED));
     await tick(0);
-    rawF.push(...detectBeacon(ACTIVE), ...detectExfil(TIMED), ...detectCustom(ACTIVE), ...detectAuditEvents(ACTIVE), ...detectPatrones(ACTIVE));
-    FINDINGS = finalizeFindings(rawF);
+    rawF.push(...detectBeacon(ACTIVE), ...detectExfil(TIMED), ...detectCustom(ACTIVE), ...detectAuditEvents(ACTIVE), ...detectPatrones(ACTIVE), ...detectCampos(TIMED));
+    FINDINGS = finalizeFindings(enriquecerActivos(rawF));
     sellarDeteccion();
     buildFlags();
     buildRisk();
@@ -1277,7 +1411,11 @@ async function analyze({ goDash = false } = {}) {
     setLoading('Correlacionando incidentes', 'Agrupando hallazgos por entidad y ventana de tiempo…');
     await tick(20);
     INCIDENTS = buildIncidents();
+    revisarBusquedas();
+    renderBase();
+    renderCobertura();
     analyzed = true;
+    renderOperacion();
     resetViewState();
     updateSrcLine();
     updateSideStats();
@@ -1287,8 +1425,8 @@ async function analyze({ goDash = false } = {}) {
     renderGuia();
     if (goDash) showTab('dash'); else renderTab(currentTab());
     const ms = Math.round(performance.now() - t0);
-    if (!FINDINGS.length) toast(`Análisis listo en ${ms} ms: no se detectaron hallazgos con las reglas actuales.`, 'warn', 7000);
-    else toast(`Análisis listo: ${fmtN(FINDINGS.length)} hallazgo(s), ${fmtN(INCIDENTS.length)} incidente(s) · ${ms} ms`, 'ok', 5000);
+    if (!FINDINGS.length) toast(isUiEn() ? `Analysis ready in ${ms} ms: no findings with the current rules.` : `Análisis listo en ${ms} ms: no se detectaron hallazgos con las reglas actuales.`, 'warn', 7000);
+    else toast(isUiEn() ? `Analysis ready: ${fmtN(FINDINGS.length)} finding(s), ${fmtN(INCIDENTS.length)} incident(s) · ${ms} ms` : `Análisis listo: ${fmtN(FINDINGS.length)} hallazgo(s), ${fmtN(INCIDENTS.length)} incidente(s) · ${ms} ms`, 'ok', 5000);
   } catch (err) {
     console.error(err);
     toast('Error durante el análisis: ' + (err && err.message ? err.message : err), 'err', 9000);
@@ -1415,11 +1553,11 @@ function renderKpis() {
     ['Pasos pendientes', pbPendientes(), '', 'inc'],
     ['Hallazgos', FINDINGS.length, '', 'triage'],
     ['Usuarios afectados', uniq(FINDINGS.flatMap((f) => f.users)).length, '', 'ent'],
-    ['Eventos marcados', flagged, `${EVT.length ? Math.round(flagged / EVT.length * 100) : 0}% del total`, 'explo'],
+    ['Eventos marcados', flagged, `${EVT.length ? Math.round(flagged / EVT.length * 100) : 0}${isUiEn() ? '% of total' : '% del total'}`, 'explo'],
     ['Detección / respuesta', fmtH(t.mttd) + ' / ' + fmtH(t.mttr), '', 'rep']
   ];
-  $('kpis').innerHTML = items.map(([a, b, small, go], i) => `<button class="kpi" type="button" data-go="${go}" style="animation-delay:${i * .03}s" aria-label="${esc(a)}: ${esc(b)}">
-    <span>${esc(a)}</span><b ${typeof b === 'number' ? `data-n="${b}"` : ''}>${typeof b === 'number' ? 0 : esc(b)}</b>${small ? `<small>${esc(small)}</small>` : ''}</button>`).join('');
+  $('kpis').innerHTML = items.map(([a, b, small, go], i) => `<button class="kpi" type="button" data-go="${go}" data-style="animation-delay:${i * .03}s" aria-label="${esc(tr(a))}: ${esc(b)}">
+    <span>${esc(tr(a))}</span><b ${typeof b === 'number' ? `data-n="${b}"` : ''}>${typeof b === 'number' ? 0 : esc(b)}</b>${small ? `<small>${esc(small)}</small>` : ''}</button>`).join('');
   $$('#kpis [data-n]').forEach((el) => countUp(el, +el.dataset.n));
   $('gDesc').textContent = FINDINGS.length ? `${FINDINGS.length} hallazgo(s) en ${INCIDENTS.length} incidente(s).` : 'Sin hallazgos con las reglas actuales.';
 }
@@ -1560,7 +1698,7 @@ function renderDash() {
     if (hasDept) makeChart('cDept', dept);
     renderTrend();
   }
-  $('prio').innerHTML = INCIDENTS.slice(0, 6).map((i) => `<tr data-inc="${i.id}" tabindex="0"><td>${i.id}</td><td><span class="badge ${i.sev}">${i.sev}</span></td><td>${esc(i.title)}</td><td>${estadoInc(i)}</td><td>${esc(decide(i).nivel)}</td></tr>`).join('')
+  $('prio').innerHTML = INCIDENTS.slice(0, 6).map((i) => `<tr data-inc="${i.id}" tabindex="0"><td>${i.id}</td><td><span class="badge ${i.sev}">${i.sev}</span></td><td>${esc(i.title)}</td><td>${estadoInc(i)}</td><td>${esc((isUiEn() ? decideEn : decide)(i).nivel)}</td></tr>`).join('')
     || '<tr><td colspan="5">Sin incidentes con las reglas actuales.</td></tr>';
 }
 function renderTrend() {
@@ -1576,49 +1714,51 @@ function evTable(list, limit = 10) {
   const rows = list.slice(0, limit);
   return `<div class="table-wrap"><table><caption class="sr-only">Evidencia</caption><thead><tr><th scope="col">Fecha/hora</th><th scope="col">Usuario</th><th scope="col">IP</th><th scope="col">Origen</th><th scope="col">Destino</th><th scope="col">Detalle</th></tr></thead><tbody>
     ${rows.map((e) => `<tr><td>${e.aprox ? 'sin fecha' : fmt(e.ts)}</td><td>${esc(e.user)}</td><td>${esc(e.ip)}</td><td>${esc(e.host)}</td><td>${esc(e.dest)}</td><td>${esc(e.detail)}</td></tr>`).join('')}
-    </tbody></table></div>${list.length > limit ? `<p class="muted">Se muestran ${limit} de ${fmtN(list.length)} evidencias.</p>` : ''}`;
+    </tbody></table></div>${list.length > limit ? `<p class="muted">${isUiEn() ? `Showing ${limit} of ${fmtN(list.length)} evidence items.` : `Se muestran ${limit} de ${fmtN(list.length)} evidencias.`}</p>` : ''}`;
 }
 function chips(list, cls = '') {
   return list.length ? list.map((x) => `<span class="chip ${cls}">${esc(x)}</span>`).join('') : '<span class="muted">—</span>';
 }
+function fx(f) { return isUiEn() ? findingEn(f) : { title: f.title, desc: f.desc, justification: f.justification, accion: f.accion }; }
 function incCard(inc) {
-  const d = decide(inc), rem = remediacion(inc);
-  return `<article class="card inc" style="--c:${COL[inc.sev]}">
+  const en = isUiEn();
+  const d = en ? decideEn(inc) : decide(inc), rem = en ? remediacionEn(inc) : remediacion(inc);
+  return `<article class="card inc" data-style="--c:${COL[inc.sev]}">
     <div class="inc-head">
-      <div style="min-width:0">
-        <div class="inc-meta"><span>${inc.id}</span><span>·</span><span>${estadoInc(inc)}</span><span>·</span><span>${inc.findings.length} hallazgo(s)</span><span>·</span><span>${fmtN(inc.eventCount)} evento(s)</span><span class="pill">Riesgo ${inc.risk}/100</span></div>
-        <h2 data-inc="${inc.id}" tabindex="0">${esc(inc.title)}</h2>
+      <div data-style="min-width:0">
+        <div class="inc-meta"><span>${inc.id}</span><span>·</span><span>${tr(estadoInc(inc))}</span><span>·</span><span>${inc.findings.length} ${tr('hallazgo(s)')}</span><span>·</span><span>${fmtN(inc.eventCount)} ${tr('evento(s)')}</span><span class="pill">${tr('Riesgo')} ${inc.risk}/100</span></div>
+        <h2 data-inc="${inc.id}" tabindex="0">${esc(en ? incidentTitleEn(inc) : inc.title)}</h2>
       </div>
-      <span class="badge ${inc.sev}">${inc.sev}</span>
+      <span class="badge ${inc.sev}">${tr(inc.sev)}</span>
     </div>
-    <div class="inc-sub"><span>${inc.t0 ? fmt(inc.t0) : '—'} → ${inc.t1 ? fmt(inc.t1) : '—'}</span>${inc.hasSuccess ? '<span class="pill">Acceso exitoso observado</span>' : ''}</div>
-    <p style="margin:2px 0 4px;font-size:12.5px">${esc(narrativa(inc))}</p>
-    <div class="chain"><b class="muted small">Cadena:</b> ${inc.tactics.map((t) => `<span class="chip t">${esc(t)}</span>`).join('<span class="arrow">→</span>') || '<span class="muted">—</span>'}</div>
-    <div class="g2" style="margin-top:4px">
-      <div><b class="muted small">Usuarios</b><br>${chips(inc.users)}</div>
-      <div><b class="muted small">Origen / equipos</b><br>${chips(inc.ips)} ${chips(inc.hosts)}</div>
+    <div class="inc-sub"><span>${inc.t0 ? fmt(inc.t0) : '—'} → ${inc.t1 ? fmt(inc.t1) : '—'}</span>${inc.hasSuccess ? '<span class="pill">' + tr('Acceso exitoso observado') + '</span>' : ''}</div>
+    <p data-style="margin:2px 0 4px;font-size:12.5px">${esc(en ? narrativaEn(inc) : narrativa(inc))}</p>
+    <div class="chain"><b class="muted small">${tr('Cadena:')}</b> ${inc.tactics.map((t) => `<span class="chip t">${esc(t)}</span>`).join('<span class="arrow">→</span>') || '<span class="muted">—</span>'}</div>
+    <div class="g2" data-style="margin-top:4px">
+      <div><b class="muted small">${tr('Usuarios')}</b><br>${chips(inc.users)}</div>
+      <div><b class="muted small">${tr('Origen / equipos')}</b><br>${chips(inc.ips)} ${chips(inc.hosts)}</div>
     </div>
-    <div class="dec"><b>Decisión sugerida: ${esc(d.nivel)}</b> <span class="muted">· Confianza ${d.confianza}</span><br>${esc(d.accion)}</div>
-    <div class="row" style="justify-content:flex-start;margin:6px 0 4px">
-      <button class="ghost sm" type="button" data-open-inc="${inc.id}">📋 Playbook y notas</button>
-      <button class="ghost sm" type="button" data-open-events="${inc.id}">🕘 Ver ${fmtN(inc.eventCount)} eventos</button>
-      <button class="ghost sm" type="button" data-map-inc="${inc.id}">🗺️ Abrir mapa</button>
+    <div class="dec"><b>${tr('Decisión sugerida')}: ${esc(d.nivel)}</b> <span class="muted">· ${tr('Confianza')} ${esc(d.confianza)}</span><br>${esc(d.accion)}</div>
+    <div class="row" data-style="justify-content:flex-start;margin:6px 0 4px">
+      <button class="ghost sm" type="button" data-open-inc="${inc.id}">📋 ${tr('Playbook y notas')}</button>
+      <button class="ghost sm" type="button" data-open-events="${inc.id}">🕘 ${tr('Ver')} ${fmtN(inc.eventCount)} ${tr('evento(s)')}</button>
+      <button class="ghost sm" type="button" data-map-inc="${inc.id}">🗺️ ${tr('Abrir mapa')}</button>
     </div>
-    <h3>Hallazgos (de mayor a menor criticidad)</h3>
+    <h3>${tr('Hallazgos (de mayor a menor criticidad)')}</h3>
     ${inc.findings.map((f, i) => `<details class="hall finding" ${i === 0 ? 'open' : ''}>
-      <summary><span class="badge ${f.sev}">${f.sev}</span> <span>${esc(f.title)}</span> <span class="muted">· ${esc(f.tactic)} · ${esc(f.mitre.join(', ') || '—')} · ${fmtN(f.evidenceTotal)} ev.</span></summary>
-      <p><b>Qué pasó:</b> ${esc(f.desc)}</p>
-      <p><b>Por qué esta criticidad:</b> ${esc(f.justification)}</p>
-      <p><b>Remediación:</b> ${esc(f.accion || (PLAN[f.cat] || {}).c || '')}</p>
+      <summary><span class="badge ${f.sev}">${tr(f.sev)}</span> <span>${esc(fx(f).title)}</span> <span class="muted">· ${esc(f.tactic)} · ${esc(f.mitre.join(', ') || '—')} · ${fmtN(f.evidenceTotal)} ev.</span></summary>
+      <p><b>${tr('Qué pasó:')}</b> ${esc(fx(f).desc)}</p>
+      <p><b>${tr('Por qué esta criticidad:')}</b> ${esc(fx(f).justification)}</p>
+      <p><b>${tr('Remediación:')}</b> ${esc(fx(f).accion || (PLAN[f.cat] || {}).c || '')}</p>
       ${evTable(f.evidence, 5)}
-      <div style="margin-top:6px"><button class="ghost sm" type="button" data-fkey="${esc(f.key)}">Ver ficha completa y evidencias</button>
-      <button class="ghost sm" type="button" data-copy-finding="${esc(f.key)}">⧉ Copiar resumen</button></div>
+      <div data-style="margin-top:6px"><button class="ghost sm" type="button" data-fkey="${esc(f.key)}">${tr('Ver ficha completa y evidencias')}</button>
+      <button class="ghost sm" type="button" data-copy-finding="${esc(f.key)}">⧉ ${tr('Copiar resumen')}</button></div>
     </details>`).join('')}
-    <h3>Remediación del incidente</h3>
+    <h3>${tr('Remediación del incidente')}</h3>
     <div class="g3">
-      <div><b class="muted">Contener ahora</b><ol class="small">${rem.contener.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
-      <div><b class="muted">Investigar</b><ol class="small">${rem.investigar.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
-      <div><b class="muted">Prevenir</b><ol class="small">${rem.prevenir.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      <div><b class="muted">${tr('Contener ahora')}</b><ol class="small">${rem.contener.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      <div><b class="muted">${tr('Investigar')}</b><ol class="small">${rem.investigar.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      <div><b class="muted">${tr('Prevenir')}</b><ol class="small">${rem.prevenir.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
     </div>
   </article>`;
 }
@@ -1635,27 +1775,149 @@ function renderIncidentes() {
   });
   $('incCount').textContent = `${list.length} de ${INCIDENTS.length} incidente(s)`;
   $('incList').innerHTML = list.slice(0, incFilter.limit).map(incCard).join('')
-    || `<div class="card"><div class="empty"><b>Sin incidentes para este filtro</b>Prueba a limpiar la búsqueda o cambia la criticidad.<div style="margin-top:10px"><button class="ghost sm" type="button" data-inc-reset="1">Ver todos los incidentes</button></div></div></div>`;
+    || `<div class="card"><div class="empty"><b>Sin incidentes para este filtro</b>Prueba a limpiar la búsqueda o cambia la criticidad.<div data-style="margin-top:10px"><button class="ghost sm" type="button" data-inc-reset="1">Ver todos los incidentes</button></div></div></div>`;
   const more = $('incMore');
   more.hidden = list.length <= incFilter.limit;
   more.textContent = `Mostrar más (${Math.max(0, list.length - incFilter.limit)} restantes)`;
   dirty.delete('inc');
+}
+/* Consultas de alcance para un incidente: mismas cuentas, IP y equipos en la ventana del incidente (con 30 min de margen). No se ejecutan. */
+const kqlStr = (v) => '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+const splStr = (v) => '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+function consultasAlcance(inc) {
+  const margen = 30 * 60000;
+  const users = (inc.users || []).filter(Boolean), ips = (inc.ips || []).filter(Boolean), hosts = (inc.hosts || []).filter(Boolean);
+  if (!users.length && !ips.length && !hosts.length) return null;
+  const hasT = inc.t0 && inc.t1;
+  const ini = hasT ? new Date(+inc.t0 - margen) : null, fin = hasT ? new Date(+inc.t1 + margen) : null;
+  const ventana = hasT ? `${ini.toISOString()} a ${fin.toISOString()}` : L('sin fechas válidas (7 días)', 'no valid dates (7 days)');
+  const kqlTiempo = hasT ? [`let inicio = datetime(${ini.toISOString()}); let fin = datetime(${fin.toISOString()});`] : [];
+  const kqlRango = hasT ? '| where TimeGenerated between (inicio .. fin)' : '| where TimeGenerated >= ago(7d)';
+  const splRango = hasT ? ` earliest=${Math.floor(ini / 1000)} latest=${Math.floor(fin / 1000)}` : ' earliest=-7d';
+  const bloques = [];
+  // Windows: SecurityEvent (KQL) e index=wineventlog (SPL)
+  const winKql = [...kqlTiempo, 'SecurityEvent', kqlRango];
+  const winCl = [];
+  if (users.length) winKql.push(`| where Account has_any (${users.map(kqlStr).join(', ')})`), winCl.push(...users.map((u) => `Account_Name=${splStr(u)}`));
+  if (ips.length) winKql.push(`| where IpAddress has_any (${ips.map(kqlStr).join(', ')})`), winCl.push(...ips.map((ip) => `Source_Network_Address=${splStr(ip)}`));
+  if (hosts.length) winKql.push(`| where Computer has_any (${hosts.map(kqlStr).join(', ')})`), winCl.push(...hosts.map((h) => `ComputerName=${splStr(h)}`));
+  winKql.push('| project TimeGenerated, Account, IpAddress, Computer, EventID, Activity', '| order by TimeGenerated asc');
+  bloques.push({ tipo: 'KQL', titulo: 'KQL · Windows (SecurityEvent)', texto: winKql.join('\n') });
+  bloques.push({ tipo: 'SPL', titulo: 'SPL · Windows (index=wineventlog)', texto: ['index=wineventlog' + splRango, '| search (' + winCl.join(' OR ') + ')', '| table _time Account_Name Source_Network_Address ComputerName EventCode', '| sort _time'].join('\n') });
+  // Firewall: solo si hay IP. CommonSecurityLog (KQL) e index=firewall (SPL)
+  if (ips.length) {
+    const fwKql = [...kqlTiempo, 'CommonSecurityLog', kqlRango, `| where SourceIP has_any (${ips.map(kqlStr).join(', ')}) or DestinationIP has_any (${ips.map(kqlStr).join(', ')})`, '| project TimeGenerated, SourceIP, DestinationIP, DeviceAction, SentBytes', '| order by TimeGenerated asc'];
+    const fwCl = ips.flatMap((ip) => [`src_ip=${splStr(ip)}`, `dest_ip=${splStr(ip)}`]);
+    bloques.push({ tipo: 'KQL', titulo: 'KQL · Firewall (CommonSecurityLog)', texto: fwKql.join('\n') });
+    bloques.push({ tipo: 'SPL', titulo: 'SPL · Firewall (index=firewall)', texto: ['index=firewall' + splRango, '| search (' + fwCl.join(' OR ') + ')', '| table _time src_ip dest_ip action bytes_out', '| sort _time'].join('\n') });
+  }
+  // Linux: Syslog (KQL) e index=linux (SPL), para cuentas y equipos
+  if (users.length || hosts.length) {
+    const linKql = [...kqlTiempo, 'Syslog', kqlRango];
+    const linCl = [];
+    if (hosts.length) linKql.push(`| where Computer has_any (${hosts.map(kqlStr).join(', ')})`), linCl.push(...hosts.map((h) => `host=${splStr(h)}`));
+    if (users.length) linKql.push(`| where SyslogMessage has_any (${users.map(kqlStr).join(', ')})`), linCl.push(...users.map((u) => `user=${splStr(u)}`));
+    linKql.push('| project TimeGenerated, Computer, Facility, ProcessName, SyslogMessage', '| order by TimeGenerated asc');
+    bloques.push({ tipo: 'KQL', titulo: 'KQL · Linux (Syslog)', texto: linKql.join('\n') });
+    bloques.push({ tipo: 'SPL', titulo: 'SPL · Linux (index=linux)', texto: ['index=linux' + splRango, '| search (' + linCl.join(' OR ') + ')', '| table _time host user process', '| sort _time'].join('\n') });
+  }
+  return {
+    kql: bloques.filter((b) => b.tipo === 'KQL').map((b) => b.texto).join('\n\n'),
+    spl: bloques.filter((b) => b.tipo === 'SPL').map((b) => b.texto).join('\n\n'),
+    bloques, ventana, users, ips, hosts
+  };
+}
+function descargarAlcance(id) {
+  const inc = INCIDENTS.find((i) => i.id === id); if (!inc) return;
+  const c = consultasAlcance(inc);
+  if (!c) { toast(L('El incidente no tiene cuentas, IP ni equipos para buscar.', 'The incident has no accounts, IPs or hosts to search for.'), 'warn'); return; }
+  const texto = [
+    `# SOC Lens · ${L('Consultas de alcance', 'Scope queries')} · ${inc.id} ${inc.title}`,
+    `# ${L('No se han ejecutado. Revisa los nombres de campo de tu SIEM antes de usarlas.', 'Not executed. Check the field names in your SIEM before using them.')}`,
+    `# ${L('Ventana (con 30 min de margen)', 'Window (with 30 min margin)')}: ${c.ventana}`,
+    `# ${L('Cuentas', 'Accounts')}: ${c.users.join(', ') || '—'}`,
+    `# IP: ${c.ips.join(', ') || '—'}`,
+    `# ${L('Equipos', 'Hosts')}: ${c.hosts.join(', ') || '—'}`,
+    '',
+    ...c.bloques.flatMap((b) => [`## ${b.titulo}`, b.texto, ''])
+  ].join('\n');
+  download(`alcance_${inc.id}_${stamp()}.txt`, texto);
+  toast(L('Consultas de alcance descargadas', 'Scope queries downloaded'), 'ok', 1600);
+}
+/* Contención: acciones registradas con su hora de ejecución. Sin borrado: los errores se corrigen con una entrada nueva. */
+function registrarContencion(key) {
+  const acc = $('cAcc').value, obj = ($('cObj').value || '').trim(), por = ($('cPor').value || '').trim(), hora = $('cHora').value;
+  if (!obj) { toast('Escribe el objetivo (equipo, cuenta o IP).', 'warn'); return; }
+  const t = new Date(hora);
+  if (!hora || isNaN(t)) { toast('Indica la hora de la acción.', 'warn'); return; }
+  CONT[key] = [...(CONT[key] || []), { accion: acc, objetivo: obj, por, t: t.toISOString(), reg: new Date().toISOString() }];
+  if (por) lsSet('analista', por);
+  lsSet('cont:' + DS_KEY, CONT);
+  auditLog('Contención registrada', acc + ' · ' + obj + (por ? ' · ' + por : '') + ' · ' + fmt(t));
+  const inc = INCIDENTS.find((i) => i.key === key);
+  if (inc) openIncident(inc.id);
+  toast('Acción de contención registrada', 'ok', 1400);
+}
+/* Plausibilidad de la secuencia observada frente al orden de las fases de ATT&CK. Exfiltración va entre C2 e Impacto. */
+const FASE_RANK = (() => { const r = { ...TAC_ORDER }; if (r['Command and Control'] != null) r['Exfiltration'] = r['Command and Control'] + 0.5; return r; })();
+// Dos hallazgos solapados en el tiempo no tienen orden demostrable: no se cuentan como desvío, se informan aparte.
+function plausibilidadCadena(items) {
+  const hall = (items || []).map((x) => (typeof x === 'string' ? { tactic: x } : x))
+    .filter((f) => f && f.tactic !== 'Other' && FASE_RANK[f.tactic] != null)
+    .map((f) => { const s = Number.isFinite(+f.t0) && f.t0 != null ? +f.t0 : null; const e = Number.isFinite(+f.t1) && f.t1 != null ? +f.t1 : s; return { tactic: f.tactic, s, e }; });
+  if (!hall.length) return { ok: true, texto: L('Sin fases de ATT&CK asignadas; no hay secuencia que evaluar.', 'No ATT&CK phases assigned; there is no sequence to evaluate.') };
+  if (hall.length === 1) return { ok: true, texto: L('Solo se observó una fase; no hay secuencia que evaluar.', 'Only one phase was observed; there is no sequence to evaluate.') };
+  if (hall.every((h) => h.s != null)) hall.sort((a, b) => a.s - b.s);
+  const solapan = (a, b) => a.s != null && b.s != null && a.s <= b.e && b.s <= a.e;
+  const desvios = []; let solapados = 0;
+  for (let i = 0; i < hall.length; i++) for (let j = i + 1; j < hall.length; j++) {
+    const a = hall[i], b = hall[j];
+    if (FASE_RANK[a.tactic] <= FASE_RANK[b.tactic]) continue;
+    if (solapan(a, b)) solapados++;
+    else desvios.push(`${tacPlain(a.tactic)} ${L('antes de', 'before')} ${tacPlain(b.tactic)}`);
+  }
+  const notaSolape = solapados ? L(` ${fmtN(solapados)} par(es) de fases solapadas en el tiempo no se cuentan: su orden no es concluyente.`, ` ${fmtN(solapados)} pair(s) of phases overlapping in time are not counted: their order is not conclusive.`) : '';
+  if (!desvios.length) {
+    return { ok: true, texto: (solapados
+      ? L('No hay desvíos claros. ', 'There are no clear deviations. ') + notaSolape.trim()
+      : L('La secuencia sigue el orden habitual de la cadena de ataque.', 'The sequence follows the usual attack chain order.')) };
+  }
+  const ejemplos = desvios.slice(0, 3).join('; ');
+  return { ok: false, texto: L(`Orden atípico (${fmtN(desvios.length)} desvío(s)): ${ejemplos}. Puede deberse a relojes desfasados, a un atacante que repite fases o a eventos sin relación. Verifica antes de concluir el alcance.`, `Unusual order (${fmtN(desvios.length)} deviation(s)): ${ejemplos}. This can come from clock skew, an attacker repeating phases, or unrelated events. Verify before concluding the scope.`) + notaSolape };
+}
+function fasesIncidente(inc) {
+  const tacts = uniq(inc.findings.map((f) => f.tactic)).filter(Boolean);
+  return tacts.sort((a, b) => (FASE_RANK[a] ?? 99) - (FASE_RANK[b] ?? 99)).map((t) => ({ t, fs: inc.findings.filter((f) => f.tactic === t) }));
 }
 function openIncident(id) {
   const inc = INCIDENTS.find((i) => i.id === id); if (!inc) return;
   const d = decide(inc), steps = pbSteps(inc), done = PB[inc.key] || {};
   const nKey = inc.key;
   openModal(`${inc.id} · ${inc.title}`, `
-    <div class="row" style="align-items:flex-start"><span class="badge ${inc.sev}">${inc.sev}</span><span class="pill">Riesgo ${inc.risk}/100</span><span class="pill">${estadoInc(inc)}</span></div>
-    <p class="muted" style="margin:8px 0">${inc.t0 ? fmt(inc.t0) : '—'} → ${inc.t1 ? fmt(inc.t1) : '—'} · ${fmtN(inc.eventCount)} eventos · ${inc.findings.length} hallazgos</p>
+    <div class="row" data-style="align-items:flex-start"><span class="badge ${esc(inc.sev)}">${esc(inc.sev)}</span><span class="pill">Riesgo ${inc.risk}/100</span><span class="pill">${estadoInc(inc)}</span><button class="ghost sm" type="button" data-inc-scope="${esc(inc.id)}">⬇ Consultas de alcance (KQL/SPL)</button></div>
+    <p class="muted" data-style="margin:8px 0">${inc.t0 ? fmt(inc.t0) : '—'} → ${inc.t1 ? fmt(inc.t1) : '—'} · ${fmtN(inc.eventCount)} eventos · ${inc.findings.length} hallazgos</p>
     <div class="dec"><b>Decisión sugerida: ${esc(d.nivel)}</b><br>${esc(d.accion)}</div>
     <h3>Playbook de respuesta</h3>
-    <div class="pb">${steps.map((s) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:13px"><input type="checkbox" data-step="${fnv(s)}" ${done[fnv(s)] ? 'checked' : ''} style="width:auto;margin-top:3px"> <span>${esc(s)}</span></label>`).join('')}</div>
+    <div class="pb">${steps.map((s) => `<label data-style="display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:13px"><input type="checkbox" data-step="${fnv(s)}" ${done[fnv(s)] ? 'checked' : ''} data-style="width:auto;margin-top:3px"> <span>${esc(s)}</span></label>`).join('')}</div>
     <h3>Línea de tiempo ${inc.eventCount > inc.events.length ? `<span class="muted">(muestra de ${fmtN(inc.events.length)} de ${fmtN(inc.eventCount)})</span>` : ''}</h3>
-    <div class="tl">${inc.events.slice(0, 200).map((e) => `<div class="ev" style="--c:${(FLAG[e.id] && COL[FLAG[e.id].sev]) || '#475569'}"><small class="muted">${e.aprox ? 'orden ' + (e.id + 1) : fmt(e.ts)}</small> · <b>${esc(e.user || '—')}</b> ${esc(e.ip || '')} → ${esc(e.dest || e.host || '')} · ${esc(e.detail)}</div>`).join('')}</div>
+    <div class="tl">${inc.events.slice(0, 200).map((e) => `<div class="ev" data-style="--c:${(FLAG[e.id] && COL[FLAG[e.id].sev]) || '#475569'}"><small class="muted">${e.aprox ? 'orden ' + (e.id + 1) : fmt(e.ts)}</small> · <b>${esc(e.user || '—')}</b> ${esc(e.ip || '')} → ${esc(e.dest || e.host || '')} · ${esc(e.detail)}</div>`).join('')}</div>
+    <h3>Cadena de ataque por fase</h3>
+    <p class="muted small">${esc(plausibilidadCadena(inc.findings).texto)}</p>
+    ${fasesIncidente(inc).map(({ t, fs }) => `<div data-style="margin:6px 0"><b>${esc(tacPlain(t, ''))}</b> <span class="muted small">${esc(t)}</span><ul>${fs.map((f) => `<li>${esc(f.id)} · ${esc(f.title)} <span class="badge ${esc(f.sev)}">${esc(f.sev)}</span></li>`).join('')}</ul></div>`).join('') || '<p class="muted">Sin fases de ATT&amp;CK en los hallazgos.</p>'}
+    ${bloqueOperacion(inc)}
+    <h3>Contención registrada</h3>
+    ${(CONT[inc.key] || []).length ? `<div class="table-wrap"><table><caption class="sr-only">Acciones de contención</caption><thead><tr><th scope="col">Hora de la acción</th><th scope="col">Acción</th><th scope="col">Objetivo</th><th scope="col">Responsable</th><th scope="col">Registrado</th></tr></thead><tbody>${CONT[inc.key].map((c) => `<tr><td>${fmt(new Date(c.t))}</td><td>${esc(c.accion)}</td><td>${esc(c.objetivo)}</td><td>${esc(c.por || '—')}</td><td>${fmt(new Date(c.reg))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Sin acciones de contención registradas.</p>'}
+    <div class="row" data-style="justify-content:flex-start;align-items:flex-end">
+      <label class="field">Acción<select id="cAcc">${CONT_ACC.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label>
+      <label class="field">Objetivo<input id="cObj" placeholder="Equipo, cuenta o IP"></label>
+      <label class="field">Hora de la acción<input id="cHora" type="datetime-local" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}"></label>
+      <label class="field">Responsable<input id="cPor" value="${esc(lsGet('analista', '') || '')}" placeholder="Nombre"></label>
+      <button class="btn sm" type="button" data-cont-add="${esc(inc.key)}">Registrar acción</button>
+    </div>
+    <p class="muted small">Las acciones registradas no se borran; si hay un error, registra la corrección como nueva entrada.</p>
     <h3>Notas del incidente <span class="muted">(se guardan en este navegador)</span></h3>
-    <textarea id="notaInc" rows="4" style="width:100%" placeholder="Hipótesis, validaciones, contacto…">${esc((NOTES.inc || {})[nKey] || '')}</textarea>
-    <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="ghost sm" type="button" data-open-events="${inc.id}">Ver todos los eventos</button><button class="ghost sm" type="button" data-map-inc="${inc.id}">Abrir mapa</button><button class="ghost sm" type="button" data-copy-inc="${inc.id}">⧉ Copiar resumen</button></div>`);
+    <textarea id="notaInc" rows="4" data-style="width:100%" placeholder="Hipótesis, validaciones, contacto…">${esc((NOTES.inc || {})[nKey] || '')}</textarea>
+    <div class="row" data-style="margin-top:10px;justify-content:flex-start"><button class="ghost sm" type="button" data-open-events="${inc.id}">Ver todos los eventos</button><button class="ghost sm" type="button" data-map-inc="${inc.id}">Abrir mapa</button><button class="ghost sm" type="button" data-copy-inc="${inc.id}">⧉ Copiar resumen</button></div>`);
   $$('#mbody [data-step]').forEach((cb) => {
     cb.onchange = () => {
       if (!PB[inc.key]) PB[inc.key] = {};
@@ -1672,11 +1934,11 @@ function openIncidentEvents(inc) {
   if (!inc) return;
   const list = inc.events.slice(0, 600);
   openModal(`${inc.id} · Eventos (${fmtN(inc.eventCount)})`, `
-    <p class="muted">Se muestran ${fmtN(list.length)} de ${fmtN(inc.eventCount)} eventos, en orden cronológico.</p>
+    <p class="muted">${isUiEn() ? `Showing ${fmtN(list.length)} of ${fmtN(inc.eventCount)} events, in chronological order.` : `Se muestran ${fmtN(list.length)} de ${fmtN(inc.eventCount)} eventos, en orden cronológico.`}</p>
     <div class="table-wrap"><table><thead><tr><th>Fecha/hora</th><th>Usuario</th><th>IP</th><th>Origen</th><th>Destino</th><th>Detalle</th><th>Riesgo</th></tr></thead><tbody>
     ${list.map((e) => { const f = FLAG[e.id]; return `<tr data-id="${e.id}"><td>${e.aprox ? 'sin fecha' : fmt(e.ts)}</td><td>${esc(e.user)}</td><td>${esc(e.ip)}</td><td>${esc(e.host)}</td><td>${esc(e.dest)}</td><td>${esc(e.detail)}</td><td>${f ? `<span class="badge ${f.sev}">${f.sev}</span>` : '—'}</td></tr>`; }).join('')}
     </tbody></table></div>
-    <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="ghost sm" id="expIncCsv" type="button">⬇ Exportar evidencia CSV</button></div>`);
+    <div class="row" data-style="margin-top:10px;justify-content:flex-start"><button class="ghost sm" id="expIncCsv" type="button">⬇ Exportar evidencia CSV</button></div>`);
   const btn = $('expIncCsv');
   if (btn) btn.onclick = () => download(`evidencia_${inc.id}_${stamp()}.csv`, toCsv([
     ['Fecha/hora', 'Usuario', 'IP', 'Origen', 'Destino', 'Departamento', 'EventID', 'Acción', 'Proceso', 'Riesgo'],
@@ -1801,13 +2063,13 @@ function renderExplorer() {
   expState.page = clamp(expState.page, 0, pages - 1);
   const slice = EXPL.slice(expState.page * PAGE, (expState.page + 1) * PAGE);
   const flagged = EXPL.filter((e) => FLAG[e.id]).length;
-  $('qCount').textContent = `${fmtN(EXPL.length)} de ${fmtN(EVT.length)} eventos · ${fmtN(flagged)} con hallazgo`;
-  $('pg').textContent = `Página ${expState.page + 1} de ${pages}`;
+  $('qCount').textContent = isUiEn() ? `${fmtN(EXPL.length)} of ${fmtN(EVT.length)} events · ${fmtN(flagged)} with finding` : `${fmtN(EXPL.length)} de ${fmtN(EVT.length)} eventos · ${fmtN(flagged)} con hallazgo`;
+  $('pg').textContent = isUiEn() ? `Page ${expState.page + 1} of ${pages}` : `Página ${expState.page + 1} de ${pages}`;
   $('expBody').innerHTML = slice.map((e) => {
     const sv = (FLAG[e.id] || {}).sev;
-    return `<tr data-id="${e.id}" tabindex="0" style="background:${sv ? TINT[sv] : 'transparent'}">
+    return `<tr data-id="${e.id}" tabindex="0" data-style="background:${sv ? TINT[sv] : 'transparent'}">
       <td>${e.aprox ? '<span class="muted">sin fecha</span>' : fmt(e.ts)}</td><td>${esc(e.user)}</td><td>${esc(e.ip)}</td><td>${esc(e.host)}</td><td>${esc(e.dest)}</td><td>${esc(e.dept)}</td>
-      <td>${esc(e.eid)}</td><td>${esc(e.detail)}</td><td>${sv ? `<span class="badge ${sv}">${sv}</span>` : '<span class="muted">—</span>'}</td></tr>`;
+      <td>${esc(e.eid)}</td><td>${esc(e.detail)}</td><td>${sv ? `<span class="badge ${esc(sv)}">${esc(sv)}</span>` : '<span class="muted">—</span>'}</td></tr>`;
   }).join('') || '<tr><td colspan="9">Sin resultados con estos filtros.</td></tr>';
   $('prev').disabled = expState.page <= 0;
   $('first').disabled = expState.page <= 0;
@@ -1835,8 +2097,8 @@ function openEvent(id) {
     ['Tipo de logon', e.logon], ['Resultado', e.isFail ? 'Fallido' : e.isOk ? 'Exitoso' : '—'], ['Excluido', e.ignored ? 'Sí (allowlist)' : 'No']
   ];
   openModal(`Evento ${id + 1}`, `
-    <div class="row" style="justify-content:flex-start">${fl ? `<span class="badge ${fl.sev}">${fl.sev}</span>` : ''}${fl ? `<span class="muted small">${esc([...fl.cats].join(', '))}</span>` : ''}</div>
-    <div class="table-wrap" style="margin-top:10px"><table>${campos.map(([k, v]) => `<tr><th scope="row" style="width:190px">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`).join('')}</table></div>
+    <div class="row" data-style="justify-content:flex-start">${fl ? `<span class="badge ${esc(fl.sev)}">${esc(fl.sev)}</span>` : ''}${fl ? `<span class="muted small">${esc([...fl.cats].join(', '))}</span>` : ''}</div>
+    <div class="table-wrap" data-style="margin-top:10px"><table>${campos.map(([k, v]) => `<tr><th scope="row" data-style="width:190px">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`).join('')}</table></div>
     <h3>Consultar IP en servicios externos</h3>
     <p class="muted">Estos enlaces envían el valor a servicios de terceros y no se abren automáticamente.</p>
     <div>${enlaces('IP', e.ip)}</div>
@@ -1845,8 +2107,8 @@ function openEvent(id) {
     ${related.length ? evTable(related, 12) : '<p class="muted">Sin eventos relacionados.</p>'}
     ${incs.length ? `<h3>Incidente y detalles</h3><div class="sugg">${incs.map((i) => `<button class="ghost sm" type="button" data-open-inc="${i.id}">${i.id} · ${esc(i.title)}</button><button class="ghost sm" type="button" data-map-inc="${i.id}">Ver mapa</button>`).join('')}</div>` : ''}
     <h3>Notas del analista <span class="muted">(se guardan en este navegador)</span></h3>
-    <textarea id="notaEv" rows="4" style="width:100%" placeholder="Observaciones, validación con el usuario…">${esc((NOTES.ev || {})[nKey] || '')}</textarea>
-    <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="ghost sm" type="button" data-copy-event="${id}">⧉ Copiar evento</button><button class="ghost sm" type="button" data-open-entity="Usuario" data-entity-val="${esc(e.user)}">Ver usuario</button></div>`);
+    <textarea id="notaEv" rows="4" data-style="width:100%" placeholder="Observaciones, validación con el usuario…">${esc((NOTES.ev || {})[nKey] || '')}</textarea>
+    <div class="row" data-style="margin-top:10px;justify-content:flex-start"><button class="ghost sm" type="button" data-copy-event="${id}">⧉ Copiar evento</button><button class="ghost sm" type="button" data-open-entity="Usuario" data-entity-val="${esc(e.user)}">Ver usuario</button></div>`);
   const note = $('notaEv');
   if (note) note.oninput = () => { if (!NOTES.ev) NOTES.ev = {}; NOTES.ev[nKey] = note.value; saveNotesSoon(); auditNote('ev:' + nKey, 'Nota de evento (' + nKey + ')'); };
 }
@@ -1863,7 +2125,7 @@ function renderEntities() {
   const max = Math.max(1, ...rows.map((r) => r[1].score));
   $('entBody').innerHTML = rows.map(([k, v]) => {
     const i = k.indexOf(':'); const t = k.slice(0, i), val = k.slice(i + 1);
-    return `<tr><td>${esc(t)}</td><td><b>${esc(val)}</b></td><td>${fmtN(v.score)}</td><td>${fmtN(v.n)}</td><td>${fmtN(v.events)}</td><td><div class="bar-track"><div class="bar" style="width:${(v.score / max * 100).toFixed(0)}%"></div></div></td>
+    return `<tr><td>${esc(t)}</td><td><b>${esc(val)}</b></td><td>${fmtN(v.score)}</td><td>${fmtN(v.n)}</td><td>${fmtN(v.events)}</td><td><div class="bar-track"><div class="bar" data-style="width:${(v.score / max * 100).toFixed(0)}%"></div></div></td>
       <td><button class="ghost sm" type="button" data-open-entity="${esc(t)}" data-entity-val="${esc(val)}">Ver</button></td></tr>`;
   }).join('') || '<tr><td colspan="7">Sin entidades con riesgo.</td></tr>';
 }
@@ -1898,7 +2160,7 @@ function renderGraph() {
   const users = counts((e) => e.user).map(([label, n]) => ({ key: 'U' + label, label, type: 'user', n }));
   const hosts = counts(hostOf).map(([label, n]) => ({ key: 'H' + label, label, type: 'host', n, kind: hostKind(label) }));
   if (!ips.length && !users.length && !hosts.length) {
-    $('graph').innerHTML = '<div class="empty" style="margin:8px"><b>Sin datos para dibujar</b>El incidente no tiene usuarios, IP o destinos identificados.</div>';
+    $('graph').innerHTML = '<div class="empty" data-style="margin:8px"><b>Sin datos para dibujar</b>El incidente no tiene usuarios, IP o destinos identificados.</div>';
     return;
   }
   ATTACK_STEPS = attackStepsFor(inc || null);
@@ -1941,7 +2203,7 @@ function renderGraph() {
     if (e.user && h) addEdge('U' + e.user, 'H' + h, e);
     if (e.ip && h) addEdge('I' + e.ip, 'H' + h, e);
   });
-  let s = `<svg id="corrSvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mapa de correlación en estrella" font-family="system-ui,Segoe UI,sans-serif" style="display:block;min-width:1100px">
+  let s = `<svg id="corrSvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Mapa de correlación en estrella" font-family="system-ui,Segoe UI,sans-serif" data-style="display:block;min-width:1100px">
   <defs>
     <radialGradient id="starBg" cx="50%" cy="46%" r="55%"><stop offset="0" stop-color="#0b1830"/><stop offset="1" stop-color="#060b15"/></radialGradient>
     <pattern id="starGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#16233a" stroke-width="1"/></pattern>
@@ -1978,7 +2240,7 @@ function renderGraph() {
     const isCenter = center && n.key === center.key;
     const centerLabel = isCenter ? (n.type === 'user' ? 'CUENTA CENTRAL' : n.type === 'host' ? 'EQUIPO CENTRAL' : 'IP CENTRAL') : '';
     const order = firstByNode.get(n.key);
-    return `<g ${isCenter ? '' : `data-gnode="${esc(n.key)}"`} data-x="${n.x}" data-y="${n.y}" data-ent-type="${n.type === 'user' ? 'Usuario' : n.type === 'ip' ? 'IP' : 'Equipo'}" data-ent-val="${esc(n.label)}" style="cursor:${isCenter ? 'pointer' : 'grab'}" tabindex="0" role="button" aria-label="${esc(n.label)}">
+    return `<g ${isCenter ? '' : `data-gnode="${esc(n.key)}"`} data-x="${n.x}" data-y="${n.y}" data-ent-type="${n.type === 'user' ? 'Usuario' : n.type === 'ip' ? 'IP' : 'Equipo'}" data-ent-val="${esc(n.label)}" data-style="cursor:${isCenter ? 'pointer' : 'grab'}" tabindex="0" role="button" aria-label="${esc(n.label)}">
       ${isCenter ? `<circle cx="${n.x}" cy="${n.y}" r="47" fill="none" stroke="${c}" stroke-width="2" stroke-opacity=".45" filter="url(#starGlow)"/><text x="${n.x}" y="${n.y - 38}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${c}" letter-spacing="1">${centerLabel}</text>` : ''}
       <rect x="${n.x - (isCenter ? 32 : 26)}" y="${n.y - (isCenter ? 32 : 26)}" width="${isCenter ? 64 : 52}" height="${isCenter ? 64 : 52}" rx="15" fill="#0b1222" stroke="${c}" stroke-width="${isCenter ? 3 : 2.4}"/>
       ${iconMarkup(kind, c, n.x, n.y)}
@@ -2012,7 +2274,7 @@ function renderGraph() {
     });
     badges.forEach((b) => {
       const col = COL[b.sev] || '#f97316';
-      s += `<g data-attack-step="${b.n}" style="cursor:pointer" tabindex="0" role="button" aria-label="Paso ${b.n}">
+      s += `<g data-attack-step="${b.n}" data-style="cursor:pointer" tabindex="0" role="button" aria-label="Paso ${b.n}">
         <circle cx="${b.x}" cy="${b.y}" r="11" fill="#0b1222" stroke="${col}" stroke-width="2"/>
         <text x="${b.x}" y="${b.y + 4}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">${b.n}</text>
       </g>`;
@@ -2024,28 +2286,28 @@ function renderGraph() {
       <b>${esc(shortTxt(st.short || st.title, 52))}</b>
       <em>${esc(shortTxt(st.process || '—', 64))}</em>
     </button>`).join('') : '<span class="muted">Sin pasos para este incidente.</span>'}</div>` : '';
-  $('graph').innerHTML = `<div style="position:relative">${s}</div>${cards}`;
+  $('graph').innerHTML = `<div data-style="position:relative">${s}</div>${cards}`;
   const gl = $('graphLegend');
   if (gl) {
-    const listRow = (n, color) => `<div class="gl-row"><span class="gl-sw" style="background:${color}"></span><span>${esc(n.label)}</span></div>`;
+    const listRow = (n, color) => `<div class="gl-row"><span class="gl-sw" data-style="background:${color}"></span><span>${esc(n.label)}</span></div>`;
     const extIps = [...(center && center.type === 'ip' && center.ext ? [center] : []), ...others.ips.filter((n) => n.ext)];
     const intIps = [...(center && center.type === 'ip' && !center.ext ? [center] : []), ...others.ips.filter((n) => !n.ext)];
     const userList = [...(center && center.type === 'user' ? [center] : []), ...others.users];
     const hostList = [...(center && center.type === 'host' ? [center] : []), ...others.hosts];
     const centerColor = center ? graphNodeColor(center) : '#22d3ee';
     gl.innerHTML = `
-      <div class="gl-block"><h4>Centro de la estrella</h4><div class="gl-row"><span class="gl-sw" style="background:${centerColor}"></span><span><b>${esc(center ? center.label : '—')}</b></span></div><p>${center ? (center.type === 'user' ? 'Cuenta central' : center.type === 'host' ? 'Equipo central' : 'IP central') + ' · ' + center.n + ' evento(s)' : ''}</p></div>
+      <div class="gl-block"><h4>Centro de la estrella</h4><div class="gl-row"><span class="gl-sw" data-style="background:${centerColor}"></span><span><b>${esc(center ? center.label : '—')}</b></span></div><p>${center ? (center.type === 'user' ? 'Cuenta central' : center.type === 'host' ? 'Equipo central' : 'IP central') + ' · ' + center.n + ' evento(s)' : ''}</p></div>
       <div class="gl-block"><h4>Identidades visibles</h4>
-        ${extIps.length ? `<div class="gl-row"><span class="gl-sw" style="background:#f43f5e"></span><span><b>IP externa</b></span></div>${extIps.slice(0, 3).map((n) => listRow(n, '#f43f5e')).join('')}` : ''}
-        ${intIps.length ? `<div class="gl-row"><span class="gl-sw" style="background:#f97316"></span><span><b>IP interna</b></span></div>${intIps.slice(0, 3).map((n) => listRow(n, '#f97316')).join('')}` : ''}
-        ${userList.length ? `<div class="gl-row"><span class="gl-sw" style="background:#8b5cf6"></span><span><b>Cuentas</b></span></div>${userList.slice(0, 3).map((n) => listRow(n, '#8b5cf6')).join('')}` : ''}
-        ${hostList.length ? `<div class="gl-row"><span class="gl-sw" style="background:#22d3ee"></span><span><b>Destinos</b></span></div>${hostList.slice(0, 4).map((n) => listRow(n, graphNodeColor(n))).join('')}` : ''}
+        ${extIps.length ? `<div class="gl-row"><span class="gl-sw" data-style="background:#f43f5e"></span><span><b>IP externa</b></span></div>${extIps.slice(0, 3).map((n) => listRow(n, '#f43f5e')).join('')}` : ''}
+        ${intIps.length ? `<div class="gl-row"><span class="gl-sw" data-style="background:#f97316"></span><span><b>IP interna</b></span></div>${intIps.slice(0, 3).map((n) => listRow(n, '#f97316')).join('')}` : ''}
+        ${userList.length ? `<div class="gl-row"><span class="gl-sw" data-style="background:#8b5cf6"></span><span><b>Cuentas</b></span></div>${userList.slice(0, 3).map((n) => listRow(n, '#8b5cf6')).join('')}` : ''}
+        ${hostList.length ? `<div class="gl-row"><span class="gl-sw" data-style="background:#22d3ee"></span><span><b>Destinos</b></span></div>${hostList.slice(0, 4).map((n) => listRow(n, graphNodeColor(n))).join('')}` : ''}
       </div>
       <div class="gl-block"><h4>Color de cada línea</h4>
-        <div class="gl-row"><span class="gl-line" style="background:#f43f5e"></span><span>Crítico</span></div>
-        <div class="gl-row"><span class="gl-line" style="background:#f97316"></span><span>Alto</span></div>
-        <div class="gl-row"><span class="gl-line" style="background:#eab308"></span><span>Medio</span></div>
-        <div class="gl-row"><span class="gl-line" style="background:#64748b"></span><span>Sin hallazgo</span></div>
+        <div class="gl-row"><span class="gl-line" data-style="background:#f43f5e"></span><span>Crítico</span></div>
+        <div class="gl-row"><span class="gl-line" data-style="background:#f97316"></span><span>Alto</span></div>
+        <div class="gl-row"><span class="gl-line" data-style="background:#eab308"></span><span>Medio</span></div>
+        <div class="gl-row"><span class="gl-line" data-style="background:#64748b"></span><span>Sin hallazgo</span></div>
         ${gAttackMode ? '<div class="gl-row"><span class="gl-line dash"></span><span>Ruta del atacante</span></div>' : ''}
         <p>Cada línea une exactamente los dos nodos que toca. El color indica la <b>severidad máxima</b> de esa relación, no el tipo de activo.</p>
       </div>
@@ -2072,7 +2334,7 @@ function openAttackStep(st) {
   if (!st) return;
   const evs = (st.evidence && st.evidence.length) ? st.evidence : [];
   openModal(`Paso ${st.n} · ${st.plain}`, `
-    <div class="row" style="justify-content:flex-start"><span class="badge ${st.sev}">${st.sev}</span><span class="pill">${st.t0 ? fmt(st.t0) : 'sin fecha'}</span><span class="pill">${esc(st.mitre.join(', ') || 'sin técnica')}</span></div>
+    <div class="row" data-style="justify-content:flex-start"><span class="badge ${st.sev}">${st.sev}</span><span class="pill">${st.t0 ? fmt(st.t0) : 'sin fecha'}</span><span class="pill">${esc(st.mitre.join(', ') || 'sin técnica')}</span></div>
     <h3>Acción observada</h3>
     <p>${esc(st.title)}</p>
     <p class="muted">${esc(st.desc || '')}</p>
@@ -2090,6 +2352,23 @@ function openAttackStep(st) {
 }
 
 /* ---------- ficha de activo / cuenta ---------- */
+/* Pivotes: chips clicables que abren la ficha de otra cuenta, IP o equipo. */
+function pivotChips(list, type) {
+  return list.length ? list.map((x) => `<button class="chip link" type="button" data-open-entity="${esc(type)}" data-entity-val="${esc(x)}">${esc(x)}</button>`).join('') : '<span class="muted">—</span>';
+}
+/* Línea de tiempo de la entidad: eventos con fecha y hallazgos (en la fecha de su primer evento). */
+function timelineEntity(evs, fs) {
+  const items = [];
+  evs.forEach((e) => { if (!e.aprox && e.ts) items.push({ ts: e.ts, kind: 'Evento', text: [e.detail, e.user, e.ip, hostOf(e)].filter(Boolean).join(' · ') }); });
+  fs.forEach((f) => { if (f.t0) items.push({ ts: f.t0, kind: 'Hallazgo', text: f.id + ' · ' + f.title + ' (' + f.sev + ')', key: f.key }); });
+  if (!items.length) return '<p class="muted">Sin eventos con fecha para construir la línea de tiempo.</p>';
+  items.sort((a, b) => a.ts - b.ts);
+  const sinFecha = evs.filter((e) => e.aprox).length;
+  const shown = items.slice(0, 200);
+  const rows = shown.map((it) => `<tr${it.key ? ` data-fkey="${esc(it.key)}" class="tl-link"` : ''}><td>${fmt(it.ts)}</td><td>${esc(it.kind)}</td><td>${esc(it.text)}</td></tr>`).join('');
+  const nota = (items.length > shown.length ? `Mostrando ${fmtN(shown.length)} de ${fmtN(items.length)} elementos. ` : '') + (sinFecha ? `${fmtN(sinFecha)} evento(s) sin fecha no aparecen en la línea de tiempo.` : '');
+  return `<div class="table-wrap"><table><caption class="sr-only">Línea de tiempo de la entidad</caption><thead><tr><th scope="col">Fecha/hora</th><th scope="col">Tipo</th><th scope="col">Detalle</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted small">${nota}</p>`;
+}
 function openEntity(type, value) {
   if (!value) { toast('La entidad no tiene valor.', 'warn'); return; }
   const key = type + ':' + value;
@@ -2108,11 +2387,11 @@ function openEntity(type, value) {
   const mine = ATTACK_STEPS.filter((s) => s.users.includes(value) || s.hosts.includes(value) || s.origins.includes(value)).slice(0, 10);
   const fk = (v) => esc(v);
   openModal(`${type}: ${value}`, `
-    <div class="row" style="justify-content:flex-start"><span class="pill">Riesgo ${r.score}</span><span class="pill">${fs.length} hallazgo(s)</span><span class="pill">${fmtN(r.events)} evento(s) con señal</span><span class="pill">${fmtN(evs.length)} evento(s) totales</span></div>
-    <p class="muted" style="margin:8px 0 0">${esc(typeText)}${first ? ` · actividad entre ${fmt(first.ts)} y ${fmt(last.ts)}` : ' · sin eventos'}</p>
+    <div class="row" data-style="justify-content:flex-start"><span class="pill">Riesgo ${r.score}</span><span class="pill">${fs.length} hallazgo(s)</span><span class="pill">${fmtN(r.events)} evento(s) con señal</span><span class="pill">${fmtN(evs.length)} evento(s) totales</span></div>
+    <p class="muted" data-style="margin:8px 0 0">${esc(typeText)}${first ? ` · actividad entre ${fmt(first.ts)} y ${fmt(last.ts)}` : ' · sin eventos'}</p>
     <h3>Ficha del activo</h3>
     <div class="table-wrap"><table><tbody>
-      <tr><th scope="row" style="width:210px">Tipo</th><td>${esc(typeText)}</td></tr>
+      <tr><th scope="row" data-style="width:210px">Tipo</th><td>${esc(typeText)}</td></tr>
       <tr><th scope="row">Valor</th><td><b>${esc(value)}</b></td></tr>
       <tr><th scope="row">Riesgo acumulado</th><td>${r.score} / 100 · ${fs.length} hallazgo(s)</td></tr>
       <tr><th scope="row">Primera actividad</th><td>${first ? fmt(first.ts) : '—'}</td></tr>
@@ -2121,18 +2400,20 @@ function openEntity(type, value) {
     </tbody></table></div>
     <h3>Relaciones observadas</h3>
     <div class="g3">
-      <div><b class="muted small">Cuentas</b><br>${chips(relUsers.filter((u) => u !== (type === 'Usuario' ? value : null)))}</div>
-      <div><b class="muted small">IP de origen</b><br>${chips(relIps.filter((ip) => ip !== (type === 'IP' ? value : null)))}</div>
-      <div><b class="muted small">Destinos</b><br>${chips(relHosts.filter((h) => h !== (type === 'Equipo' ? value : null)))}</div>
+      <div><b class="muted small">Cuentas</b><br>${pivotChips(relUsers.filter((u) => u !== (type === 'Usuario' ? value : null)), 'Usuario')}</div>
+      <div><b class="muted small">IP de origen</b><br>${pivotChips(relIps.filter((ip) => ip !== (type === 'IP' ? value : null)), 'IP')}</div>
+      <div><b class="muted small">Destinos</b><br>${pivotChips(relHosts.filter((h) => h !== (type === 'Equipo' ? value : null)), 'Equipo')}</div>
     </div>
     <h3>Pasos del atacante</h3>
     ${mine.length ? `<div class="attack-mini">${mine.map((s) => `<button class="attack-step" type="button" data-attack-step="${s.n}"><span class="n">${s.n}</span><small>${s.t0 ? fmt(s.t0).slice(5, 16) : 's/f'} · ${esc(s.plain)}</small><b>${esc(shortTxt(s.short || s.title, 48))}</b><em>${esc(shortTxt(s.process || '—', 56))}</em></button>`).join('')}</div>` : '<p class="muted">No hay pasos del atacante asociados a esta entidad.</p>'}
-    <div class="row noprint" style="justify-content:flex-start;margin-top:8px"><button class="ghost sm" type="button" data-g-attack="1">🕵️ Ver ruta en el mapa</button></div>
+    <div class="row noprint" data-style="justify-content:flex-start;margin-top:8px"><button class="ghost sm" type="button" data-g-attack="1">🕵️ Ver ruta en el mapa</button></div>
     <h3>Hallazgos asociados</h3>
     ${fs.length ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Criticidad</th><th>Hallazgo</th><th>MITRE</th></tr></thead><tbody>${fs.map((f) => `<tr data-fkey="${esc(f.key)}"><td>${f.id}</td><td><span class="badge ${f.sev}">${f.sev}</span></td><td>${esc(f.title)}</td><td>${esc(f.mitre.join(', ') || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Sin hallazgos asociados.</p>'}
+    <h3>Línea de tiempo</h3>
+    ${timelineEntity(evs, fs)}
     <h3>Eventos (muestra)</h3>
     ${evs.length ? evTable(evs, 12) : '<p class="muted">Sin eventos.</p>'}
-    <div class="row" style="margin-top:10px;justify-content:flex-start">
+    <div class="row" data-style="margin-top:10px;justify-content:flex-start">
       <button class="ghost sm" type="button" data-explo-field="${type === 'Usuario' ? 'user' : type === 'IP' ? 'ip' : 'dest'}" data-explo-value="${esc(value)}">Ver todos sus eventos</button>
       <button class="ghost sm" type="button" data-copy="${esc(value)}">⧉ Copiar valor</button>
     </div>`);
@@ -2154,7 +2435,7 @@ function enlaces(tipo, v) {
   if (tipo === 'IP') out = [['VirusTotal', `https://www.virustotal.com/gui/ip-address/${q}`], ['AbuseIPDB', `https://www.abuseipdb.com/check/${q}`], ['Shodan', `https://www.shodan.io/host/${q}`]];
   else if (tipo === 'Dominio' || tipo === 'URL') out = [['VirusTotal', `https://www.virustotal.com/gui/search/${q}`]];
   else if (tipo === 'Hash') out = [['VirusTotal', `https://www.virustotal.com/gui/file/${q}`]];
-  return out.map(([n, u]) => `<a class="chip" style="text-decoration:none" href="${u}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${n} ↗</a>`).join('');
+  return out.map(([n, u]) => `<a class="chip" data-style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(n)} ↗</a>`).join('');
 }
 
 const LOGON_TXT = { '2': 'interactivo', '3': 'red', '4': 'batch', '5': 'servicio', '7': 'desbloqueo', '10': 'RDP' };
@@ -2324,7 +2605,7 @@ function renderSbMap() {
   const orden = {}; hi.forEach((h, i) => { orden[h.x.k] = i + 1; });
   const showLbl = (SB.zoom >= 1.2 || SB.evt !== null || SB.sel || SB.edge) && !play;
   const showOrder = !play && (SB.filt !== 'todos' || mTac || SB.evt !== null || SB.sel || SB.edge);
-  let s = `<svg id="sbSvg" viewBox="0 0 ${SB_W} ${SB_H}" width="100%" role="img" aria-label="Mapa de ataque del incidente" style="display:block;border-radius:12px;cursor:${SB.pan ? 'grabbing' : 'grab'};user-select:none;touch-action:none" font-family="system-ui,Segoe UI,sans-serif">
+  let s = `<svg id="sbSvg" viewBox="0 0 ${SB_W} ${SB_H}" width="100%" role="img" aria-label="Mapa de ataque del incidente" data-style="display:block;border-radius:12px;cursor:${SB.pan ? 'grabbing' : 'grab'};user-select:none;touch-action:none" font-family="system-ui,Segoe UI,sans-serif">
   <defs>
     <pattern id="gridS" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="${VIZ.grid}" stroke-width="1"/></pattern>
     <marker id="arrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
@@ -2348,7 +2629,7 @@ function renderSbMap() {
     const A = g.nodes[x.a], B = g.nodes[x.b]; if (!A || !B) return;
     const p = sbPath(A, B, x.kind), on = sbHi(x);
     const col = x.sev ? COL[x.sev] : x.kind === 'lat' ? '#f97316' : x.fail ? '#f43f5e' : '#22d3ee';
-    s += `<path d="${p.d}" fill="none" stroke="transparent" stroke-width="12" data-edge="${esc(x.k)}" style="cursor:pointer" pointer-events="stroke"><title>${esc(A.label)} → ${esc(B.label)} · ${x.ids.length} evento(s)</title></path>`;
+    s += `<path d="${p.d}" fill="none" stroke="transparent" stroke-width="12" data-edge="${esc(x.k)}" data-style="cursor:pointer" pointer-events="stroke"><title>${esc(A.label)} → ${esc(B.label)} · ${x.ids.length} evento(s)</title></path>`;
     const op = on ? (focus ? 0.95 : 0.42) : (focus ? 0.04 : 0.10);
     s += `<path d="${p.d}" fill="none" stroke="${col}" stroke-width="${Math.min(2.8, 1 + x.ids.length / 7)}" stroke-opacity="${op}" ${x.kind === 'lat' ? 'stroke-dasharray="6 4"' : ''} ${play && on ? 'class="sb-play-edge"' : ''} marker-end="url(#arrS)" pointer-events="none"/>`;
     if (on && showLbl) {
@@ -2366,7 +2647,7 @@ function renderSbMap() {
     const label = shortTxt(n.label, 25);
     const boxW = Math.min(180, Math.max(96, label.length * 6.4 + 18));
     const R = isCenter ? 34 : 26;
-    s += `<g data-node="${esc(n.key)}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(nodeSub(n))} ${esc(n.label)}" opacity="${dim ? 0.22 : 1}">
+    s += `<g data-node="${esc(n.key)}" data-style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(nodeSub(n))} ${esc(n.label)}" opacity="${dim ? 0.22 : 1}">
       ${isCenter ? `<circle cx="${n.x}" cy="${n.y}" r="43" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="1.5" filter="url(#sbFxGlow)"/><text x="${n.x}" y="${n.y - 49}" text-anchor="middle" font-size="9" font-weight="900" fill="${c}" letter-spacing="1">${n.ext ? 'ATACANTE EXTERNO' : 'ATACANTE'}</text>` : ''}
       <rect x="${n.x - R}" y="${n.y - R}" width="${R * 2}" height="${R * 2}" rx="15" fill="#0b1222" stroke="${isSel ? '#ffffff' : c}" stroke-width="${isSel ? 3.5 : (isCenter ? 3 : 2.2)}"><title>${esc(n.label)} · ${nodeSub(n)} · ${n.evs.length} evento(s)</title></rect>
       ${iconMarkup(kind, c, n.x, n.y)}
@@ -2401,7 +2682,7 @@ function bloqueArista(x) {
   const tipos = {};
   x.ids.forEach((id) => { const t = tipoCorto(EVT[id]); tipos[t] = (tipos[t] || 0) + 1; });
   return `<div class="dec"><b>Conexión: ${esc(A.label)} → ${esc(B.label)}</b><br>${x.ids.length} evento(s) · Lapso: ${fmt(new Date(arrMin(ts)))} → ${fmt(new Date(arrMax(ts)))}
-    <table style="margin-top:8px"><thead><tr><th>Tipo de conexión</th><th>Eventos</th></tr></thead><tbody>
+    <table data-style="margin-top:8px"><thead><tr><th>Tipo de conexión</th><th>Eventos</th></tr></thead><tbody>
     ${Object.entries(tipos).map(([t, n]) => `<tr><td>${esc(t)}</td><td>${n}</td></tr>`).join('')}</tbody></table></div>
     <button class="ghost sm" type="button" data-clearsel="1">Quitar selección</button>`;
 }
@@ -2413,8 +2694,8 @@ function bloqueEvento() {
   const grp = {};
   win.forEach((x) => { const k = tipoCorto(x) + ' ||| ' + (x.ip || '—') + ' → ' + (hostOf(x) || '—'); (grp[k] = grp[k] || []).push(x); });
   return `<div class="dec"><b>Evento seleccionado</b> · Lapso: ${fmt(new Date(+e.ts - W5))} → ${fmt(new Date(+e.ts + W5))} (±5 min) · ${win.length} evento(s)
-    <button class="ghost sm" type="button" data-clearsel="1" style="margin-left:8px">Quitar selección</button>
-    <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Tipo</th><th>Origen → destino</th><th>Eventos</th><th>Primero</th><th>Último</th></tr></thead><tbody>
+    <button class="ghost sm" type="button" data-clearsel="1" data-style="margin-left:8px">Quitar selección</button>
+    <div class="table-wrap" data-style="margin-top:8px"><table><thead><tr><th>Tipo</th><th>Origen → destino</th><th>Eventos</th><th>Primero</th><th>Último</th></tr></thead><tbody>
     ${Object.entries(grp).map(([k, arr]) => { const [tp, ruta] = k.split(' ||| '); return `<tr><td>${esc(tp)}</td><td>${esc(ruta)}</td><td>${arr.length}</td><td>${fmt(arr[0].ts)}</td><td>${fmt(arr[arr.length - 1].ts)}</td></tr>`; }).join('')}
     </tbody></table></div></div>`;
 }
@@ -2430,25 +2711,25 @@ function bloqueNodo(n) {
   const allSteps = attackStepsFor(null);
   ATTACK_STEPS = allSteps;
   const cmds = allSteps.filter((s) => s.process && (s.users.includes(n.label) || s.hosts.includes(n.label) || s.origins.includes(n.label)));
-  const summary = `<h3 style="margin-top:0">${esc(n.label)}</h3>
+  const summary = `<h3 data-style="margin-top:0">${esc(n.label)}</h3>
     <p class="muted">${tipoTxt} · ${n.evs.length} evento(s) · ${movs.length ? `${fmt(movs[0].ts)} → ${fmt(movs[movs.length - 1].ts)}` : ''}</p>
-    <div class="row" style="gap:6px;margin-bottom:8px;justify-content:flex-start">
+    <div class="row" data-style="gap:6px;margin-bottom:8px;justify-content:flex-start">
       <button class="btn sm" type="button" data-mark="${esc(n.key)}">${marcado ? 'Quitar de investigar' : '🔎 Marcar para investigar'}</button>
       <button class="ghost sm" type="button" data-listfilter="${esc(n.key)}">Ver solo sus eventos</button>
     </div>
     <h4>Relaciones con otras entidades</h4>
-    ${conex.length ? conex.map((x) => { const other = g.nodes[x.a === n.key ? x.b : x.a]; return `<div class="muted" style="font-size:12px">· ${esc(other ? other.label : '—')} (${x.kind === 'lat' ? 'movimiento lateral' : 'conexión'}) · ${x.ids.length} evento(s)</div>`; }).join('') : '<span class="muted">Sin conexiones</span>'}
-    ${rels.length ? `<h4>Atacantes relacionados</h4>${rels.map((r) => { const other = g.nodes[r.a === n.key ? r.b : r.a]; return `<div style="font-size:12px;color:#c4b5fd">· ${esc(other ? other.label : '—')}: comparte ${esc(r.comp.join(', '))}</div>`; }).join('')}` : ''}
+    ${conex.length ? conex.map((x) => { const other = g.nodes[x.a === n.key ? x.b : x.a]; return `<div class="muted" data-style="font-size:12px">· ${esc(other ? other.label : '—')} (${x.kind === 'lat' ? 'movimiento lateral' : 'conexión'}) · ${x.ids.length} evento(s)</div>`; }).join('') : '<span class="muted">Sin conexiones</span>'}
+    ${rels.length ? `<h4>Atacantes relacionados</h4>${rels.map((r) => { const other = g.nodes[r.a === n.key ? r.b : r.a]; return `<div data-style="font-size:12px;color:#c4b5fd">· ${esc(other ? other.label : '—')}: comparte ${esc(r.comp.join(', '))}</div>`; }).join('')}` : ''}
     <h4>Recorrido de movimientos</h4>
-    <div style="max-height:260px;overflow:auto">${movs.slice(0, 120).map((e, i) => `<div style="font-size:12px;padding:3px 0;border-bottom:1px solid ${VIZ.line}"><b>${i + 1}.</b> ${fmt(e.ts)} · ${esc(e.user || '—')} · ${esc(e.ip || '')} → ${esc(hostOf(e) || '—')} · <span class="muted">${esc(tipoCorto(e))}</span></div>`).join('')}</div>
+    <div data-style="max-height:260px;overflow:auto">${movs.slice(0, 120).map((e, i) => `<div data-style="font-size:12px;padding:3px 0;border-bottom:1px solid ${VIZ.line}"><b>${i + 1}.</b> ${fmt(e.ts)} · ${esc(e.user || '—')} · ${esc(e.ip || '')} → ${esc(hostOf(e) || '—')} · <span class="muted">${esc(tipoCorto(e))}</span></div>`).join('')}</div>
     <h4>Notas del analista</h4>
-    <textarea id="sbNote" data-key="${esc(n.key)}" rows="3" style="width:100%" placeholder="Qué validar en este nodo…">${esc((NOTES.sb || {})[noteKey] || '')}</textarea>`;
+    <textarea id="sbNote" data-key="${esc(n.key)}" rows="3" data-style="width:100%" placeholder="Qué validar en este nodo…">${esc((NOTES.sb || {})[noteKey] || '')}</textarea>`;
   const cmdHtml = cmds.length
-    ? `<div class="attack-mini" style="margin-top:8px">${cmds.map((s) => `<button class="attack-step" type="button" data-attack-step="${s.n}"><span class="n">${s.n}</span><small>${s.t0 ? fmt(s.t0) : 's/f'} · ${esc(s.plain || '')}</small><b>${esc(shortTxt(s.process || s.title, 56))}</b><em>${esc(s.account || '—')} → ${esc(s.dest || '—')}</em></button>`).join('')}</div>`
-    : '<p class="muted" style="margin-top:10px">No se encontraron comandos ejecutados asociados a este activo.</p>';
+    ? `<div class="attack-mini" data-style="margin-top:8px">${cmds.map((s) => `<button class="attack-step" type="button" data-attack-step="${s.n}"><span class="n">${s.n}</span><small>${s.t0 ? fmt(s.t0) : 's/f'} · ${esc(s.plain || '')}</small><b>${esc(shortTxt(s.process || s.title, 56))}</b><em>${esc(s.account || '—')} → ${esc(s.dest || '—')}</em></button>`).join('')}</div>`
+    : '<p class="muted" data-style="margin-top:10px">No se encontraron comandos ejecutados asociados a este activo.</p>';
   return `<div class="sb-tabs"><button class="on" type="button" data-sb-tab="resumen">Resumen</button><button type="button" data-sb-tab="comandos">⚙️ Comandos ejecutados <span class="badge">${cmds.length}</span></button></div>
     <div data-sb-panel="resumen">${summary}</div>
-    <div data-sb-panel="comandos" hidden><p class="muted" style="margin:4px 0 0">Comandos y procesos ejecutados por este activo en todos los incidentes recolectados.</p>${cmdHtml}</div>`;
+    <div data-sb-panel="comandos" hidden><p class="muted" data-style="margin:4px 0 0">Comandos y procesos ejecutados por este activo en todos los incidentes recolectados.</p>${cmdHtml}</div>`;
 }
 function bloqueResumenIncidente() {
   const g = SB.g;
@@ -2456,19 +2737,19 @@ function bloqueResumenIncidente() {
   const rels = Object.values(g.rel);
   const inc = INCIDENTS.find((i) => i.id === SB.inc);
   const om = g.omitted || {};
-  return `<h3 style="margin-top:0">Resumen del sandbox</h3>
-    <p class="muted">${inc ? `${inc.id} · ${fmtN(inc.eventCount)} eventos · riesgo ${inc.risk}/100` : ''}</p>
+  return `<h3 data-style="margin-top:0">Resumen del sandbox</h3>
+    <p class="muted">${inc ? `${esc(inc.id)} · ${fmtN(inc.eventCount)} eventos · riesgo ${fmtN(inc.risk)}/100` : ''}</p>
     <p class="muted">${ext.length} origen(es) externo(s), ${Object.values(g.nodes).filter((n) => n.type === 'user').length} cuenta(s), ${Object.values(g.nodes).filter((n) => n.type === 'host').length} equipo(s) destino.</p>
     ${bloquePrimerContacto()}
     <p class="muted small">Se muestran hasta ${SB_LIMIT.origins} orígenes, ${SB_LIMIT.users} cuentas y ${SB_LIMIT.hosts} destinos para mantener los nombres legibles${(om.origins || om.users || om.hosts) ? ` (${[om.origins ? om.origins + ' origen(es)' : '', om.users ? om.users + ' cuenta(s)' : '', om.hosts ? om.hosts + ' destino(s)' : ''].filter(Boolean).join(', ')} adicionales)` : ''}.</p>
     <h4>Atacantes relacionados</h4>
-    ${rels.length ? rels.map((r) => `<div style="font-size:12px;color:#c4b5fd">· ${esc((g.nodes[r.a] || {}).label || r.a)} y ${esc((g.nodes[r.b] || {}).label || r.b)} comparten ${esc(r.comp.join(', '))}</div>`).join('') : '<span class="muted">No se detectaron orígenes externos que compartan cuentas o equipos.</span>'}
-    <p class="muted" style="margin-top:10px">Haz clic en un nodo para ver sus movimientos, o en una conexión para ver sus eventos. Usa «Reproducir secuencia» para ver el ataque paso a paso.</p>`;
+    ${rels.length ? rels.map((r) => `<div data-style="font-size:12px;color:#c4b5fd">· ${esc((g.nodes[r.a] || {}).label || r.a)} y ${esc((g.nodes[r.b] || {}).label || r.b)} comparten ${esc(r.comp.join(', '))}</div>`).join('') : '<span class="muted">No se detectaron orígenes externos que compartan cuentas o equipos.</span>'}
+    <p class="muted" data-style="margin-top:10px">Haz clic en un nodo para ver sus movimientos, o en una conexión para ver sus eventos. Usa «Reproducir secuencia» para ver el ataque paso a paso.</p>`;
 }
 function bloquePendientes() {
   const g = SB.g, m = sbMarks().filter((k) => g.nodes[k]);
-  return `<h4 style="margin-top:14px">Pendientes por investigar (${m.length})</h4>
-    ${m.length ? m.map((k) => `<div style="font-size:12px;padding:3px 0"><span data-node="${esc(k)}" style="cursor:pointer;color:#facc15">🔎 ${esc(g.nodes[k].label)}</span></div>`).join('') : '<span class="muted">Marca nodos con 🔎 para llevar una lista de lo que vas a investigar.</span>'}`;
+  return `<h4 data-style="margin-top:14px">Pendientes por investigar (${m.length})</h4>
+    ${m.length ? m.map((k) => `<div data-style="font-size:12px;padding:3px 0"><span data-node="${esc(k)}" data-style="cursor:pointer;color:#facc15">🔎 ${esc(g.nodes[k].label)}</span></div>`).join('') : '<span class="muted">Marca nodos con 🔎 para llevar una lista de lo que vas a investigar.</span>'}`;
 }
 function renderSbInfo() {
   const el = $('sbInfo'); if (!el || !SB.g) return;
@@ -2477,7 +2758,7 @@ function renderSbInfo() {
   else if (SB.edge) h = bloqueArista(SB.g.edges[SB.edge]);
   else if (SB.sel) h = bloqueNodo(SB.g.nodes[SB.sel]);
   else h = bloqueResumenIncidente();
-  el.innerHTML = `<div style="padding:4px 2px">${h}</div>${bloquePendientes()}`;
+  el.innerHTML = `<div data-style="padding:4px 2px">${h}</div>${bloquePendientes()}`;
 }
 function renderSbList() {
   const wrap = $('sbListWrap'), list = $('sbList'); if (!wrap || !list || !SB.g) return;
@@ -2485,10 +2766,10 @@ function renderSbList() {
   const ids = SB.listFilter && SB.g.nodes[SB.listFilter] ? SB.g.nodes[SB.listFilter].evs : SB.g.events.map((e) => e.id);
   list.innerHTML = ids.slice(0, 300).map((id) => {
     const e = EVT[id], sel = SB.evt === id, sv = (FLAG[id] || {}).sev;
-    return `<div data-ev="${id}" style="cursor:pointer;border-left:4px solid ${sv ? COL[sv] : '#475569'};background:${sel ? '#22d3ee33' : '#ffffff06'};border-radius:8px;padding:6px 8px;margin-bottom:6px">
+    return `<div data-ev="${id}" data-style="cursor:pointer;border-left:4px solid ${sv ? COL[sv] : '#475569'};background:${sel ? '#22d3ee33' : '#ffffff06'};border-radius:8px;padding:6px 8px;margin-bottom:6px">
       <small class="muted">${fmt(e.ts)}</small>
-      <div style="font-size:12px"><b>${esc(e.user || '—')}</b> ${esc(e.ip || '')} → ${esc(hostOf(e) || '—')}</div>
-      <div class="muted" style="font-size:11px">${esc(tipoCorto(e))} · ${esc(shortTxt(e.detail, 50))}</div></div>`;
+      <div data-style="font-size:12px"><b>${esc(e.user || '—')}</b> ${esc(e.ip || '')} → ${esc(hostOf(e) || '—')}</div>
+      <div class="muted" data-style="font-size:11px">${esc(tipoCorto(e))} · ${esc(shortTxt(e.detail, 50))}</div></div>`;
   }).join('') || '<span class="muted">Sin eventos.</span>';
   $('sbListHdr').innerHTML = SB.listFilter && SB.g.nodes[SB.listFilter] ? `· filtrado por <b>${esc(SB.g.nodes[SB.listFilter].label)}</b> <button class="ghost sm" type="button" data-clearlist="1">✕</button>` : '';
   wrap.scrollTop = keep;
@@ -2537,7 +2818,7 @@ function sbAttackStepFrom(f, e, opts = {}) {
     nodes: travel.segments.flatMap((s) => [s.a, s.b]),
     users, origins, hosts, origin, account, dest, travel,
     cat: f ? f.cat : '',
-    tactic, plain: TAC_PLAIN[tactic] || tactic, sev,
+    tactic, plain: tacPlain(tactic), sev,
     mitre: f ? f.mitre.slice() : [],
     title, process, action: e.action || '', desc: f ? f.desc : (e.detail || ''),
     change, compromised, lateral,
@@ -2604,7 +2885,7 @@ function sbPlayStepFromFindings(fs, mode) {
   const nodes = uniq(events.flatMap((e) => [e.ip ? 'I' + e.ip : null, e.user ? 'U' + e.user : null, hostOf(e) ? 'H' + hostOf(e) : null]).filter(Boolean));
   const edges = Object.values(SB.g.edges).filter((x) => x.ids.some((id) => idSet.has(id))).map((x) => x.k);
   const tactic = fs[0].tactic || 'Other';
-  const plain = TAC_PLAIN[tactic] || tactic;
+  const plain = tacPlain(tactic);
   const sev = fs.reduce((m, f) => SEV[f.sev] > SEV[m] ? f.sev : m, 'Bajo');
   const t0 = arrMin(fs.map((f) => +f.t0).filter((n) => isFinite(n)));
   const t1 = arrMax(fs.map((f) => +f.t1).filter((n) => isFinite(n)));
@@ -2627,7 +2908,7 @@ function sbPlayStepFromEvent(e) {
   return {
     ids: [e.id], nodes: [e.ip ? 'I' + e.ip : null, e.user ? 'U' + e.user : null, hostOf(e) ? 'H' + hostOf(e) : null].filter(Boolean),
     edges: Object.values(SB.g.edges).filter((x) => x.ids.includes(e.id)).map((x) => x.k),
-    tactic, plain: TAC_PLAIN[tactic] || tactic, sev, travel, t0: t, t1: t,
+    tactic, plain: tacPlain(tactic), sev, travel, t0: t, t1: t,
     mitre: uniq(fs.flatMap((f) => f.mitre)),
     title: `${e.user || '—'} ${e.ip ? e.ip + ' ' : ''}→ ${hostOf(e) || '—'}`,
     desc: `${tipoCorto(e)} · ${e.detail || 'sin detalle'}${travel.route ? ` · Ruta: ${travel.route}` : ''}`,
@@ -2812,14 +3093,14 @@ function sbRenderPlay() {
   const n = p.steps.length;
   if ($('sbPlayMode')) $('sbPlayMode').value = p.mode;
   if ($('sbSpeed')) $('sbSpeed').value = String(p.speed);
-  const scope = mTac ? `Táctica: ${TAC_PLAIN[mTac] || mTac}` : 'Ataque completo';
+  const scope = mTac ? `Táctica: ${tacPlain(mTac)}` : 'Ataque completo';
   if ($('sbPlayScope')) $('sbPlayScope').textContent = scope;
   if ($('sbTacClear')) $('sbTacClear').style.display = mTac ? '' : 'none';
   if (!n) {
     btn.disabled = true; btn.textContent = '▶ Reproducir secuencia';
     if (lbl) lbl.textContent = 'Sin pasos';
     if (seek) { seek.max = 0; seek.value = 0; seek.disabled = true; }
-    info.innerHTML = `<span class="muted">${mTac ? `La táctica ${esc(TAC_PLAIN[mTac] || mTac)} no tiene pasos reproducibles.` : 'No hay hallazgos suficientes para construir una secuencia.'}</span>`;
+    info.innerHTML = `<span class="muted">${mTac ? `La táctica ${esc(tacPlain(mTac))} no tiene pasos reproducibles.` : 'No hay hallazgos suficientes para construir una secuencia.'}</span>`;
     if (chips) chips.innerHTML = '';
     return;
   }
@@ -2829,17 +3110,17 @@ function sbRenderPlay() {
   if (seek) { seek.max = n - 1; seek.value = Math.max(0, p.i); seek.disabled = false; }
   if (p.i < 0) {
     info.innerHTML = mTac
-      ? `<span class="muted">Vista filtrada: <b>${esc(TAC_PLAIN[mTac] || mTac)}</b>, ${n} paso(s). La reproducción empieza en el primer paso de esta táctica y no recorre las demás.</span>`
+      ? `<span class="muted">Vista filtrada: <b>${esc(tacPlain(mTac))}</b>, ${n} paso(s). La reproducción empieza en el primer paso de esta táctica y no recorre las demás.</span>`
       : `<span class="muted">Reproduce el ataque completo en orden cronológico: cada salto muestra la cuenta, el origen, el destino y el proceso ejecutado. Pulsa <b>Reproducir</b>; abajo se van marcando cuentas comprometidas, movimientos laterales y cambios.</span>`;
   } else {
     const st = p.steps[p.i];
     const time = st.t0 ? `${fmt(st.t0)}${st.t1 && fmt(st.t1) !== fmt(st.t0) ? ' → ' + fmt(st.t1) : ''}` : 'sin fecha';
     const route = (st.travel && st.travel.route) || '';
-    info.innerHTML = `<div class="row" style="justify-content:flex-start;margin-bottom:5px"><span class="badge ${st.sev}">${st.sev}</span><b>${esc(st.plain)}</b><span class="muted small">${esc(st.mitre.join(', ') || 'sin técnica')} · ${esc(time)}</span></div>
-      <div style="font-size:13px"><b>${esc(st.title)}</b></div>
-      <div class="muted small" style="margin-top:3px">${esc(st.desc)}</div>
+    info.innerHTML = `<div class="row" data-style="justify-content:flex-start;margin-bottom:5px"><span class="badge ${st.sev}">${st.sev}</span><b>${esc(st.plain)}</b><span class="muted small">${esc(st.mitre.join(', ') || 'sin técnica')} · ${esc(time)}</span></div>
+      <div data-style="font-size:13px"><b>${esc(st.title)}</b></div>
+      <div class="muted small" data-style="margin-top:3px">${esc(st.desc)}</div>
       <div class="sb-proc"><span>Proceso / acción</span><code>${esc(st.process || '—')}</code></div>
-      <div class="small muted" style="margin-top:3px">${route ? `Ruta: ${esc(route)}` : ''}${st.change ? `${route ? ' · ' : ''}Cambio: ${esc(st.change)}` : ''}</div>`;
+      <div class="small muted" data-style="margin-top:3px">${route ? `Ruta: ${esc(route)}` : ''}${st.change ? `${route ? ' · ' : ''}Cambio: ${esc(st.change)}` : ''}</div>`;
   }
   const done = p.steps.slice(0, Math.max(0, p.i + 1));
   const comp = uniq(done.flatMap((s) => s.compromised ? s.users : []));
@@ -2931,33 +3212,33 @@ function renderIncidentMap() {
     SB = { ds: DS_KEY, incKey: inc.key, inc: inc.id, g: null, zoom: 1, px: 0, py: 0, pos: {}, sel: null, evt: null, edge: null, listFilter: null, filt: 'todos', drag: null, pan: null, moved: false, playIds: null, playNodes: null };
     SB.g = sbBuild(inc);
     sbResetPlay();
-    box.innerHTML = `<div class="row"><div><h2 style="margin:0">Sandbox · ${esc(inc.id)}</h2><span class="muted">${esc(inc.title)}${inc.eventCount > inc.events.length ? ` · muestra de ${fmtN(inc.events.length)} de ${fmtN(inc.eventCount)} eventos` : ''}</span></div>
-        <div class="row" style="gap:6px;justify-content:flex-end">
+    box.innerHTML = `<div class="row"><div><h2 data-style="margin:0">Sandbox · ${esc(inc.id)}</h2><span class="muted">${esc(inc.title)}${inc.eventCount > inc.events.length ? ` · muestra de ${fmtN(inc.events.length)} de ${fmtN(inc.eventCount)} eventos` : ''}</span></div>
+        <div class="row" data-style="gap:6px;justify-content:flex-end">
           <label class="field">Filtrar<select id="sbFilt"><option value="todos">Todas las conexiones</option><option value="fallidos">Solo fallidas</option><option value="exitosos">Solo exitosas</option><option value="laterales">Solo movimiento lateral</option></select></label>
           <button class="ghost sm" type="button" data-zoom="+">＋</button><button class="ghost sm" type="button" data-zoom="-">－</button><button class="ghost sm" type="button" data-fit="1">Ajustar</button><button class="ghost sm" type="button" data-png="1">⬇ PNG</button>
         </div></div>
       <div class="sb-play" id="sbPlayBar">
-        <div class="row" style="gap:8px;align-items:center">
+        <div class="row" data-style="gap:8px;align-items:center">
           <button class="btn sm" type="button" id="sbPlayBtn" data-play="toggle">▶ Reproducir secuencia</button>
           <button class="ghost sm" type="button" data-play="prev" aria-label="Paso anterior">⏮</button>
           <button class="ghost sm" type="button" data-play="next" aria-label="Paso siguiente">⏭</button>
           <button class="ghost sm" type="button" data-play="clear" aria-label="Limpiar reproducción">✕</button>
-          <span class="pill" id="sbPlayScope" style="margin-left:auto">Ataque completo</span>
-          <button class="ghost sm" id="sbTacClear" type="button" data-tac-clear="1" style="display:none">✕ Quitar táctica</button>
-          <label class="field" style="flex-direction:row;align-items:center;gap:5px">Velocidad<select id="sbSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+          <span class="pill" id="sbPlayScope" data-style="margin-left:auto">Ataque completo</span>
+          <button class="ghost sm" id="sbTacClear" type="button" data-tac-clear="1" data-style="display:none">✕ Quitar táctica</button>
+          <label class="field" data-style="flex-direction:row;align-items:center;gap:5px">Velocidad<select id="sbSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select></label>
           <span class="pill" id="sbStepLbl">Listo</span>
         </div>
-        <input type="range" id="sbSeek" min="0" max="0" value="0" step="1" aria-label="Avanzar paso de la secuencia" style="width:100%;margin:8px 0 6px;accent-color:var(--cy)">
+        <input type="range" id="sbSeek" min="0" max="0" value="0" step="1" aria-label="Avanzar paso de la secuencia" data-style="width:100%;margin:8px 0 6px;accent-color:var(--cy)">
         <div id="sbStepInfo" class="play-caption"><span class="muted">Reproduce el ataque completo en orden cronológico. Pulsa Reproducir para ver cada salto y su proceso.</span></div>
         <div class="sb-play-summary" id="sbPlaySummary"></div>
         <div class="sb-steps" id="sbSteps"></div>
       </div>
-      <p id="sbResumen" style="margin:10px 0">${bloquePrimerContacto()}</p>
+      <p id="sbResumen" data-style="margin:10px 0">${bloquePrimerContacto()}</p>
       <div id="sbMap"></div>
-      <div class="legend"><span><i class="dot" style="background:#f43f5e"></i>Origen externo / fallido</span><span><i class="dot" style="background:#22d3ee"></i>Conexión exitosa</span><span><i class="dot" style="background:#f97316"></i>Movimiento lateral</span><span><i class="dot" style="background:#a78bfa"></i>Atacantes que comparten cuenta o equipo</span><span>🖥 estación · 🗄 servidor · 👤 cuenta · 🌐 IP externa · 🏢 IP interna</span><span>Arrastra nodos o el fondo · rueda para zoom</span></div>
+      <div class="legend"><span><i class="dot" data-style="background:#f43f5e"></i>Origen externo / fallido</span><span><i class="dot" data-style="background:#22d3ee"></i>Conexión exitosa</span><span><i class="dot" data-style="background:#f97316"></i>Movimiento lateral</span><span><i class="dot" data-style="background:#a78bfa"></i>Atacantes que comparten cuenta o equipo</span><span>🖥 estación · 🗄 servidor · 👤 cuenta · 🌐 IP externa · 🏢 IP interna</span><span>Arrastra nodos o el fondo · rueda para zoom</span></div>
       <div class="sb-grid">
         <div id="sbInfo"></div>
-        <div class="sb-list" id="sbListWrap"><b>Eventos del incidente</b> <span id="sbListHdr" class="muted"></span><div id="sbList" style="margin-top:8px"></div></div>
+        <div class="sb-list" id="sbListWrap"><b>Eventos del incidente</b> <span id="sbListHdr" class="muted"></span><div id="sbList" data-style="margin-top:8px"></div></div>
       </div>`;
     const f = $('sbFilt'); if (f) f.value = 'todos';
     const pm = $('sbPlayMode'); if (pm) pm.value = SB.play.mode;
@@ -2980,9 +3261,9 @@ function renderMitre() {
     const badge = sub.some((f) => f.sev === 'Crítico') ? 'Crítico' : sub.some((f) => f.sev === 'Alto') ? 'Alto' : 'Medio';
     return `<div class="tac ${sub.length ? 'click' : 'off'} ${mTac === t ? 'sel' : ''}" data-tac="${t}" tabindex="${sub.length ? 0 : -1}" role="${sub.length ? 'button' : 'group'}" aria-pressed="${mTac === t}">
       <div class="row"><b>${esc(t)}</b>${sub.length ? `<span class="badge ${badge}">${sub.length}</span>` : '<span class="muted">0</span>'}</div>
-      <div class="muted small" style="margin-top:2px">${esc(TAC_PLAIN[t] || '')}</div>
-      <div style="margin-top:8px">${techs.slice(0, 5).map((x) => `<span class="chip t">${esc(x)}</span>`).join('') || '<span class="muted">Sin técnicas</span>'}</div>
-      ${sub.length ? `<div class="muted small" style="margin-top:6px">${sub.slice(0, 2).map((f) => esc(f.title)).join(' · ')}</div>` : ''}
+      <div class="muted small" data-style="margin-top:2px">${esc(tacPlain(t, ''))}</div>
+      <div data-style="margin-top:8px">${techs.slice(0, 5).map((x) => `<span class="chip t">${esc(x)}</span>`).join('') || '<span class="muted">' + tr('Sin técnicas') + '</span>'}</div>
+      ${sub.length ? `<div class="muted small" data-style="margin-top:6px">${sub.slice(0, 2).map((f) => esc(f.title)).join(' · ')}</div>` : ''}
     </div>`;
   }).join('');
   $$('#mitreGrid [data-tac]').forEach((el) => {
@@ -3022,18 +3303,18 @@ function renderIoc() {
     if (k === 'IP' && iocState.external) list = list.filter((v) => !isPrivate(v));
     const total = list.length;
     const shown = list.slice(0, 30);
-    return `<div class="card"><div class="row"><h3 style="margin:0">${ic} ${esc(title)} <span class="muted">(${fmtN(total)})</span></h3>${total > 30 ? `<button class="ghost sm" type="button" data-ioc-list="${k}">Ver todos</button>` : ''}</div>
-      <div style="margin-top:8px">${shown.length ? shown.map((v) => `<div class="row" style="padding:5px 0;border-bottom:1px solid ${'var(--line2)'};gap:8px;flex-wrap:nowrap">
-        <code style="word-break:break-all;font-size:11.5px;min-width:0">${esc(dispIoc(k, v))}</code>
-        <span style="display:flex;gap:4px;align-items:center;flex:0 0 auto"><span class="pill">${fmtN(iocCount(k, v))}</span><button class="ghost sm" type="button" data-copy="${esc(dispIoc(k, v))}" aria-label="Copiar ${esc(v)}">⧉</button>${enlaces(k, v)}</span></div>`).join('') : '<span class="muted">Ninguno</span>'}</div></div>`;
+    return `<div class="card"><div class="row"><h3 data-style="margin:0">${ic} ${esc(tr(title))} <span class="muted">(${fmtN(total)})</span></h3>${total > 30 ? `<button class="ghost sm" type="button" data-ioc-list="${k}">Ver todos</button>` : ''}</div>
+      <div data-style="margin-top:8px">${shown.length ? shown.map((v) => `<div class="row" data-style="padding:5px 0;border-bottom:1px solid ${'var(--line2)'};gap:8px;flex-wrap:nowrap">
+        <code data-style="word-break:break-all;font-size:11.5px;min-width:0">${esc(dispIoc(k, v))}</code>
+        <span data-style="display:flex;gap:4px;align-items:center;flex:0 0 auto"><span class="pill">${fmtN(iocCount(k, v))}</span><button class="ghost sm" type="button" data-copy="${esc(dispIoc(k, v))}" aria-label="Copiar ${esc(v)}">⧉</button>${enlaces(k, v)}</span></div>`).join('') : '<span class="muted">Ninguno</span>'}</div></div>`;
   };
   $('iocGrid').innerHTML = cards.map(card).join('');
 }
 function openIocList(type) {
   const list = (IOC[type] || []).filter((v) => !(type === 'IP' && iocState.external && isPrivate(v)));
   const title = { IP: 'Direcciones IP', Usuario: 'Usuarios', Equipo: 'Equipos', URL: 'URLs', Dominio: 'Dominios', Hash: 'Hashes' }[type] || type;
-  openModal(`${title} (${list.length})`, `<div class="table-wrap"><table><thead><tr><th>Valor</th><th>Eventos</th><th></th></tr></thead><tbody>
-    ${list.map((v) => `<tr><td><code style="word-break:break-all">${esc(dispIoc(type, v))}</code></td><td>${fmtN(iocCount(type, v))}</td><td><button class="ghost sm" type="button" data-copy="${esc(dispIoc(type, v))}">⧉</button> ${enlaces(type, v)}</td></tr>`).join('')}
+  openModal(`${tr(title)} (${list.length})`, `<div class="table-wrap"><table><thead><tr><th>Valor</th><th>Eventos</th><th></th></tr></thead><tbody>
+    ${list.map((v) => `<tr><td><code data-style="word-break:break-all">${esc(dispIoc(type, v))}</code></td><td>${fmtN(iocCount(type, v))}</td><td><button class="ghost sm" type="button" data-copy="${esc(dispIoc(type, v))}">⧉</button> ${enlaces(type, v)}</td></tr>`).join('')}
     </tbody></table></div>`);
 }
 
@@ -3042,7 +3323,7 @@ function updateTriageCounts() {
   const counts = {};
   ESTADOS.forEach((s) => { counts[s] = 0; });
   FINDINGS.forEach((f) => { const st = estadoFinding(f.key); counts[st] = (counts[st] || 0) + 1; });
-  $('triCounts').innerHTML = ESTADOS.map((s) => `<span class="pill">${s}: <b>${counts[s]}</b></span>`).join('');
+  $('triCounts').innerHTML = ESTADOS.map((s) => `<span class="pill">${esc(tr(s))}: <b>${counts[s]}</b></span>`).join('');
 }
 function renderTriage() {
   if (!analyzed) return;
@@ -3055,19 +3336,19 @@ function renderTriage() {
     if (q && !low([f.id, f.title, f.cat, ...f.users, ...f.ips, ...f.hosts].join(' ')).includes(q)) return false;
     return true;
   });
-  $('triCount').textContent = `${list.length} de ${FINDINGS.length} hallazgo(s)`;
+  $('triCount').textContent = isUiEn() ? `${list.length} of ${FINDINGS.length} finding(s)` : `${list.length} de ${FINDINGS.length} hallazgo(s)`;
   $('triBody').innerHTML = list.slice(0, triFilter.limit).map((f) => {
     const t = TRI[f.key] || { estado: 'Nuevo', nota: '' };
-    return `<tr><td><input type="checkbox" data-check="${esc(f.key)}" ${triChecked.has(f.key) ? 'checked' : ''} style="width:auto" aria-label="Seleccionar ${f.id}"></td>
-      <td>${f.id}</td><td><span class="badge ${f.sev}">${f.sev}</span></td>
+    return `<tr><td><input type="checkbox" data-check="${esc(f.key)}" ${triChecked.has(f.key) ? 'checked' : ''} data-style="width:auto" aria-label="Seleccionar ${esc(f.id)}"></td>
+      <td>${esc(f.id)}</td><td><span class="badge ${esc(f.sev)}">${esc(f.sev)}</span></td>
       <td>${esc(f.title)}<div class="muted small">${esc(f.cat)} · ${esc(f.mitre.join(', ') || '—')} · ${fmtN(f.evidenceTotal)} ev.</div></td>
-      <td><select data-tkey="${esc(f.key)}" aria-label="Estado de ${f.id}">${ESTADOS.map((s) => `<option ${s === t.estado ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-      <td><input data-nkey="${esc(f.key)}" value="${esc(t.nota || '')}" placeholder="Nota…" style="width:230px" aria-label="Nota de ${f.id}"></td>
-      <td><input data-resp="${esc(f.key)}" value="${esc(t.responsable || '')}" placeholder="Responsable…" style="width:150px" aria-label="Responsable de ${f.id}"></td>
+      <td><select data-tkey="${esc(f.key)}" aria-label="Estado de ${f.id}">${ESTADOS.map((s) => `<option value="${esc(s)}" ${s === t.estado ? 'selected' : ''}>${esc(tr(s))}</option>`).join('')}</select></td>
+      <td><input data-nkey="${esc(f.key)}" value="${esc(t.nota || '')}" placeholder="Nota…" data-style="width:230px" aria-label="Nota de ${f.id}"></td>
+      <td><input data-resp="${esc(f.key)}" value="${esc(t.responsable || '')}" placeholder="Responsable…" data-style="width:150px" aria-label="Responsable de ${f.id}"></td>
       <td data-plazo="${esc(f.key)}">${plazoHtml(f, t)}</td>
       <td><button class="ghost sm" type="button" data-explain="${f.id}">🤖 Explicar</button> <button class="ghost sm" type="button" data-fkey="${esc(f.key)}">Ver</button></td></tr>`;
   }).join('') || '<tr><td colspan="9">Sin hallazgos para este filtro.</td></tr>';
-  const more = $('triMore'); more.hidden = list.length <= triFilter.limit; more.textContent = `Mostrar más (${Math.max(0, list.length - triFilter.limit)} restantes)`;
+  const more = $('triMore'); more.hidden = list.length <= triFilter.limit; more.textContent = isUiEn() ? `Show more (${Math.max(0, list.length - triFilter.limit)} remaining)` : `Mostrar más (${Math.max(0, list.length - triFilter.limit)} restantes)`;
   $('triAll').checked = false;
   dirty.delete('triage');
 }
@@ -3105,23 +3386,26 @@ function impactoIndicativo(inc) {
 }
 function fichaInterna(inc) {
   const det = inc.events.find((e) => e.tdet);
-  return [
-    ['Asunto', inc.title],
+  const pairs = [
+    ['Asunto', isUiEn() ? plainIncidentTitleEn(inc) : inc.title],
     ['Descripción', narrativa(inc)],
-    ['Activos afectados', `Entidad: ${entidadNombre()} · Equipos: ${inc.hosts.join(', ') || 'no identificados'} · Cuentas: ${inc.users.join(', ') || 'no identificadas'}`],
+    ['Activos afectados', `${BI('Entidad', 'Entity')}: ${tr(entidadNombre())} · ${BI('Equipos', 'Hosts')}: ${inc.hosts.join(', ') || BI('no identificados', 'not identified')} · ${BI('Cuentas', 'Accounts')}: ${inc.users.join(', ') || BI('no identificadas', 'not identified')}`],
     ['Criticidad', inc.sev],
     ['Riesgo calculado', `${inc.risk}/100`],
     ['Impacto estimado', impactoIndicativo(inc)],
-    ['Origen', inc.ips.length ? inc.ips.map((ip) => `${ip} (${isPrivate(ip) ? 'interna' : 'externa'})`).join(', ') : 'No identificado'],
+    ['Origen', inc.ips.length ? inc.ips.map((ip) => `${ip} (${isPrivate(ip) ? BI('interna', 'internal') : BI('externa', 'external')})`).join(', ') : 'No identificado'],
     ['Fecha y hora del incidente', inc.t0 ? `${fmt(inc.t0)} a ${fmt(inc.t1)}` : 'No disponible'],
     ['Fecha y hora de detección', det ? fmt(det.tdet) : 'No disponible en el archivo'],
     ['Acciones realizadas', accionesRealizadas(inc)],
     ['Estado', estadoInterno(inc)],
     ...(NOTES.inc && NOTES.inc[inc.key] ? [['Notas del incidente', NOTES.inc[inc.key]]] : []),
-    ['Evidencia', `Archivo de logs${FILE_HASH ? ` (SHA-256: ${FILE_HASH})` : ''}`]
+    ['Evidencia', `${BI('Archivo de logs', 'Log file')}${FILE_HASH ? ` (SHA-256: ${FILE_HASH})` : ''}`]
   ];
+  // Etiquetas y valores fijos se traducen con el idioma del informe (tr); los textos con datos ya vienen en ese idioma.
+  return pairs.map(([k, v]) => [tr(k), typeof v === 'string' ? tr(v) : v]);
 }
 function fasesEstado() {
+  if (isUiEn()) return fasesEstadoEn();
   const abiertoCritico = INCIDENTS.some((i) => ['Crítico', 'Alto'].includes(i.sev) && estadoInc(i) === 'Abierto');
   const exito = INCIDENTS.some((i) => i.hasSuccess);
   const hashOk = !!FILE_HASH;
@@ -3134,7 +3418,7 @@ function fasesEstado() {
   ];
 }
 function fasesHtml() {
-  return fasesEstado().map((f) => `<div class="fase ${f.s}"><b>${esc(f.n)}</b><div class="muted small">${esc(f.d)}</div></div>`).join('<span class="muted" style="align-self:center">→</span>');
+  return fasesEstado().map((f) => `<div class="fase ${f.s}"><b>${esc(f.n)}</b><div class="muted small">${esc(f.d)}</div></div>`).join('<span class="muted" data-style="align-self:center">→</span>');
 }
 function planFases(inc) {
   const r = remediacion(inc);
@@ -3158,7 +3442,7 @@ function pdfWriter(doc) {
     doc.setFont('helvetica', o.bold ? 'bold' : 'normal');
     doc.setFontSize(size);
     doc.setTextColor(o.color || 30);
-    const clean = (s) => String(s ?? '')
+    const clean = (s) => tr(String(s ?? ''))
       .replace(/→/g, '->').replace(/←/g, '<-')
       .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
       .replace(/…/g, '...');
@@ -3176,8 +3460,8 @@ function pdfWriter(doc) {
     for (let p = 1; p <= total; p++) {
       doc.setPage(p);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120);
-      doc.text('SOC Lens v5 · USO INTERNO · CONFIDENCIAL', 10, 290);
-      doc.text(`Página ${p} de ${total}`, 200, 290, { align: 'right' });
+      doc.text(tr('SOC Lens v5 · USO INTERNO · CONFIDENCIAL'), 10, 290);
+      doc.text(`${BI('Página', 'Page')} ${p} ${BI('de', 'of')} ${total}`, 200, 290, { align: 'right' });
       doc.setDrawColor(210); doc.line(10, 286, 200, 286);
     }
   };
@@ -3260,6 +3544,7 @@ async function mapImageForPdf(inc) {
 }
 function addPdfFig(P, img, caption) {
   if (!img) return;
+  caption = tr(caption);
   if (P.y > 215) P.page();
   const w = 92, h = 44;
   P.doc.addImage(img, 'JPEG', 10, P.y, w, h);
@@ -3274,27 +3559,62 @@ function openFinding(key) {
   const f = FINDINGS.find((x) => x.key === key); if (!f) return;
   const inc = INCIDENTS.find((i) => i.findings.some((x) => x.key === key));
   const t = TRI[f.key] || { estado: 'Nuevo', nota: '' };
-  openModal(`${f.id} · ${f.title}`, `
-    <div class="row" style="justify-content:flex-start"><span class="badge ${f.sev}">${f.sev}</span><button class="pill" type="button" data-cat-steps="${esc(f.cat)}" title="Ver todos los pasos de esta categoría">${esc(f.cat)}</button><button class="pill" type="button" data-tac-steps="${esc(f.tactic)}" title="Ver todos los pasos de esta táctica">${esc(f.tactic)}</button><span class="pill">${fmtN(f.evidenceTotal)} evidencia(s)</span></div>
-    <p style="margin:10px 0"><b>Qué pasó:</b> ${esc(f.desc)}</p>
-    <p><b>Por qué esta criticidad:</b> ${esc(f.justification)}</p>
-    <p><b>Remediación:</b> ${esc(f.accion || (PLAN[f.cat] || {}).c || '')}</p>
+  const vf = t.verif || {};
+  const label = findingLabel(f.key);
+  const hist = AUDIT.filter((a) => String(a.det || '').includes(label)).slice(-30).reverse();
+  const verifHTML = `
+    <h3>Verificación y decisiones</h3>
+    <div class="row" data-style="justify-content:flex-start;align-items:flex-start">
+      <label class="field">Tipo de verificación<select id="vTipo">${VERIF_TIPOS.map((s) => `<option value="${esc(s)}" ${s === (vf.tipo || 'Sin verificar') ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      <label class="field">Analista<input id="vPor" value="${esc(vf.por || lsGet('analista', '') || '')}" placeholder="Nombre (lo escribe el analista)"></label>
+    </div>
+    <label class="field" data-style="display:block;margin-top:6px">Qué se verificó y resultado<textarea id="vDet" rows="3" data-style="width:100%" placeholder="Ej.: revisado con el usuario, sesión confirmada por el gerente">${esc(vf.detalle || '')}</textarea></label>
+    <p class="muted small">Último registro: ${vf.t ? fmt(new Date(vf.t)) : '—'}</p>
+    <h3>Historial de decisiones</h3>
+    <p class="muted small">Bitácora de esta sesión de análisis. Integridad: <span id="bitIntegridad">verificando…</span></p>
+    ${hist.length ? `<div class="table-wrap"><table><caption class="sr-only">Historial de decisiones del hallazgo</caption><thead><tr><th scope="col">Fecha/hora</th><th scope="col">Acción</th><th scope="col">Detalle</th></tr></thead><tbody>${hist.map((a) => `<tr><td>${fmt(new Date(a.t))}</td><td>${esc(a.acc)}</td><td>${esc(String(a.det || '').replace(label, '').replace(/^\s*[→·:]\s*/, ''))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Sin decisiones registradas para este hallazgo.</p>'}`;
+  openModal(`${f.id} · ${fx(f).title}`, `
+    <div class="row" data-style="justify-content:flex-start"><span class="badge ${f.sev}">${f.sev}</span><button class="pill" type="button" data-cat-steps="${esc(f.cat)}" title="Ver todos los pasos de esta categoría">${esc(f.cat)}</button><button class="pill" type="button" data-tac-steps="${esc(f.tactic)}" title="Ver todos los pasos de esta táctica">${esc(f.tactic)}</button><span class="pill">${fmtN(f.evidenceTotal)} evidencia(s)</span></div>
+    <p data-style="margin:10px 0"><b>Qué pasó:</b> ${esc(fx(f).desc)}</p>
+    <p><b>Por qué esta criticidad:</b> ${esc(fx(f).justification)}</p>
+    ${f.contexto ? `<p><b>${isUiEn() ? 'Asset context' : 'Contexto del activo'}:</b> ${esc(f.contexto.map((c) => (isUiEn() ? ({ 'Equipo crítico': 'critical host', 'Cuenta privilegiada': 'privileged account' })[c] || c : c)).join(', '))} · ${isUiEn() ? 'severity raised one level' : 'criticidad subida un nivel'}</p>` : ''}
+    <p><b>Remediación:</b> ${esc(fx(f).accion || (PLAN[f.cat] || {}).c || '')}</p>
     <p><b>MITRE:</b> ${esc(f.mitre.join(', ') || '—')} · <b>Periodo:</b> ${f.t0 ? fmt(f.t0) : '—'} → ${f.t1 ? fmt(f.t1) : '—'}</p>
     <h3>Evidencias (${fmtN(f.evidenceTotal)})</h3>
     ${evTable(f.evidence, 200)}
-    <div class="row" style="margin-top:8px;justify-content:flex-start">
+    <div class="row" data-style="margin-top:8px;justify-content:flex-start">
       ${inc ? `<button class="ghost sm" type="button" data-open-inc="${inc.id}">Ver incidente ${inc.id}</button>` : ''}
       <button class="ghost sm" type="button" data-copy-finding="${esc(f.key)}">⧉ Copiar resumen</button>
       <button class="ghost sm" id="expFindingCsv" type="button">⬇ Evidencias CSV</button>
     </div>
+    ${verifHTML}
     <h3>Estado y nota</h3>
-    <div class="row" style="justify-content:flex-start;align-items:flex-start">
-      <label class="field">Estado<select id="fEstado">${ESTADOS.map((s) => `<option ${s === t.estado ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-      <label class="field" style="flex:1;min-width:240px">Nota<input id="fNota" value="${esc(t.nota || '')}" placeholder="Validación, ticket, comentario…"></label>
+    <div class="row" data-style="justify-content:flex-start;align-items:flex-start">
+      <label class="field">Estado<select id="fEstado">${ESTADOS.map((s) => `<option value="${esc(s)}" ${s === t.estado ? 'selected' : ''}>${esc(tr(s))}</option>`).join('')}</select></label>
+      <label class="field" data-style="flex:1;min-width:240px">Nota<input id="fNota" value="${esc(t.nota || '')}" placeholder="Validación, ticket, comentario…"></label>
     </div>`);
   const est = $('fEstado'), nota = $('fNota');
+  auditVerify().then((r) => { const s = $('bitIntegridad'); if (s) s.textContent = r.ok ? 'íntegra' : 'revisar (' + r.issues + ' incidencia(s))'; }).catch(() => {});
+  const vTipo = $('vTipo'), vDet = $('vDet'), vPor = $('vPor');
+  const saveVerif = () => {
+    const det = (vDet.value || '').trim(), por = (vPor.value || '').trim(), tipo = vTipo.value;
+    if (tipo === 'Sin verificar' && !det) return;
+    TRI[f.key] = { ...(TRI[f.key] || {}), verif: { tipo, detalle: det, por, t: new Date().toISOString() } };
+    if (por) lsSet('analista', por);
+    auditLog('Verificación de hallazgo', label + ' · ' + tipo + (por ? ' · ' + por : '') + (det ? ': ' + det : ''));
+    saveTriageSoon(); markDirty('rep');
+    toast('Verificación registrada', 'ok', 1400);
+  };
+  if (vTipo) vTipo.onchange = saveVerif;
+  if (vDet) vDet.onchange = saveVerif;
+  if (vPor) vPor.onchange = saveVerif;
   if (est) est.onchange = () => {
-    TRI[f.key] = { ...(TRI[f.key] || {}), estado: est.value };
+    const prevE = (TRI[f.key] || {}).estado || 'Nuevo';
+    const mot = pedirMotivo(est.value);
+    if (esCierre(est.value) && !mot) { est.value = prevE; return; }
+    auditLog('Estado de triage', label + ' → ' + est.value + (mot ? ' (motivo: ' + mot + ')' : ''));
+    TRI[f.key] = { ...(TRI[f.key] || {}), estado: est.value, ...(mot ? { motivo: mot } : {}) };
+    marcarTiempos(f.key); actualizarPlazo(f.key);
     saveTriageSoon(); markDirty('dash', 'inc', 'triage', 'rep', 'ent');
     updateTriageCounts(); updateSideStats();
     if (currentTab() === 'triage') renderTriage();
@@ -3313,6 +3633,49 @@ function openFinding(key) {
    Informe: versión ejecutiva y versión técnica con diagramas
    ========================================================= */
 let reportMode = lsGet('reportMode', 'ejecutivo') === 'tecnico' ? 'tecnico' : 'ejecutivo';
+function ruleTitleEn(t) { return RULE_TITLE_EN[t] || t; }
+const RULE_TITLE_EN = {
+ 'Binario del sistema usado para descargar o ejecutar': 'System binary used to download or execute',
+ 'Borrado de registros de eventos': 'Event log cleared',
+ 'Archivado de datos antes de su salida': 'Data archived before it leaves the host',
+ 'Descarga que se ejecuta directamente en una shell': 'Download executed directly in a shell',
+ 'Comando codificado ejecutado en una shell': 'Encoded command executed in a shell',
+ 'Persistencia por cron o servicio systemd': 'Persistence through a cron job or systemd service',
+ 'Cuenta local creada o añadida a un grupo privilegiado': 'Local account created or added to a privileged group',
+ 'Persistencia con launchd en macOS': 'launchd persistence on macOS',
+ 'Acceso al llavero de macOS': 'macOS keychain access',
+ 'Ejecución de AppleScript': 'AppleScript execution',
+ 'Ejecución desde un directorio temporal': 'Execution from a temporary directory',
+ 'Borrado del historial de comandos': 'Command history deleted',
+ 'Vaciado de registros del sistema (Linux/macOS)': 'System logs emptied (Linux/macOS)',
+ 'Clave SSH añadida o modificada': 'SSH key added or changed',
+ 'Cambio en la configuración de sudo': 'sudo configuration changed',
+ 'Carga de módulo de kernel': 'Kernel module loaded',
+ 'Escritura directa en /etc/passwd, /etc/shadow o /etc/group': 'Direct write to /etc/passwd, /etc/shadow or /etc/group',
+ 'Eliminación de la marca de cuarentena de macOS': 'macOS quarantine flag removed',
+ 'Modificación de los permisos de privacidad de macOS (TCC)': 'macOS privacy permissions (TCC) changed',
+ 'Copia de bases de credenciales (SAM/NTDS)': 'Credential database copy (SAM/NTDS)',
+ 'Creación de cuenta o adición a administradores': 'Account creation or addition to administrators',
+ 'Desactivación de defensas del sistema': 'System defenses disabled',
+ 'Descarga o ejecución remota desde PowerShell': 'Remote download or execution from PowerShell',
+ 'Ejecución remota de comandos': 'Remote command execution',
+ 'Eliminación de copias de respaldo o recuperación': 'Backup or recovery copies deleted',
+ 'Enumeración de dominio o directorio activo': 'Domain or Active Directory enumeration',
+ 'Herramienta de sincronización o exfiltración': 'Synchronization or exfiltration tool',
+ 'Instalación o modificación de servicio': 'Service installation or modification',
+ 'Intento de detener servicios de seguridad': 'Attempt to stop security services',
+ 'Posible persistencia (tarea programada o clave Run)': 'Possible persistence (scheduled task or Run key)',
+ 'Posible volcado de credenciales': 'Possible credential dumping',
+ 'PowerShell con comando codificado': 'PowerShell with encoded command',
+ 'Reconocimiento del sistema': 'System reconnaissance'
+};
+const RISK_TEXT_EN = {
+  'Crítico': 'There is evidence of successful access and high-impact activity. It requires immediate containment and escalation.',
+  'Alto': 'There is relevant risk activity that should be investigated with priority before it escalates.',
+  'Medio': 'There are signals that need validation; the impact is not confirmed yet.',
+  'Bajo': 'The signals are low criticality; monitoring and validation are recommended.',
+  'Sin hallazgos': 'No findings with the current rules.'
+};
 const RISK_TEXT = {
   'Crítico': 'Hay evidencia de acceso exitoso y actividad de alto impacto. Requiere contención inmediata y escalamiento.',
   'Alto': 'Hay actividad de riesgo relevante que debe investigarse con prioridad antes de que escale.',
@@ -3321,11 +3684,11 @@ const RISK_TEXT = {
   'Sin hallazgos': 'No se identificaron señales con las reglas actuales. Esto no garantiza que no haya ocurrido nada: depende de los registros disponibles.'
 };
 const REP_STAGES = [
-  { label: 'Entrada', tactics: ['Initial Access'], icon: 'door' },
+  { label: 'Entrada', tactics: ['Reconnaissance', 'Resource Development', 'Initial Access'], icon: 'door' },
   { label: 'Ejecución', tactics: ['Execution', 'Persistence'], icon: 'terminal' },
-  { label: 'Acceso', tactics: ['Credential Access', 'Privilege Escalation', 'Defense Evasion'], icon: 'key' },
-  { label: 'Movimiento', tactics: ['Discovery', 'Lateral Movement', 'Command and Control'], icon: 'network' },
-  { label: 'Impacto', tactics: ['Impact', 'Other'], icon: 'alert' }
+  { label: 'Acceso', tactics: ['Credential Access', 'Privilege Escalation', 'Stealth', 'Defense Impairment'], icon: 'key' },
+  { label: 'Movimiento', tactics: ['Discovery', 'Lateral Movement', 'Collection', 'Command and Control'], icon: 'network' },
+  { label: 'Impacto', tactics: ['Exfiltration', 'Impact', 'Other'], icon: 'alert' }
 ];
 const REP_ICONS = {
   door: '<path d="M6 3h12v18H6z"/><path d="M14 12h.01"/>',
@@ -3335,9 +3698,10 @@ const REP_ICONS = {
   alert: '<path d="M12 3l9 17H3z"/><path d="M12 9v5M12 17h.01"/>'
 };
 
-function riskText(level) { return RISK_TEXT[level] || RISK_TEXT['Sin hallazgos']; }
+function riskText(level) { if (isUiEn()) return RISK_TEXT_EN[level] || RISK_TEXT_EN['Sin hallazgos']; return RISK_TEXT[level] || RISK_TEXT['Sin hallazgos']; }
 function riskReasons(inc) {
   if (!inc) return [];
+  if (isUiEn()) return riskReasonsEn(inc);
   const r = [];
   if (inc.hasSuccess) r.push('se observó al menos un inicio de sesión exitoso');
   if (inc.ips.some((ip) => !isPrivate(ip))) r.push('participa un origen externo');
@@ -3347,6 +3711,7 @@ function riskReasons(inc) {
 }
 function plural(n, s, p) { return `${fmtN(n)} ${n === 1 ? s : p}`; }
 function plainIncidentTitle(inc) {
+  if (isUiEn()) return plainIncidentTitleEn(inc);
   const t = (inc && inc.title) || '';
   if (/^Ráfaga de fallos desde/i.test(t)) return 'Intentos repetidos de inicio de sesión desde una IP';
   if (/^Ráfaga de fallos contra/i.test(t)) return 'Intentos repetidos de inicio de sesión contra una cuenta';
@@ -3373,27 +3738,30 @@ function execSummaryText() {
   return `Se analizaron ${fmtN(EVT.length)} eventos y se identificaron ${plural(INCIDENTS.length, 'caso', 'casos')} de seguridad; ${abiertos} siguen abiertos. El caso más relevante es «${plainIncidentTitle(top)}», ocurrió ${when}, involucra a ${users} y afecta a ${hosts}. ${access} El nivel de riesgo asignado es ${top.sev.toLowerCase()}.`;
 }
 function plainNarrative(inc) {
+  if (isUiEn() && inc) return narrativaEn(inc);
   if (!inc) return 'Sin incidentes.';
   const when = inc.t0 ? `Entre ${fmt(inc.t0)} y ${fmt(inc.t1)}` : 'En el periodo analizado';
   const ordered = inc.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99));
-  const chain = ordered.map((t) => TAC_PLAIN[t] || t).join(' → ') || 'sin una secuencia clara';
+  const chain = ordered.map((t) => tacPlain(t)).join(' → ') || 'sin una secuencia clara';
   return `${when} se registraron ${plural(inc.findings.length, 'señal', 'señales')} y ${plural(inc.eventCount, 'evento', 'eventos')}. La secuencia observada fue: ${chain}. ${inc.hasSuccess ? 'Se observó un inicio de sesión exitoso, lo que aumenta la probabilidad de acceso no autorizado.' : 'No se observó un inicio de sesión exitoso asociado en los registros.'}`;
 }
 function execBullets() {
+  if (isUiEn()) return execBulletsEn();
   const top = INCIDENTS[0];
   if (!top) return [['Resultado', 'No se formaron incidentes con las reglas actuales.']];
   const d = decide(top);
   return [
     ['Qué pasó', `${plainIncidentTitle(top)}. ${plainNarrative(top)}`],
-    ['A quién afecta', `Cuentas: ${top.users.slice(0, 6).join(', ') || 'no identificadas'}. Equipos: ${top.hosts.slice(0, 6).join(', ') || 'no identificados'}.`],
+    ['A quién afecta', `${BI('Cuentas', 'Accounts')}: ${top.users.slice(0, 6).join(', ') || BI('no identificadas', 'not identified')}. ${BI('Equipos', 'Hosts')}: ${top.hosts.slice(0, 6).join(', ') || BI('no identificados', 'not identified')}.`],
     ['¿Hubo acceso?', top.hasSuccess ? 'Sí, hay evidencia de al menos un inicio de sesión exitoso. Se recomienda revocar sesiones y restablecer credenciales.' : 'No se confirmó acceso exitoso en los registros; hay que validar con el usuario y el propietario del equipo.'],
     ['Qué hacer primero', `${d.nivel}. ${d.accion}`]
   ];
 }
 function prioritizedActions() {
   const top = INCIDENTS[0];
-  if (!top) return { now: RECS.slice(0, 3), next: RECS.slice(3, 5), prevent: RECS.slice(5) };
-  const r = remediacion(top);
+  const en = isUiEn();
+  if (!top) return en ? { now: RECS_EN.slice(0, 3), next: RECS_EN.slice(3, 5), prevent: RECS_EN.slice(5) } : { now: RECS.slice(0, 3), next: RECS.slice(3, 5), prevent: RECS.slice(5) };
+  const r = en ? remediacionEn(top) : remediacion(top);
   return {
     now: uniq(r.contener).slice(0, 5),
     next: uniq(r.investigar).slice(0, 5),
@@ -3444,7 +3812,7 @@ function diagramaAtaque(inc) {
     </g>`;
     if (i < stages.length - 1) s += `<line x1="${x + BW + 3}" y1="${Y + 84}" x2="${x + BW + GAP - 4}" y2="${Y + 84}" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#repArrow)"/>`;
   });
-  s += `<text x="22" y="${H - 12}" fill="#64748b" font-size="8.5">Se omiten las etapas sin señales críticas o altas. El orden sigue la secuencia táctica, no necesariamente la hora exacta.${critical.length ? '' : ' No había señales críticas/altas: se usa la mejor evidencia disponible.'}</text></svg>`;
+  s += `<text x="22" y="${H - 12}" fill="#64748b" font-size="8.5">${isUiEn() ? 'Stages without critical or high signals are omitted. The order follows the tactical sequence, not necessarily the exact time.' : 'Se omiten las etapas sin señales críticas o altas. El orden sigue la secuencia táctica, no necesariamente la hora exacta.'}${critical.length ? '' : (isUiEn() ? ' No critical/high signals: the most relevant ones are shown.' : ' No había señales críticas/altas: se usa la mejor evidencia disponible.')}</text></svg>`;
   return s;
 }
 function lateralFinding(inc) {
@@ -3481,48 +3849,48 @@ function diagramaLateral(inc) {
       <text x="${x + 14}" y="${y + 22}" fill="#64748b" font-size="9" font-weight="800">${esc(kind)}</text>
       <text x="${x + 14}" y="${y + 41}" fill="#0f172a" font-size="12" font-weight="700">${esc(shortTxt(h, 22))}</text>`;
   });
-  s += `<text x="22" y="${H - 12}" fill="#64748b" font-size="8.5">${esc(shortTxt(f.title, 120))}</text></svg>`;
+  s += `<text x="22" y="${H - 12}" fill="#64748b" font-size="8.5">${esc(shortTxt(fx(f).title, 120))}</text></svg>`;
   return s;
 }
 function diagramaSeveridadHtml() {
   const c = generalRisk().c;
   const max = Math.max(1, ...Object.values(c));
-  return `<div class="rep-sev-bars">${['Crítico', 'Alto', 'Medio', 'Bajo'].map((s) => `<div class="rep-sev-bar"><span>${s}</span><div class="track"><div class="fill" style="width:${(c[s] / max * 100).toFixed(0)}%;background:${COL[s]}"></div></div><b>${c[s]}</b></div>`).join('')}</div>`;
+  return `<div class="rep-sev-bars">${['Crítico', 'Alto', 'Medio', 'Bajo'].map((s) => `<div class="rep-sev-bar"><span>${s}</span><div class="track"><div class="fill" data-style="width:${(c[s] / max * 100).toFixed(0)}%;background:${COL[s]}"></div></div><b>${c[s]}</b></div>`).join('')}</div>`;
 }
 function riskMeterHtml(score, level) {
-  return `<div class="risk-meter"><div style="width:${clamp(score, 3, 100)}%"></div></div><div class="row" style="justify-content:space-between"><span class="badge ${level}">${level}</span><span class="muted small">${score}/100 · riesgo calculado</span></div>`;
+  return `<div class="risk-meter"><div data-style="width:${clamp(score, 3, 100)}%"></div></div><div class="row" data-style="justify-content:space-between"><span class="badge ${level}">${level}</span><span class="muted small">${score}/100 · riesgo calculado</span></div>`;
 }
 function topIncidentsTable() {
-  if (!INCIDENTS.length) return '<p class="muted">No se formaron incidentes.</p>';
-  return `<div class="table-wrap"><table><thead><tr><th>Caso</th><th>Gravedad</th><th>Qué se observó</th><th>Acción sugerida</th></tr></thead><tbody>
-    ${INCIDENTS.slice(0, 4).map((i) => `<tr data-inc="${i.id}"><td><b>${i.id}</b></td><td><span class="badge ${i.sev}">${i.sev}</span></td><td>${esc(plainIncidentTitle(i))}</td><td>${esc(decide(i).nivel)}</td></tr>`).join('')}
+  if (!INCIDENTS.length) return `<p class="muted">${tr('No se formaron incidentes.')}</p>`;
+  return `<div class="table-wrap"><table><thead><tr><th>${tr('Caso')}</th><th>${tr('Gravedad')}</th><th>${tr('Qué se observó')}</th><th>${tr('Acción sugerida')}</th></tr></thead><tbody>
+    ${INCIDENTS.slice(0, 4).map((i) => `<tr data-inc="${i.id}"><td><b>${i.id}</b></td><td><span class="badge ${i.sev}">${tr(i.sev)}</span></td><td>${esc(plainIncidentTitle(i))}</td><td>${esc((isUiEn() ? decideEn : decide)(i).nivel)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function factsHtml() {
   const r = generalRisk();
   return `<div class="rep-facts">
-    <div class="rep-fact"><span>Organización</span><b>${esc(entidadNombre())}</b></div>
-    <div class="rep-fact"><span>Fecha del informe</span><b>${fmt(new Date())}</b></div>
-    <div class="rep-fact"><span>Riesgo general</span><b>${r.general} · ${r.score}/100</b></div>
-    <div class="rep-fact"><span>Casos / señales</span><b>${INCIDENTS.length} / ${FINDINGS.length}</b></div>
-    <div class="rep-fact"><span>Estado</span><b>${INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length} abierto(s)</b></div>
+    <div class="rep-fact"><span>${tr('Organización')}</span><b>${esc(tr(entidadNombre()))}</b></div>
+    <div class="rep-fact"><span>${tr('Fecha del informe')}</span><b>${fmt(new Date())}</b></div>
+    <div class="rep-fact"><span>${tr('Riesgo general')}</span><b>${tr(r.general)} · ${r.score}/100</b></div>
+    <div class="rep-fact"><span>${tr('Casos / señales')}</span><b>${INCIDENTS.length} / ${FINDINGS.length}</b></div>
+    <div class="rep-fact"><span>${tr('Estado')}</span><b>${INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length} ${isUiEn() ? 'open' : 'abierto(s)'}</b></div>
   </div>`;
 }
 function recommendationGrid() {
   const a = prioritizedActions();
   const list = (arr) => arr.map((x) => `<li>${esc(x)}</li>`).join('');
   return `<div class="g3">
-    <div class="exec-card"><b>Ahora · contención</b><ol class="small">${list(a.now)}</ol></div>
-    <div class="exec-card"><b>24–72 h · investigación</b><ol class="small">${list(a.next)}</ol></div>
-    <div class="exec-card"><b>Prevención</b><ol class="small">${list(a.prevent)}</ol></div>
+    <div class="exec-card"><b>${tr('Ahora · contención')}</b><ol class="small">${list(a.now)}</ol></div>
+    <div class="exec-card"><b>${tr('24–72 h · investigación')}</b><ol class="small">${list(a.next)}</ol></div>
+    <div class="exec-card"><b>${tr('Prevención')}</b><ol class="small">${list(a.prevent)}</ol></div>
   </div>`;
 }
 function statusHtml() {
   const c = triageState();
   const pend = pbPendientes();
   return `<div class="mini-kpis">
-    ${ESTADOS.map((s) => `<div class="mini-kpi"><span>${s}</span><b>${c[s]}</b></div>`).join('')}
-    <div class="mini-kpi"><span>Pasos de playbook pendientes</span><b>${pend}</b></div>
+    ${ESTADOS.map((s) => `<div class="mini-kpi"><span>${tr(s)}</span><b>${c[s]}</b></div>`).join('')}
+    <div class="mini-kpi"><span>${tr('Pasos de playbook pendientes')}</span><b>${pend}</b></div>
   </div>`;
 }
 function glossaryHtml() {
@@ -3540,38 +3908,38 @@ function qualityTable() {
   const q = calidad(), t = tiempos();
   const fmtT = (h) => h === null ? 'no disponible' : h < 1 ? `${Math.round(h * 60)} min` : `${h.toFixed(1)} h`;
   return `<div class="table-wrap"><table><tbody>
-    <tr><th scope="row" style="width:220px">Archivo</th><td>${esc(srcName || 'demo')} · ${fmtBytes(FILE_SIZE)}</td></tr>
+    <tr><th scope="row" data-style="width:220px">Archivo</th><td>${esc(srcName || 'demo')} · ${fmtBytes(FILE_SIZE)}</td></tr>
     <tr><th scope="row">Hojas procesadas</th><td>${esc(SHEETS.map((s) => `${s.name} (${fmtN(s.rows)} filas)`).join(' · ') || '—')}</td></tr>
     <tr><th scope="row">Registros</th><td>${fmtN(q.total)} · ${fmtN(q.flagged)} con señal · ${fmtN(q.ignorados)} excluidos</td></tr>
     <tr><th scope="row">Rango temporal</th><td>${q.range ? `${fmt(q.range.from)} → ${fmt(q.range.to)}` : 'sin fechas válidas'}</td></tr>
     <tr><th scope="row">Columnas faltantes</th><td>${esc(q.faltan.join(', ') || 'ninguna')}</td></tr>
     <tr><th scope="row">MTTD / MTTR</th><td>${fmtT(t.mttd)} / ${fmtT(t.mttr)}</td></tr>
-    <tr><th scope="row">Huella del archivo (SHA-256)</th><td><code style="word-break:break-all">${esc(FILE_HASH || 'no disponible')}</code></td></tr>
+    <tr><th scope="row">Huella del archivo (SHA-256)</th><td><code data-style="word-break:break-all">${esc(FILE_HASH || 'no disponible')}</code></td></tr>
   </tbody></table></div>`;
 }
 function techAnnexHtml(open = false) {
   const q = calidad();
   return `<details class="tech-annex" ${open ? 'open' : ''}>
-    <summary>Anexo técnico · evidencia, hallazgos y metodología</summary>
+    <summary>${tr('Anexo técnico · evidencia, hallazgos y metodología')}</summary>
     <div class="annex-body">
-      <h3>Metadatos y calidad de datos</h3>
+      <h3>${tr('Metadatos y calidad de datos')}</h3>
       ${qualityTable()}
-      <h3>Incidentes y hallazgos</h3>
+      <h3>${tr('Incidentes y hallazgos')}</h3>
       ${INCIDENTS.map((i) => `<div class="rep-section">
         <h4>${i.id} · ${esc(i.title)} <span class="badge ${i.sev}">${i.sev}</span> <span class="muted small">riesgo ${i.risk}/100</span></h4>
-        <div class="table-wrap"><table><tbody>${fichaInterna(i).map(([k, v]) => `<tr><th scope="row" style="width:210px">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="muted small" style="margin:6px 0">Cadena: ${i.tactics.map((t) => esc(`${t} (${TAC_PLAIN[t] || ''})`)).join(' → ') || '—'}</p>
-        ${i.findings.map((f) => `<div class="annex-finding" style="border-left-color:${COL[f.sev]}">
-          <b>${f.id} · [${f.sev}] ${esc(f.title)}</b> <span class="muted small">· ${esc(f.tactic)} · ${esc(f.mitre.join(', ') || '—')} · ${fmtN(f.evidenceTotal)} evidencia(s)</span>
-          <p><b>Qué pasó:</b> ${esc(f.desc)}</p>
-          <p><b>Por qué esta criticidad:</b> ${esc(f.justification)}</p>
-          <p><b>Remediación:</b> ${esc(f.accion || (PLAN[f.cat] || {}).c || '')}</p>
+        <div class="table-wrap"><table><tbody>${fichaInterna(i).map(([k, v]) => `<tr><th scope="row" data-style="width:210px">${esc(tr(k))}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="muted small" data-style="margin:6px 0">${tr('Cadena:')} ${i.tactics.map((t) => esc(`${t} (${tacPlain(t, '')})`)).join(' → ') || '—'}</p>
+        ${i.findings.map((f0) => { const f = Object.assign({}, f0, fx(f0)); return `<div class="annex-finding" data-style="border-left-color:${COL[f.sev]}">
+          <b>${f.id} · [${f.sev}] ${esc(f.title)}</b> <span class="muted small">· ${esc(f.tactic)} · ${esc(f.mitre.join(', ') || '—')} · ${fmtN(f.evidenceTotal)} ${tr('evidencia(s)')}</span>
+          <p><b>${tr('Qué pasó:')}</b> ${esc(f.desc)}</p>
+          <p><b>${tr('Por qué esta criticidad:')}</b> ${esc(f.justification)}</p>
+          <p><b>${tr('Remediación:')}</b> ${esc(f.accion || (PLAN[f.cat] || {}).c || '')}</p>
           ${evTable(f.evidence, 3)}
-        </div>`).join('')}
-        <h4 style="margin-top:10px">Plan de acción</h4>
+        </div>`; }).join('')}
+        <h4 data-style="margin-top:10px">${tr('Plan de acción')}</h4>
         ${planFases(i).map(([fase, items]) => `<b class="muted small">${esc(fase)}</b><ol class="small">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`).join('')}
-      </div>`).join('') || '<p>No se formaron incidentes.</p>'}
-      <h3>Indicadores de compromiso</h3>
+      </div>`).join('') || `<p>${tr('No se formaron incidentes.')}</p>`}
+      <h3>${tr('Indicadores de compromiso')}</h3>
       ${Object.entries(IOC).map(([k, v]) => `<p class="small"><b>${esc(k)}:</b> ${v.length ? v.slice(0, 30).map(esc).join(', ') + (v.length > 30 ? ` … (+${v.length - 30})` : '') : '—'}</p>`).join('')}
       <h3>Glosario</h3>
       ${glossaryHtml()}
@@ -3586,66 +3954,81 @@ function techAnnexHtml(open = false) {
     </div>
   </details>`;
 }
+function accionesRealizadasEn(inc) {
+  const st = inc.findings.map((f) => estadoFinding(f.key));
+  const cnt = (x) => st.filter((y) => y === x).length;
+  const partes = [`Triage: ${cnt('Nuevo')} new, ${cnt('En investigación')} under investigation, ${cnt('Confirmado')} confirmed, ${cnt('Falso positivo')} false positive, ${cnt('Cerrado')} closed.`];
+  const steps = pbSteps(inc);
+  const done = PB[inc.key] || {};
+  const hechos = steps.filter((x) => done[fnv(x)]).length;
+  partes.push(`Playbook: ${hechos} of ${steps.length} steps marked as completed.`);
+  const notas = inc.findings.map((f) => (TRI[f.key] || {}).nota).filter(Boolean);
+  if (notas.length) partes.push('Analyst notes: ' + notas.join(' | '));
+  const cont = CONT[inc.key] || [];
+  if (cont.length) partes.push('Containment recorded: ' + cont.map((c) => `${c.accion} on ${c.objetivo} (${fmt(new Date(c.t))}${c.por ? ', ' + c.por : ''})`).join('; ') + '.');
+  return partes.join(' ');
+}
+function summaryNow() { return isUiEn() ? execSummaryTextEn() : execSummaryText(); }
 function execReportHtml() {
   const r = generalRisk(), top = INCIDENTS[0];
   return `${top ? `<div class="rep-cover">
-    <div class="rep-kicker">Informe ejecutivo · uso interno · confidencial</div>
-    <h2>Incidente de seguridad: ${esc(plainIncidentTitle(top))}</h2>
-    <p class="muted small" style="margin:0 0 8px">Nombre técnico: ${esc(top.title)}</p>
-    <p class="rep-lead">${esc(iaResumen || execSummaryText())}</p>
+    <div class="rep-kicker">${tr('Informe ejecutivo · uso interno · confidencial')}</div>
+    <h2>${tr('Incidente de seguridad:')} ${esc(plainIncidentTitle(top))}</h2>
+    <p class="muted small" data-style="margin:0 0 8px">${tr('Nombre técnico:')} ${esc(top.title)}</p>
+    <p class="rep-lead">${esc(iaResumen || summaryNow())}</p>
     ${factsHtml()}
-  </div>` : `<div class="rep-cover"><div class="rep-kicker">Informe ejecutivo</div><h2>Sin incidentes relevantes</h2><p class="rep-lead">${esc(execSummaryText())}</p>${factsHtml()}</div>`}
+  </div>` : `<div class="rep-cover"><div class="rep-kicker">${tr('Informe ejecutivo')}</div><h2>${tr('Sin incidentes relevantes')}</h2><p class="rep-lead">${esc(summaryNow())}</p>${factsHtml()}</div>`}
 
-  <div class="rep-section"><h3>1. Qué necesita saber</h3><div class="exec-grid">
+  <div class="rep-section"><h3>${tr('1. Qué necesita saber')}</h3><div class="exec-grid">
     ${execBullets().map(([t, d]) => `<div class="exec-card"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}
   </div></div>
 
-  <div class="rep-section"><h3>2. Nivel de riesgo</h3>
+  <div class="rep-section"><h3>${tr('2. Nivel de riesgo')}</h3>
     ${riskMeterHtml(r.score, r.general)}
-    <p class="small" style="margin-top:8px">${esc(riskText(r.general))}</p>
-    ${top ? `<p class="small muted">El riesgo es ${top.sev.toLowerCase()} porque ${esc(riskReasons(top).join(', ') || 'la combinación de señales así lo indica')}.</p>` : ''}
-    <div class="rep-section" style="margin-top:10px"><h3>Distribución de señales por gravedad</h3>${diagramaSeveridadHtml()}</div>
+    <p class="small" data-style="margin-top:8px">${esc(riskText(r.general))}</p>
+    ${top ? `<p class="small muted">${riskSentence(top)}</p>` : ''}
+    <div class="rep-section" data-style="margin-top:10px"><h3>${tr('Distribución de señales por gravedad')}</h3>${diagramaSeveridadHtml()}</div>
   </div>
 
-  <div class="rep-section"><h3>3. Cómo ocurrió</h3>
-    <p class="small">La ruta crítica muestra solo las señales críticas y altas. El movimiento lateral se resume en una sola línea con los destinos esenciales, no en todas las conexiones.</p>
+  <div class="rep-section"><h3>${tr('3. Cómo ocurrió')}</h3>
+    <p class="small">${tr('La ruta crítica muestra solo las señales críticas y altas. El movimiento lateral se resume en una sola línea con los destinos esenciales, no en todas las conexiones.')}</p>
     <div class="diagram-wrap">${diagramaAtaque(top)}</div>
-    ${diagramaLateral(top) ? `<div class="diagram-wrap" style="margin-top:8px">${diagramaLateral(top)}</div>` : ''}
+    ${diagramaLateral(top) ? `<div class="diagram-wrap" data-style="margin-top:8px">${diagramaLateral(top)}</div>` : ''}
     <p class="small muted">${esc(plainNarrative(top))}</p>
-    <div class="row noprint" style="justify-content:flex-start"><button class="ghost sm" type="button" data-map-inc="${top ? top.id : ''}">🗺️ Ver mapa de ataque interactivo</button></div>
+    <div class="row noprint" data-style="justify-content:flex-start"><button class="ghost sm" type="button" data-map-inc="${top ? top.id : ''}">${tr('🗺️ Ver mapa de ataque interactivo')}</button></div>
   </div>
 
-  <div class="rep-section"><h3>4. Qué está afectado y qué prioridad tiene</h3>
+  <div class="rep-section"><h3>${tr('4. Qué está afectado y qué prioridad tiene')}</h3>
     <div class="mini-kpis">
-      <div class="mini-kpi"><span>Eventos analizados</span><b>${fmtN(EVT.length)}</b></div>
-      <div class="mini-kpi"><span>Cuentas afectadas</span><b>${fmtN(uniq(FINDINGS.flatMap((f) => f.users)).length)}</b></div>
-      <div class="mini-kpi"><span>Equipos destino</span><b>${fmtN(uniq(FINDINGS.flatMap((f) => f.hosts)).length)}</b></div>
-      <div class="mini-kpi"><span>Casos abiertos</span><b>${INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length}</b></div>
+      <div class="mini-kpi"><span>${tr('Eventos analizados')}</span><b>${fmtN(EVT.length)}</b></div>
+      <div class="mini-kpi"><span>${tr('Cuentas afectadas')}</span><b>${fmtN(uniq(FINDINGS.flatMap((f) => f.users)).length)}</b></div>
+      <div class="mini-kpi"><span>${tr('Equipos destino')}</span><b>${fmtN(uniq(FINDINGS.flatMap((f) => f.hosts)).length)}</b></div>
+      <div class="mini-kpi"><span>${tr('Casos abiertos')}</span><b>${INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length}</b></div>
     </div>
-    <div style="margin-top:10px">${topIncidentsTable()}</div>
+    <div data-style="margin-top:10px">${topIncidentsTable()}</div>
   </div>
 
-  <div class="rep-section"><h3>5. Qué recomendamos hacer</h3>${recommendationGrid()}</div>
+  <div class="rep-section"><h3>${tr('5. Qué recomendamos hacer')}</h3>${recommendationGrid()}</div>
 
-  <div class="rep-section"><h3>6. Estado del caso</h3>${statusHtml()}
-    <p class="small muted" style="margin-top:8px">El informe se basa en ${fmtN(EVT.length)} eventos del archivo entregado. Las decisiones de contención deben validarse con el propietario de los sistemas y el usuario afectado.</p>
+  <div class="rep-section"><h3>${tr('6. Estado del caso')}</h3>${statusHtml()}
+    <p class="small muted" data-style="margin-top:8px">${isUiEn() ? `The report is based on ${fmtN(EVT.length)} events from the file provided. Containment decisions must be validated with the system owner and the affected user.` : `El informe se basa en ${fmtN(EVT.length)} eventos del archivo entregado. Las decisiones de contención deben validarse con el propietario de los sistemas y el usuario afectado.`}</p>
   </div>
 
   ${techAnnexHtml(false)}
-  <p class="rep-note noprint">Este es el informe ejecutivo. Cambia la vista a <b>Técnico completo</b> si necesitas la evidencia, MITRE y el detalle de cada hallazgo. El PDF incluye el anexo técnico.</p>`;
+  <p class="rep-note noprint">${isUiEn() ? 'This is the executive report. Switch the view to <b>Full technical</b> if you need the evidence, MITRE and the detail of each finding. The PDF includes the technical annex.' : 'Este es el informe ejecutivo. Cambia la vista a <b>Técnico completo</b> si necesitas la evidencia, MITRE y el detalle de cada hallazgo. El PDF incluye el anexo técnico.'}</p>`;
 }
 function techReportHtml() {
   const r = generalRisk(), top = INCIDENTS[0];
   return `<div class="rep-cover">
-    <div class="rep-kicker">Informe técnico · uso interno · confidencial</div>
-    <h2>Informe de incidente: ${esc(top ? top.title : 'sin incidentes')}</h2>
-    <p class="rep-lead">${esc(iaResumen || execSummaryText())}</p>
+    <div class="rep-kicker">${tr('Informe técnico · uso interno · confidencial')}</div>
+    <h2>${tr('Informe de incidente:')} ${esc(top ? top.title : (isUiEn() ? 'no incidents' : 'sin incidentes'))}</h2>
+    <p class="rep-lead">${esc(iaResumen || summaryNow())}</p>
     ${factsHtml()}
   </div>
-  <div class="rep-section"><h3>1. Resumen y decisión</h3><div class="exec-grid">${execBullets().map(([t, d]) => `<div class="exec-card"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></div>
-  <div class="rep-section"><h3>2. Nivel de riesgo</h3>${riskMeterHtml(r.score, r.general)}<p class="small" style="margin-top:8px">${esc(riskText(r.general))}</p>${diagramaSeveridadHtml()}</div>
-  <div class="rep-section"><h3>3. Secuencia del ataque</h3><p class="small">Ruta crítica: solo señales críticas y altas, más la lateralidad esencial.</p><div class="diagram-wrap">${diagramaAtaque(top)}</div>${diagramaLateral(top) ? `<div class="diagram-wrap" style="margin-top:8px">${diagramaLateral(top)}</div>` : ''}<p class="small muted">${esc(plainNarrative(top))}</p></div>
-  <div class="rep-section"><h3>4. Flujo de respuesta</h3><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">${fasesHtml()}</div></div>
+  <div class="rep-section"><h3>${tr('1. Resumen y decisión')}</h3><div class="exec-grid">${execBullets().map(([t, d]) => `<div class="exec-card"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></div>
+  <div class="rep-section"><h3>${tr('2. Nivel de riesgo')}</h3>${riskMeterHtml(r.score, r.general)}<p class="small" data-style="margin-top:8px">${esc(riskText(r.general))}</p>${diagramaSeveridadHtml()}</div>
+  <div class="rep-section"><h3>${tr('3. Secuencia del ataque')}</h3><p class="small">${tr('Ruta crítica: solo señales críticas y altas, más la lateralidad esencial.')}</p><div class="diagram-wrap">${diagramaAtaque(top)}</div>${diagramaLateral(top) ? `<div class="diagram-wrap" data-style="margin-top:8px">${diagramaLateral(top)}</div>` : ''}<p class="small muted">${esc(plainNarrative(top))}</p></div>
+  <div class="rep-section"><h3>${tr('4. Flujo de respuesta')}</h3><div data-style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">${fasesHtml()}</div></div>
   ${techAnnexHtml(true)}`;
 }
 function renderReport() {
@@ -3657,52 +4040,53 @@ function renderReport() {
   if ($('pdf')) $('pdf').textContent = mode === 'ejecutivo' ? '📄 PDF ejecutivo' : '📄 PDF técnico';
   dirty.delete('rep');
 }
-function reportMarkdown() {
+function reportMarkdown() { return withLang(idiomaActual(), reportMarkdownCore); }
+function reportMarkdownCore() {
   const top = INCIDENTS[0], r = generalRisk();
   const L = [];
-  L.push(`# ${reportMode === 'tecnico' ? 'Informe técnico de seguridad' : 'Informe ejecutivo de seguridad'}`);
+  L.push(`# ${reportMode === 'tecnico' ? BI('Informe técnico de seguridad', 'Security technical report') : BI('Informe ejecutivo de seguridad', 'Security executive report')}`);
   L.push('');
-  L.push(`**Organización:** ${entidadNombre()}  `);
-  L.push(`**Generado:** ${fmt(new Date())}  `);
-  L.push(`**Riesgo:** ${r.general} (${r.score}/100)  `);
-  L.push(`**Casos / señales:** ${INCIDENTS.length} / ${FINDINGS.length}  `);
-  L.push(`**Huella del archivo:** ${FILE_HASH || 'no disponible'}`);
+  L.push(`**${BI('Organización', 'Organization')}:** ${tr(entidadNombre())}  `);
+  L.push(`**${BI('Generado', 'Generated')}:** ${fmt(new Date())}  `);
+  L.push(`**${BI('Riesgo', 'Risk')}:** ${tr(r.general)} (${r.score}/100)  `);
+  L.push(`**${BI('Casos / señales', 'Cases / signals')}:** ${INCIDENTS.length} / ${FINDINGS.length}  `);
+  L.push(`**${BI('Huella del archivo', 'File fingerprint')}:** ${FILE_HASH || BI('no disponible', 'not available')}`);
   L.push('');
-  L.push('## Resumen para decisión');
-  L.push(iaResumen || execSummaryText());
+  L.push(`## ${BI('Resumen para decisión', 'Summary for decision')}`);
+  L.push(iaResumen || summaryNow());
   L.push('');
   execBullets().forEach(([t, d]) => L.push(`### ${t}\n${d}\n`));
-  L.push('## Cómo ocurrió');
+  L.push(`## ${BI('Cómo ocurrió', 'How it happened')}`);
   const stages = REP_STAGES.map((s) => {
     const fs = top ? top.findings.filter((f) => s.tactics.includes(f.tactic)) : [];
-    return `${s.label}: ${fs.length ? `${fs.length} señal(es)` : 'sin evidencia'}`;
+    return `${tr(s.label)}: ${fs.length ? BI(`${fs.length} señal(es)`, `${fs.length} signal(s)`) : BI('sin evidencia', 'no evidence')}`;
   });
   stages.forEach((s, i) => L.push(`${i + 1}. ${s}`));
   L.push('');
   if (top) L.push(plainNarrative(top));
   L.push('');
-  L.push('## Incidentes');
+  L.push(`## ${BI('Incidentes', 'Incidents')}`);
   INCIDENTS.forEach((i) => {
-    L.push(`### ${i.id} · ${i.title} [${i.sev}]`);
-    fichaInterna(i).forEach(([k, v]) => L.push(`- **${k}:** ${v}`));
+    L.push(`### ${i.id} · ${i.title} [${tr(i.sev)}]`);
+    fichaInterna(i).forEach(([k, v]) => L.push(`- **${tr(k)}:** ${v}`));
     L.push('');
   });
   const a = prioritizedActions();
-  L.push('## Recomendaciones');
-  L.push('**Ahora:**'); a.now.forEach((x) => L.push(`- ${x}`));
-  L.push('**24–72 h:**'); a.next.forEach((x) => L.push(`- ${x}`));
-  L.push('**Prevención:**'); a.prevent.forEach((x) => L.push(`- ${x}`));
+  L.push(`## ${BI('Recomendaciones', 'Recommendations')}`);
+  L.push(`**${BI('Ahora', 'Now')}:**`); a.now.forEach((x) => L.push(`- ${x}`));
+  L.push(`**24–72 h:**`); a.next.forEach((x) => L.push(`- ${x}`));
+  L.push(`**${BI('Prevención', 'Prevention')}:**`); a.prevent.forEach((x) => L.push(`- ${x}`));
   L.push('');
-  L.push('## Anexo técnico');
-  L.push(`- Eventos analizados: ${EVT.length}`);
-  L.push(`- Hojas: ${SHEETS.map((s) => `${s.name} (${s.rows})`).join(', ') || '—'}`);
-  L.push(`- Rango: ${TIMED.length ? `${fmt(TIMED[0].ts)} → ${fmt(TIMED[TIMED.length - 1].ts)}` : 'sin fechas'}`);
-  FINDINGS.slice(0, 40).forEach((f) => L.push(`- ${f.id} [${f.sev}] ${f.title} · ${f.mitre.join(', ') || '—'} · ${f.evidenceTotal} ev.`));
+  L.push(`## ${BI('Anexo técnico', 'Technical annex')}`);
+  L.push(`- ${BI('Eventos analizados', 'Events analyzed')}: ${EVT.length}`);
+  L.push(`- ${BI('Hojas', 'Sheets')}: ${SHEETS.map((s) => `${s.name} (${s.rows})`).join(', ') || '—'}`);
+  L.push(`- ${BI('Rango', 'Range')}: ${TIMED.length ? `${fmt(TIMED[0].ts)} → ${fmt(TIMED[TIMED.length - 1].ts)}` : BI('sin fechas', 'no dates')}`);
+  FINDINGS.slice(0, 40).forEach((f) => L.push(`- ${f.id} [${tr(f.sev)}] ${fx(f).title} · ${f.mitre.join(', ') || '—'} · ${f.evidenceTotal} ev.`));
   L.push('');
-  L.push('## Limitaciones');
-  L.push('- Análisis local basado en reglas; no sustituye la validación de un analista.');
-  L.push('- Las fechas usan la hora local del navegador.');
-  L.push('- No se consultan fuentes externas de reputación automáticamente.');
+  L.push(`## ${BI('Limitaciones', 'Limitations')}`);
+  L.push(`- ${BI('Análisis local basado en reglas; no sustituye la validación de un analista.', 'Local rule-based analysis; it does not replace an analyst\'s validation.')}`);
+  L.push(`- ${BI('Las fechas usan la hora local del navegador.', 'Dates use the browser\'s local time.')}`);
+  L.push(`- ${BI('No se consultan fuentes externas de reputación automáticamente.', 'External reputation sources are not queried automatically.')}`);
   return L.join('\n');
 }
 
@@ -3742,7 +4126,7 @@ async function buildExecutivePdf(doc, top, r) {
     cyan: [34, 211, 238], violet: [139, 92, 246], rose: [244, 63, 94],
     amber: [245, 158, 11], green: [34, 197, 94], orange: [249, 115, 22]
   };
-  const clean = (s) => String(s ?? '')
+  const clean = (s) => tr(String(s ?? ''))
     .replace(/→/g, '->').replace(/←/g, '<-').replace(/[—–]/g, '-')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, '...')
     .replace(/[«»]/g, '"');
@@ -3834,7 +4218,7 @@ async function buildExecutivePdf(doc, top, r) {
   const caseTitle = top ? shortTxt(plainIncidentTitle(top), 96) : 'Sin incidentes relevantes';
   const caseEnd = wrapped(caseTitle, M, 103, 168, 15, C.white, true, 1.15);
   text(top ? top.id : 'SOC-REPORT', M, caseEnd + 8, { size: 7, bold: true, color: C.cyan, spacing: 0.8 });
-  text(`${fmt(new Date())}  ·  ${entidadNombre()}`, M, caseEnd + 13.5, { size: 7.2, color: C.mut2 });
+  text(`${fmt(new Date())}  ·  ${tr(entidadNombre())}`, M, caseEnd + 13.5, { size: 7.2, color: C.mut2 });
 
   const kpis = [
     ['INCIDENTES', fmtN(INCIDENTS.length), C.cyan],
@@ -3857,7 +4241,7 @@ async function buildExecutivePdf(doc, top, r) {
   text('/ 100', M + 39, 210, { size: 8, color: C.mut2 });
   fill(accent); doc.roundedRect(M + 10, 218, 148, 3.2, 1.6, 1.6, 'F');
   text(sev.toUpperCase(), M + 10, 230, { size: 6.2, bold: true, color: accent, spacing: 1 });
-  text(`Casos abiertos ${open} · ${FINDINGS.length} señales · ${INCIDENTS.length} casos`, M + 10, 236, { size: 6.4, color: C.mut2 });
+  text(`${BI('Casos abiertos', 'Open cases')} ${open} · ${FINDINGS.length} ${BI('señales', 'signals')} · ${INCIDENTS.length} ${BI('casos', 'cases')}`, M + 10, 236, { size: 6.4, color: C.mut2 });
   wrapped(riskText(sev), M + 100, 182, 74, 7.2, C.mut2, false, 1.35);
   const reasons = top ? riskReasons(top).slice(0, 3) : [];
   if (reasons.length) {
@@ -3870,8 +4254,8 @@ async function buildExecutivePdf(doc, top, r) {
 
   stroke(C.panel2, 0.3); doc.line(M, 260, PW - M, 260);
   text('Generado localmente por SOC Lens. Este informe resume señales correlacionadas y no sustituye la validación de un analista.', M, 268, { size: 6.6, color: C.mut2 });
-  text(`Archivo: ${shortTxt(srcName || 'demo', 54)}`, M, 273, { size: 6.2, color: C.mut });
-  text(`SHA-256: ${(FILE_HASH || 'no disponible').slice(0, 42)}...`, M, 277.5, { size: 5.4, color: C.mut2 });
+  text(`${BI('Archivo', 'File')}: ${shortTxt(srcName || 'demo', 54)}`, M, 273, { size: 6.2, color: C.mut });
+  text(`SHA-256: ${(FILE_HASH || BI('no disponible', 'not available')).slice(0, 42)}...`, M, 277.5, { size: 5.4, color: C.mut2 });
   footer(1);
 
   /* ---------- PÁGINA 2 ---------- */
@@ -3879,7 +4263,7 @@ async function buildExecutivePdf(doc, top, r) {
   rect(0, 0, PW, PH, C.bg);
   header('01', 'Lectura ejecutiva');
   sectionNumber('01', 'Lo que necesita saber', 34);
-  const summary = shortTxt(iaResumen || execSummaryText(), 640);
+  const summary = shortTxt(iaResumen || summaryNow(), 640);
   rect(M, 44, 182, 43, C.navy, 3);
   rect(M, 44, 3, 43, C.cyan);
   wrapped(summary, M + 9, 54, 164, 8.4, C.white, false, 1.45);
@@ -3887,10 +4271,10 @@ async function buildExecutivePdf(doc, top, r) {
 
   const dB = decide(top);
   const whenTop = top && top.t0 ? `${fmt(top.t0)} -> ${fmt(top.t1)}` : 'el periodo analizado';
-  const chainTop = top ? top.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99)).slice(0, 6).map((t) => TAC_PLAIN[t] || t).join(' -> ') : 'sin secuencia';
+  const chainTop = top ? top.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99)).slice(0, 6).map((t) => tacPlain(t)).join(' -> ') : 'sin secuencia';
   const bullets = top ? [
-    ['Qué pasó', `${plainIncidentTitle(top)}. ${top.findings.length} señales y ${top.eventCount} eventos entre ${whenTop}. Secuencia: ${chainTop}.`],
-    ['A quién afecta', `Cuentas: ${top.users.slice(0, 6).join(', ') || 'no identificadas'}. Equipos: ${top.hosts.slice(0, 6).join(', ') || 'no identificados'}.`],
+    ['Qué pasó', `${plainIncidentTitle(top)}. ${top.findings.length} ${BI('señales y', 'signals and')} ${top.eventCount} ${BI('eventos entre', 'events between')} ${whenTop}. ${BI('Secuencia', 'Sequence')}: ${chainTop}.`],
+    ['A quién afecta', `${BI('Cuentas', 'Accounts')}: ${top.users.slice(0, 6).join(', ') || BI('no identificadas', 'not identified')}. ${BI('Equipos', 'Hosts')}: ${top.hosts.slice(0, 6).join(', ') || BI('no identificados', 'not identified')}.`],
     ['¿Hubo acceso?', top.hasSuccess ? 'Sí, hay evidencia de al menos un inicio de sesión exitoso. Revocar sesiones y restablecer credenciales.' : 'No se confirmó acceso exitoso en los registros; validar con el usuario y el propietario del equipo.'],
     ['Qué hacer primero', `${dB.nivel}. ${dB.accion}`]
   ] : execBullets();
@@ -3927,14 +4311,14 @@ async function buildExecutivePdf(doc, top, r) {
   rect(M, 246, 182, 23, C.white, 3);
   frame(M, 246, 182, 23, C.line, 3);
   text('LECTURA DEL ANALISTA', M + 8, 253, { size: 5.6, bold: true, color: C.mut, spacing: 0.6 });
-  wrapped(`El caso prioritario es ${top ? top.id + ' · ' + plainIncidentTitle(top) : 'sin incidentes'} con riesgo ${r.score}/100. ${open} caso(s) permanecen abiertos.`, M + 8, 258.5, 166, 7.2, C.ink, false, 1.3);
+  wrapped(`${BI('El caso prioritario es', 'The priority case is')} ${top ? top.id + ' · ' + plainIncidentTitle(top) : BI('sin incidentes', 'no incidents')} ${BI('con riesgo', 'with risk')} ${r.score}/100. ${open} ${BI('caso(s) permanecen abiertos', 'case(s) remain open')}.`, M + 8, 258.5, 166, 7.2, C.ink, false, 1.3);
   footer(2);
 
   /* ---------- PÁGINA 3 ---------- */
   doc.addPage();
   rect(0, 0, PW, PH, C.bg);
   header('02', 'Cómo ocurrió');
-  sectionNumber('02', 'La ruta del ataque', 34);
+  sectionNumber('02', BI('La ruta del ataque', 'The attack path'), 34);
   const flow = await attackDiagramPng(top);
   const lateral = await lateralDiagramPng(top);
   const mapImg = await mapImageForPdf(top);
@@ -3973,7 +4357,7 @@ async function buildExecutivePdf(doc, top, r) {
     ay = wrapped(a, rx + 12, ay, 56, 6.6, C.ink, false, 1.3) + 2.6;
   });
   text('QUÉ CAMBIÓ', rx + 7, mapY + 56, { size: 5.8, bold: true, color: C.mut, spacing: 0.5 });
-  wrapped(shortTxt((top && top.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99)).map((t) => TAC_PLAIN[t] || t).join(' -> ')) || 'Sin secuencia', 150), rx + 7, mapY + 61, 60, 6.6, C.ink, false, 1.3);
+  wrapped(shortTxt((top && top.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99)).map((t) => tacPlain(t)).join(' -> ')) || 'Sin secuencia', 150), rx + 7, mapY + 61, 60, 6.6, C.ink, false, 1.3);
 
   text('NARRATIVA DEL INCIDENTE', M, 226, { size: 5.8, bold: true, color: C.mut, spacing: 0.6 });
   wrapped(shortTxt(plainNarrative(top), 420), M, 232, 182, 7.6, C.ink, false, 1.45);
@@ -4041,7 +4425,7 @@ async function buildExecutivePdf(doc, top, r) {
     });
   });
 
-  text('ESTADO DEL CASO', M, 204, { size: 6, bold: true, color: C.mut, spacing: 0.8 });
+  text(BI('ESTADO DEL CASO', 'CASE STATUS'), M, 204, { size: 6, bold: true, color: C.mut, spacing: 0.8 });
   const st = triageState();
   const statuses = [...ESTADOS.map((s) => [s, st[s], C.cyan]), ['Pasos pendientes', pbPendientes(), C.amber]];
   statuses.forEach(([lab, val, col], i) => {
@@ -4062,7 +4446,8 @@ async function buildExecutivePdf(doc, top, r) {
 }
 
 
-async function exportPdf() {
+async function exportPdf() { return withLangAsync(idiomaActual(), exportPdfCore); }
+async function exportPdfCore() {
   if (!analyzed) { toast('Primero analiza datos.', 'warn'); return; }
   if (!libStatus().pdf) { toast('jsPDF no está disponible. Revisa la conexión.', 'err'); return; }
   const mode = reportMode === 'tecnico' ? 'tecnico' : 'ejecutivo';
@@ -4083,16 +4468,16 @@ async function exportPdf() {
     P.line('CONFIDENCIAL · USO INTERNO', { size: 8, bold: true, color: 150, gap: 2 });
     P.line(mode === 'tecnico' ? 'Informe técnico de seguridad' : 'Informe ejecutivo de seguridad', { size: 19, bold: true, gap: 2 });
     P.line(top ? plainIncidentTitle(top) : 'Sin incidentes relevantes', { size: 13, bold: true, gap: 4 });
-    P.line(`Organización: ${entidadNombre()}`, { size: 9 });
-    P.line(`Generado: ${fmt(new Date())} · Archivo: ${srcName || 'demo'}`, { size: 9 });
-    P.line(`Riesgo general: ${r.general} (${r.score}/100) · Casos: ${INCIDENTS.length} · Señales: ${FINDINGS.length}`, { size: 9, gap: 4 });
+    P.line(`Organización: ${tr(entidadNombre())}`, { size: 9 });
+    P.line(`${BI('Generado', 'Generated')}: ${fmt(new Date())} · ${BI('Archivo', 'File')}: ${srcName || 'demo'}`, { size: 9 });
+    P.line(`${BI('Riesgo general', 'Overall risk')}: ${tr(r.general)} (${r.score}/100) · ${BI('Casos', 'Cases')}: ${INCIDENTS.length} · ${BI('Señales', 'Signals')}: ${FINDINGS.length}`, { size: 9, gap: 4 });
 
     P.line('1. Resumen para decisión', { size: 12, bold: true, gap: 2 });
-    P.line(iaResumen || execSummaryText(), { size: 9.5, gap: 4 });
+    P.line(iaResumen || summaryNow(), { size: 9.5, gap: 4 });
     P.line('2. Qué necesita saber', { size: 12, bold: true, gap: 2 });
     execBullets().forEach(([t, d]) => { P.line(t, { size: 9, bold: true }); P.line(d, { size: 9, gap: 2 }); });
     P.line('3. Nivel de riesgo', { size: 12, bold: true, gap: 2 });
-    P.line(`${r.general} · ${r.score}/100. ${riskText(r.general)}`, { size: 9.5, gap: 3 });
+    P.line(`${tr(r.general)} · ${r.score}/100. ${riskText(r.general)}`, { size: 9.5, gap: 3 });
     const sevImg = chartPng(sevConfig());
     if (sevImg) addPdfFig(P, sevImg, 'Incidentes por gravedad');
 
@@ -4115,14 +4500,14 @@ async function exportPdf() {
     if (mapImg) {
       if (P.y > 140) P.page();
       P.doc.addImage(mapImg, 'JPEG', 10, P.y, 190, 144);
-      P.doc.setFontSize(7); P.doc.setTextColor(90); P.doc.text(`Mapa de ataque · ${top ? top.id : ''}`, 10, P.y + 148);
+      P.doc.setFontSize(7); P.doc.setTextColor(90); P.doc.text(tr(`Mapa de ataque · ${top ? top.id : ''}`), 10, P.y + 148);
       P.y += 154;
     }
 
     if (P.y > 252) P.page();
     P.line('5. Qué está afectado', { size: 12, bold: true, gap: 2 });
-    P.line(`Eventos: ${fmtN(EVT.length)} · Cuentas: ${uniq(FINDINGS.flatMap((f) => f.users)).length} · Equipos destino: ${uniq(FINDINGS.flatMap((f) => f.hosts)).length} · Casos abiertos: ${INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length}`, { size: 9, gap: 3 });
-    INCIDENTS.slice(0, 5).forEach((i) => P.line(`${i.id} · ${i.sev} · ${i.title} → ${decide(i).nivel}`, { size: 8.5 }));
+    P.line(`${BI('Eventos', 'Events')}: ${fmtN(EVT.length)} · ${BI('Cuentas', 'Accounts')}: ${uniq(FINDINGS.flatMap((f) => f.users)).length} · ${BI('Equipos destino', 'Target hosts')}: ${uniq(FINDINGS.flatMap((f) => f.hosts)).length} · ${BI('Casos abiertos', 'Open cases')}: ${INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length}`, { size: 9, gap: 3 });
+    INCIDENTS.slice(0, 5).forEach((i) => P.line(`${i.id} · ${tr(i.sev)} · ${i.title} → ${(isUiEn() ? decideEn : decide)(i).nivel}`, { size: 8.5 }));
 
     if (P.y > 250) P.page();
     P.line('6. Recomendaciones', { size: 12, bold: true, gap: 2 });
@@ -4137,26 +4522,26 @@ async function exportPdf() {
     if (P.y > 255) P.page();
     P.line('7. Estado del caso', { size: 12, bold: true, gap: 2 });
     const c = triageState();
-    P.line(`Triage: ${ESTADOS.map((s) => `${s}: ${c[s]}`).join(' · ')} · Pasos pendientes: ${pbPendientes()}`, { size: 8.5, gap: 3 });
+    P.line(`${BI('Triage', 'Triage')}: ${ESTADOS.map((s) => `${tr(s)}: ${c[s]}`).join(' · ')} · ${BI('Pasos pendientes', 'Pending steps')}: ${pbPendientes()}`, { size: 8.5, gap: 3 });
 
     if (mode === 'tecnico') {
       if (P.y > 240) P.page();
       P.line('8. Detalle técnico', { size: 12, bold: true, gap: 2 });
       P.line('Metadatos y calidad', { size: 9, bold: true });
-      P.line(`Archivo: ${srcName || 'demo'} · Registros: ${EVT.length} · Hojas: ${SHEETS.map((s) => `${s.name} (${s.rows})`).join(', ')}`, { size: 8 });
+      P.line(`${BI('Archivo', 'File')}: ${srcName || 'demo'} · ${BI('Registros', 'Records')}: ${EVT.length} · ${BI('Hojas', 'Sheets')}: ${SHEETS.map((s) => `${s.name} (${s.rows})`).join(', ')}`, { size: 8 });
       P.line(`Rango: ${TIMED.length ? `${fmt(TIMED[0].ts)} → ${fmt(TIMED[TIMED.length - 1].ts)}` : 'sin fechas'} · MTTD/MTTR: ${tiempos().mttd === null ? '—' : tiempos().mttd.toFixed(1) + ' h'} / ${tiempos().mttr === null ? '—' : tiempos().mttr.toFixed(1) + ' h'}`, { size: 8 });
-      P.line(`SHA-256: ${FILE_HASH || 'no disponible'}`, { size: 7, color: 90, gap: 3 });
+      P.line(`SHA-256: ${FILE_HASH || BI('no disponible', 'not available')}`, { size: 7, color: 90, gap: 3 });
       const figs = [['Top tipos de señal', topConfig()], ['Entidades con mayor riesgo', entConfig()], ['Activos más afectados', hostConfig()]];
       figs.forEach(([cap, cfg]) => { const im = chartPng(cfg); if (im) addPdfFig(P, im, cap); });
       INCIDENTS.forEach((i) => {
         if (P.y > 245) P.page();
-        P.line(`${i.id} · ${i.title} [${i.sev}] · riesgo ${i.risk}/100`, { size: 11, bold: true, gap: 1 });
+        P.line(`${i.id} · ${i.title} [${tr(i.sev)}] · ${BI('riesgo', 'risk')} ${i.risk}/100`, { size: 11, bold: true, gap: 1 });
         fichaInterna(i).forEach(([k, v]) => P.line(`${k}: ${v}`, { size: 8.5 }));
         pdfDiagram(P, i.tactics.length ? i.tactics : ['Sin táctica asignada'], `Cadena de ataque · ${i.id}`);
         i.findings.forEach((f) => {
-          P.line(`${f.id} [${f.sev}] ${f.title} · MITRE ${f.mitre.join(', ') || '—'}`, { size: 8.5, bold: true });
-          P.line(`Qué pasó: ${f.desc}`, { size: 8 });
-          P.line(`Por qué: ${f.justification}`, { size: 8 });
+          P.line(`${f.id} [${tr(f.sev)}] ${fx(f).title} · MITRE ${f.mitre.join(', ') || '—'}`, { size: 8.5, bold: true });
+          P.line(`${BI('Qué pasó', 'What happened')}: ${fx(f).desc}`, { size: 8 });
+          P.line(`${BI('Por qué', 'Why')}: ${fx(f).justification}`, { size: 8 });
           f.evidence.slice(0, 4).forEach((e) => P.line(`- ${e.aprox ? 'sin fecha' : fmt(e.ts)} | ${e.user} | ${e.ip} | ${e.host} → ${e.dest || '—'} | ${e.detail}`, { size: 7.2 }));
         });
         P.line('Plan:', { size: 8.5, bold: true });
@@ -4410,11 +4795,11 @@ function renderCalidad() {
       <dt>Hojas procesadas</dt><dd>${esc(SHEETS.map((s) => `${s.name} (${fmtN(s.rows)} filas, encabezado en fila ${s.headerRow})`).join(' · ') || '—')}</dd>
       <dt>Registros</dt><dd>${fmtN(q.total)} · ${fmtN(q.flagged)} evento(s) con hallazgo · ${fmtN(q.ignorados)} excluido(s)</dd>
       <dt>Rango temporal</dt><dd>${q.range ? `${fmt(q.range.from)} → ${fmt(q.range.to)}` : 'sin fechas válidas'}</dd>
-      <dt>Calidad</dt><dd>${q.faltan.length ? `<span style="color:#fbbf24">Faltan columnas: ${esc(q.faltan.join(', '))}</span>` : '<span style="color:#4ade80">Todas las columnas clave presentes</span>'} · ${fmtN(q.sinFecha)} sin fecha · ${fmtN(q.sinUsuarioIp)} sin usuario/IP · ${fmtN(q.vacias)} vacías</dd>
+      <dt>Calidad</dt><dd>${q.faltan.length ? `<span data-style="color:#fbbf24">Faltan columnas: ${esc(q.faltan.join(', '))}</span>` : '<span data-style="color:#4ade80">Todas las columnas clave presentes</span>'} · ${fmtN(q.sinFecha)} sin fecha · ${fmtN(q.sinUsuarioIp)} sin usuario/IP · ${fmtN(q.vacias)} vacías</dd>
       <dt>MTTD / MTTR</dt><dd>${fmtT(t.mttd) || 'no disponible'} / ${fmtT(t.mttr) || 'no disponible'}</dd>
-      <dt>Hash SHA-256</dt><dd><code style="word-break:break-all;font-size:11px">${esc(FILE_HASH || '—')}</code></dd>
+      <dt>Hash SHA-256</dt><dd><code data-style="word-break:break-all;font-size:11px">${esc(FILE_HASH || '—')}</code></dd>
     </div>
-    <p class="muted" style="margin-top:10px">Los eventos sin fecha válida se excluyen de las detecciones que dependen del tiempo (fuerza bruta, lateralidad, anomalías) pero se conservan en el explorador y en los patrones de comandos.</p>`;
+    <p class="muted" data-style="margin-top:10px">Los eventos sin fecha válida se excluyen de las detecciones que dependen del tiempo (fuerza bruta, lateralidad, anomalías) pero se conservan en el explorador y en los patrones de comandos.</p>`;
 }
 function renderMapping() {
   if (!RAW.length) { $('mapping').innerHTML = '<p class="muted">Carga un archivo para asignar columnas.</p>'; $('mapNote').textContent = ''; return; }
@@ -4422,13 +4807,14 @@ function renderMapping() {
     const st = fieldStats(map[k], 1200);
     return `<label class="field" data-map-wrap="${k}"><span>${esc(f.label)}</span>
       <select data-map="${k}"><option value="">— no disponible —</option>${HEADERS.map((h) => `<option value="${esc(h)}" ${h === map[k] ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
-      <small>${map[k] ? `${st.fill}% con datos · ej. ${esc(st.sample || '—')}` : 'No asignada'}</small></label>`;
+      <small>${map[k] ? `${st.fill}% ${isUiEn() ? 'with data · e.g.' : 'con datos · ej.'} ${esc(st.sample || '—')}` : (isUiEn() ? 'Not assigned' : 'No asignada')}</small></label>`;
   }).join('');
   $('mapNote').textContent = `${HEADERS.length} columna(s) detectada(s) en el archivo.`;
 }
 function parseAllow(v) { return uniq(String(v || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)); }
 function renderAllow() {
   if (!$('allowUsers')) return;
+  if ($('critHosts')) { $('critHosts').value = ACTIVOS.hosts.join('\n'); $('privUsers').value = ACTIVOS.users.join('\n'); }
   $('allowUsers').value = (ALLOW.users || []).join('\n');
   $('allowIps').value = (ALLOW.ips || []).join('\n');
   $('allowHosts').value = (ALLOW.hosts || []).join('\n');
@@ -4445,17 +4831,17 @@ function renderStorage() {
     }
   } catch (_) {}
   const dsKeys = ['triage', 'pb', 'notes', 'marks'].filter((k) => DS_KEY && localStorage.getItem(NS + k + ':' + DS_KEY) != null).length;
-  $('storageInfo').innerHTML = `<p style="margin:0 0 6px">Datos guardados en este navegador: <b>${count}</b> clave(s) · ~${fmtBytes(bytes)}. De este caso: <b>${dsKeys}</b> conjunto(s) (triage, playbook, notas y marcas).</p>
-    <p style="margin:0">Se guardan por archivo (hash). El archivo de logs y los resultados completos no se almacenan: solo el triage, las notas y la configuración.</p>`;
+  $('storageInfo').innerHTML = `<p data-style="margin:0 0 6px">${isUiEn() ? 'Data saved in this browser:' : 'Datos guardados en este navegador:'} <b>${count}</b> ${isUiEn() ? 'key(s)' : 'clave(s)'} · ~${fmtBytes(bytes)}. ${isUiEn() ? 'For this case:' : 'De este caso:'} <b>${dsKeys}</b> ${isUiEn() ? 'set(s) (triage, playbook, notes and marks).' : 'conjunto(s) (triage, playbook, notas y marcas).'}</p>
+    <p data-style="margin:0">Se guardan por archivo (hash). El archivo de logs y los resultados completos no se almacenan: solo el triage, las notas, el playbook, las decisiones de contención, la verificación de hallazgos, el relevo de turno, los cambios conocidos, las fichas de equipo, las listas IOC locales, el último nombre de analista escrito (solo como sugerencia) y la configuración. Las listas de activos y la referencia de entidades son nombres guardados en este navegador.</p>`;
 }
 function renderDeps() {
   const s = libStatus();
   const v = (x) => x || 'no disponible';
-  $('depsInfo').innerHTML = `<p style="margin:0 0 6px"><b>Dependencias</b> (se cargan de CDN; si fallan, la app avisa en la cabecera):</p>
+  $('depsInfo').innerHTML = `<p data-style="margin:0 0 6px"><b>${isUiEn() ? 'Dependencies' : 'Dependencias'}</b> ${isUiEn() ? '(loaded from CDN; if they fail, the app warns in the header):' : '(se cargan de CDN; si fallan, la app avisa en la cabecera):'}</p>
     <div class="kv">
-      <dt>XLSX</dt><dd>${s.xlsx ? esc(v(typeof XLSX !== 'undefined' && XLSX.version)) : '<span style="color:#fb7185">no cargada</span>'}</dd>
-      <dt>Chart.js</dt><dd>${s.chart ? esc(v(typeof Chart !== 'undefined' && Chart.version)) : '<span style="color:#fb7185">no cargada</span>'}</dd>
-      <dt>jsPDF</dt><dd>${s.pdf ? esc(v(window.jspdf && window.jspdf.version)) : '<span style="color:#fb7185">no cargada</span>'}</dd>
+      <dt>XLSX</dt><dd>${s.xlsx ? esc(v(typeof XLSX !== 'undefined' && XLSX.version)) : '<span data-style="color:#fb7185">no cargada</span>'}</dd>
+      <dt>Chart.js</dt><dd>${s.chart ? esc(v(typeof Chart !== 'undefined' && Chart.version)) : '<span data-style="color:#fb7185">no cargada</span>'}</dd>
+      <dt>jsPDF</dt><dd>${s.pdf ? esc(v(window.jspdf && window.jspdf.version)) : '<span data-style="color:#fb7185">no cargada</span>'}</dd>
       <dt>Modo</dt><dd>local · sin backend · datos en memoria</dd>
     </div>`;
 }
@@ -4659,18 +5045,18 @@ function bindEvents() {
     const n = e.target.closest('[data-nkey]');
     if (n) { TRI[n.dataset.nkey] = { ...(TRI[n.dataset.nkey] || {}), nota: n.value }; saveTriageSoon(); markDirty('rep'); }
   });
-  $('triCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota'], ...FINDINGS.map((f) => [f.id, f.sev, f.cat, f.title, f.mitre.join(' '), f.evidenceTotal, estadoFinding(f.key), (TRI[f.key] || {}).nota || ''])]) , 'text/csv;charset=utf-8');
+  $('triCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([csvHead(['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota']), ...FINDINGS.map((f) => [f.id, f.sev, f.cat, f.title, f.mitre.join(' '), f.evidenceTotal, estadoFinding(f.key), (TRI[f.key] || {}).nota || ''])]) , 'text/csv;charset=utf-8');
 
   /* informe */
   $('entidad').addEventListener('input', (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { markDirty('rep'); if (currentTab() === 'rep') renderReport(); }, 350); }; })());
   $('repPrint').onclick = () => { showTab('rep'); renderReport(); setTimeout(() => window.print(), 180); };
   $('repMd').onclick = () => { download(`informe_${stamp()}.md`, reportMarkdown(), 'text/markdown;charset=utf-8'); toast('Markdown descargado', 'ok'); };
-  $('repCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota'], ...FINDINGS.map((f) => [f.id, f.sev, f.cat, f.title, f.mitre.join(' '), f.evidenceTotal, estadoFinding(f.key), (TRI[f.key] || {}).nota || ''])]));
+  $('repCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([csvHead(['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota']), ...FINDINGS.map((f) => [f.id, f.sev, f.cat, f.title, f.mitre.join(' '), f.evidenceTotal, estadoFinding(f.key), (TRI[f.key] || {}).nota || ''])]));
   $('repJson').onclick = () => download(`caso_${stamp()}.json`, JSON.stringify({
     version: VERSION, generado: new Date().toISOString(), fuente: srcName, sha256: FILE_HASH, configuracion: CFG, allowlist: ALLOW,
     calidad: { ...calidad(), fields: undefined }, incidentes: INCIDENTS.map((i) => ({ id: i.id, titulo: i.title, criticidad: i.sev, riesgo: i.risk, estado: estadoInterno(i), ficha: Object.fromEntries(fichaInterna(i)), tacticas: i.tactics, plan: Object.fromEntries(planFases(i)) })),
     hallazgos: FINDINGS.map((f) => ({ id: f.id, criticidad: f.sev, categoria: f.cat, titulo: f.title, mitre: f.mitre, descripcion: f.desc, justificacion: f.justification, remediacion: f.accion, evidencias: f.evidenceTotal, estado: estadoFinding(f.key), nota: (TRI[f.key] || {}).nota || '' })),
-    ioc: IOC, triage: TRI, notas: NOTES, playbook: PB, marcas: MARKS
+    ioc: IOC, triage: TRI, notas: NOTES, playbook: PB, marcas: MARKS, contencion: CONT, relevo: RELEVO
   }, null, 2), 'application/json');
   $('pdf').onclick = exportPdf;
   $('repAi').onclick = async () => {
@@ -4728,11 +5114,23 @@ function bindEvents() {
     if (RAW.length) analyze({ goDash: false });
     renderAllow();
   };
+  if ($('baseSave')) $('baseSave').onclick = () => {
+    if (!analyzed) { toast('Analiza un archivo antes de guardar la referencia.', 'warn'); return; }
+    lsSet('baseRef', { t: new Date().toISOString(), ...entidadesActuales() });
+    renderBase(); toast('Referencia guardada.', 'ok');
+  };
+  if ($('baseClear')) $('baseClear').onclick = () => { lsSet('baseRef', null); renderBase(); toast('Referencia borrada.', 'ok'); };
+  if ($('applyAssets')) $('applyAssets').onclick = () => {
+    ACTIVOS = { hosts: parseAllow($('critHosts').value), users: parseAllow($('privUsers').value) };
+    lsSet('activos', ACTIVOS);
+    $('assetsNote').textContent = `${ACTIVOS.hosts.length} equipo(s) y ${ACTIVOS.users.length} cuenta(s) de contexto.`;
+    if (RAW.length) analyze({ goDash: false });
+  };
   $('btnClearStore').onclick = () => {
-    if (!confirm('Se borrarán el triage, las notas, el playbook y las marcas de este caso en este navegador. ¿Continuar?')) return;
+    if (!confirm('Se borrarán el triage, las notas, el playbook, las marcas, la contención y el relevo de turno de este caso en este navegador. ¿Continuar?')) return;
     if (!DS_KEY) { toast('No hay un caso activo.', 'warn'); return; }
-    ['triage', 'pb', 'notes', 'marks'].forEach((k) => lsDel(k + ':' + DS_KEY));
-    TRI = {}; PB = {}; NOTES = { inc: {}, ev: {}, sb: {} }; MARKS = {};
+    ['triage', 'pb', 'notes', 'marks', 'cont', 'relevo'].forEach((k) => lsDel(k + ':' + DS_KEY));
+    TRI = {}; PB = {}; NOTES = { inc: {}, ev: {}, sb: {} }; MARKS = {}; CONT = {}; RELEVO = {};
     toast('Datos del caso borrados', 'ok');
     if (analyzed) { markDirty('dash', 'inc', 'triage', 'mitre', 'rep'); renderTriage(); renderIncidentes(); }
     renderStorage();
@@ -4758,6 +5156,8 @@ function bindEvents() {
     const cin = e.target.closest('[data-copy-inc]'); if (cin) { copyIncidentSummary(cin.dataset.copyInc); return; }
     const cev = e.target.closest('[data-copy-event]'); if (cev) { const ev = EVT[+cev.dataset.copyEvent]; if (ev) copyText(JSON.stringify(ev, null, 2)); return; }
     const cp = e.target.closest('[data-copy]'); if (cp) { copyText(cp.dataset.copy); return; }
+    const is = e.target.closest('[data-inc-scope]'); if (is) { descargarAlcance(is.dataset.incScope); return; }
+    const ca = e.target.closest('[data-cont-add]'); if (ca) { registrarContencion(ca.dataset.contAdd); return; }
     const oe = e.target.closest('[data-open-entity]'); if (oe) { if (!$('modal').hidden) closeModal(); openEntity(oe.dataset.openEntity, oe.dataset.entityVal); return; }
     const ef = e.target.closest('[data-explo-field]'); if (ef) { if (!$('modal').hidden) closeModal(); setExplorerQuery(`${ef.dataset.exploField}:"${ef.dataset.exploValue}"`); return; }
     const il = e.target.closest('[data-ioc-list]'); if (il) { openIocList(il.dataset.iocList); return; }
@@ -4918,7 +5318,7 @@ function helpModal() {
       <h3>7. Asistente IA</h3>
       <p>Funciona en modo local sin enviar nada. Para preguntas libres elige proveedor: Claude, OpenAI, Gemini, DeepSeek, Mistral, OpenRouter u Ollama local. La key se queda en esta pestaña.</p>
       <h3>8. Datos y privacidad</h3>
-      <p>El archivo no se sube. Se guardan en <code>localStorage</code> solo triage, notas, playbook y configuración, por hash del archivo. El asistente local no envía nada; la IA y los enlaces externos son opt-in.</p>
+      <p>El archivo no se sube. Se guardan en <code>localStorage</code> el triage, las notas, el playbook, la contención, las verificaciones de hallazgos, el relevo de turno, los cambios conocidos, las fichas de equipo, las listas IOC locales, el último nombre de analista escrito (solo como sugerencia), la configuración, la lista de activos y la referencia de entidades (solo nombres). El triage, la contención y la verificación se guardan por hash del archivo; los activos y la referencia, en este navegador. El asistente local no envía nada; la IA y los enlaces externos son opt-in.</p>
       <h3>9. Límites</h3>
       <p>Análisis basado en reglas, sin correlación con EDR, AD o reputación externa automática. Las fechas se interpretan en la hora local del navegador. Valida siempre antes de contener o cerrar.</p>
       <h3>Atajos</h3>
@@ -4965,6 +5365,7 @@ async function auditVerify(){
   }
   return { ok: issues === 0, issues, firstBad, legacy, imported, total: AUDIT.length };
 }
+const VERIF_TIPOS = ['Sin verificar', 'Revisión de logs', 'Contacto con el usuario', 'Contacto con el dueño del activo', 'Consulta en el SIEM', 'Otro'];
 function findingLabel(key){ const f = FINDINGS.find((x) => x.key === key); return f ? `${f.id} ${f.title}` : key; }
 
 /* ---------- Casos: guardar, cargar y compartir ---------- */
@@ -4984,7 +5385,8 @@ async function caseImport(file){
   if (!data || data.formato !== 'soc-lens-caso' || typeof data.triage !== 'object') { toast('Formato de caso no reconocido.', 'warn', 6000); return; }
   if (data.dsKey !== DS_KEY) { toast('Este caso pertenece a otro archivo. Carga el mismo archivo fuente para importarlo.', 'warn', 8000); return; }
   if (!confirm('Importar el caso reemplazará el triage, playbook, notas y marcas de este archivo. ¿Continuar?')) return;
-  TRI = data.triage || {}; PB = data.playbook || {}; NOTES = data.notas || { inc:{}, ev:{}, sb:{} }; MARKS = data.marcas || {};
+  TRI = data.triage || {}; PB = data.playbook || {}; NOTES = data.notas || { inc:{}, ev:{}, sb:{} }; MARKS = data.marcas || {}; CONT = data.contencion || {}; lsSet('cont:' + DS_KEY, CONT);
+  RELEVO = data.relevo || {}; lsSet('relevo:' + DS_KEY, RELEVO);
   lsSet('triage:' + DS_KEY, TRI); lsSet('pb:' + DS_KEY, PB); lsSet('notes:' + DS_KEY, NOTES); lsSet('marks:' + DS_KEY, MARKS);
   const keys = new Set(AUDIT.map((a) => a.t + '|' + a.acc));
   (Array.isArray(data.bitacora) ? data.bitacora : []).forEach((a) => { if (a && !keys.has(a.t + '|' + a.acc)) AUDIT.push({ ...a, imp: true }); });
@@ -5155,6 +5557,11 @@ const I18N = {
   en: { ent:'Organization', fuente:'Source', gen:'Generated', clas:'Classification', uso:'Internal use only', tit:'Security technical report', res:'1. Executive summary', graf:'Charts', inc:'2. Incidents', dec:'Suggested decision', hall:'3. Findings', que:'What happened', porque:'Why this severity', rem:'Remediation', plan:'4. Action plan', ioc:'5. Indicators of compromise', rec:'6. Recommendations', pag:'Page', de:'of', dirTit:'Summary for management', nivel:'Risk level', hacer:'What to do now', princ:'Main findings', conf:'Confidence', quien:'Who decides', quienTxt:'Containment is decided by the security lead. If personal data or critical services are affected, management approval is required.', foot:'Conclusions rely only on the analyzed records. Findings with "Indirect" confidence need validation before acting.', conf_d:'Direct', conf_m:'Medium', conf_i:'Indirect', sin:'No incidents.', nohall:'No findings were detected.', nota:'', sevs:{'Crítico':'Critical','Alto':'High','Medio':'Medium','Bajo':'Low'}, fases:{'Contención':'Containment','Preservación de evidencia':'Evidence preservation','Investigación':'Investigation','Recuperación':'Recovery','Prevención y documentación':'Prevention and documentation'}, niveles:{'Crítico':'Urgent: act today.','Alto':'High: needs attention in the next few hours.','Medio':'Medium: review in the coming days.','Bajo':'Low: monitor.','Sin hallazgos':'No significant findings with the current rules.'} }
 };
 const idiomaActual = () => (tplGet().idioma === 'en' ? 'en' : 'es');
+/* Idioma de exportación: PDF, Markdown y CSV siguen el ajuste "Idioma del informe" mientras se generan. */
+function withLang(lang, fn) { const prev = window.__soclensLang; window.__soclensLang = lang; try { return fn(); } finally { window.__soclensLang = prev; } }
+async function withLangAsync(lang, fn) { const prev = window.__soclensLang; window.__soclensLang = lang; try { return await fn(); } finally { window.__soclensLang = prev; } }
+const BI = (es, en) => (isUiEn() ? en : es);
+const csvHead = (arr) => arr.map((x) => withLang(idiomaActual(), () => tr(x)));
 const TX = (lang) => I18N[lang] || I18N.es;
 function confLabel(c, lang){ const L = TX(lang); return c === 'Directa' ? L.conf_d : c === 'Indirecta' ? L.conf_i : c === 'Media' ? L.conf_m : (c || ''); }
 function buildWordHtml(){
@@ -5167,22 +5574,22 @@ function buildWordHtml(){
   const fases = (i) => (EN ? planFasesEn(i) : planFases(i));
   const recs = EN ? RECS_EN : RECS;
   const p = [`<h1>${e(L.tit)}</h1>`];
-  if (/^data:image\//.test(t.logo)) p.push(`<p><img src="${t.logo}" alt="Logo" style="max-height:70pt"></p>`);
+  if (/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(t.logo || ''))) p.push(`<p><img src="${e(t.logo)}" alt="Logo" data-style="max-height:70pt"></p>`);
   p.push(`<p><b>${e(L.ent)}:</b> ${e(ent)}<br><b>${e(L.fuente)}:</b> ${e(srcName || '—')}<br><b>${e(L.gen)}:</b> ${e(fmt(new Date()))}<br><b>${e(L.clas)}:</b> ${e(L.uso)}</p>`);
   if (lang === 'en' && L.nota) p.push(`<p><i>${e(L.nota)}</i></p>`);
   if (s.resumen) p.push(`<h2>${e(L.res)}</h2><p>${e(iaResumen || (EN ? execSummaryTextEn() : resumenBase()))}</p>`);
   if (s.resumen) p.push(`<h2>${e(EN ? 'Response times' : 'Tiempos de respuesta')}</h2>${tiemposResumen(lang)}`);
   if (s.graficas) {
     const imgs = [sevConfig, topConfig, trendConfig].map((f) => { try { return chartPng(f()); } catch (_) { return null; } }).filter((u) => u && /^data:image\//.test(u));
-    if (imgs.length) p.push(`<h2>${e(L.graf)}</h2>` + imgs.map((u) => `<p><img src="${u}" style="width:600px"></p>`).join(''));
+    if (imgs.length) p.push(`<h2>${e(L.graf)}</h2>` + imgs.map((u) => `<p><img src="${e(u)}" data-style="width:600px"></p>`).join(''));
   }
   if (s.incidentes) { p.push(`<h2>${e(L.inc)}</h2>`); INCIDENTS.forEach((i) => { const d = dec(i); p.push(`<h3>${e(i.id)} · ${e(EN ? incidentTitleEn(i) : i.title)} (${e(sevTxt(i.sev))})</h3><p>${e(narr(i))}</p><p><b>${e(L.dec)}:</b> ${e(d.nivel)}. ${e(d.accion)}</p>`); }); }
   if (s.hallazgos) { p.push(`<h2>${e(L.hall)}</h2>`); FINDINGS.forEach((f) => { const x = EN ? findingEn(f) : { title: f.title, desc: f.desc, justification: f.justification, accion: f.accion }; p.push(`<h3>${e(f.id)} · [${e(sevTxt(f.sev))}] ${e(x.title)}</h3><p><b>${e(L.que)}:</b> ${e(x.desc)}</p><p><b>${e(L.porque)}:</b> ${e(x.justification)}</p><p><b>${e(L.rem)}:</b> ${e(x.accion || '')}</p>`); }); }
   if (s.plan) { p.push(`<h2>${e(L.plan)}</h2>`); INCIDENTS.forEach((i) => { p.push(`<h3>${e(i.id)} · ${e(EN ? incidentTitleEn(i) : i.title)}</h3>`); fases(i).forEach(([fase, items]) => p.push(`<p><b>${e(L.fases[fase] || fase)}</b></p><ul>${items.map((x) => `<li>${e(x)}</li>`).join('')}</ul>`)); }); }
   if (s.ioc) { p.push(`<h2>${e(L.ioc)}</h2>`); Object.entries(IOC).forEach(([k, v]) => { if (Array.isArray(v)) p.push(`<p><b>${e(k)}:</b> ${e(v.slice(0, 200).join(', ') || '—')}</p>`); }); }
   if (s.recomendaciones) p.push(`<h2>${e(L.rec)}</h2><ul>${recs.map((x) => `<li>${e(x)}</li>`).join('')}</ul>`);
-  const cab = `<div style="mso-element:header" id="h1"><p style="text-align:right;font-size:9pt;color:#64748b">${e(ent)} · ${e(L.uso)} · ${e(srcName || '')}</p></div>`;
-  const pie = `<div style="mso-element:footer" id="f1"><p style="text-align:center;font-size:9pt;color:#64748b">${e(L.pag)} <span style="mso-field-code:' PAGE '"></span> ${e(L.de)} <span style="mso-field-code:' NUMPAGES '"></span></p></div>`;
+  const cab = `<div data-style="mso-element:header" id="h1"><p data-style="text-align:right;font-size:9pt;color:#64748b">${e(ent)} · ${e(L.uso)} · ${e(srcName || '')}</p></div>`;
+  const pie = `<div data-style="mso-element:footer" id="f1"><p data-style="text-align:center;font-size:9pt;color:#64748b">${e(L.pag)} <span data-style="mso-field-code:' PAGE '"></span> ${e(L.de)} <span data-style="mso-field-code:' NUMPAGES '"></span></p></div>`;
   return `<!DOCTYPE html><html lang="${lang}" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${e(L.tit)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{color:#0f172a}h2{color:#1e3a5f}</style></head><body>${cab}${pie}${p.join('\n')}</body></html>`;
 }
 function hojaDirectivosHtml(){
@@ -5219,10 +5626,10 @@ function renderExtras(){
   box.innerHTML = `
     <div class="card"><h2>Casos: guardar, compartir y bitácora</h2>
       <p class="muted small">El caso incluye triage, playbook, notas, marcas y la bitácora de cambios. Se vincula al hash del archivo fuente, así que solo se puede importar sobre el mismo archivo.</p>
-      <div class="row start"><input type="password" id="xCasePass" placeholder="Contraseña (opcional, mín. 8)" aria-label="Contraseña para cifrar el caso" style="min-width:220px"><button class="btn sm" id="xCaseExp" type="button">⬇ Guardar caso (.json)</button><button class="ghost sm" id="xCaseImp" type="button">⬆ Cargar caso</button><input type="file" id="xCaseFile" accept=".json,application/json" hidden></div>
+      <div class="row start"><input type="password" id="xCasePass" placeholder="Contraseña (opcional, mín. 8)" aria-label="Contraseña para cifrar el caso" data-style="min-width:220px"><button class="btn sm" id="xCaseExp" type="button">⬇ Guardar caso (.json)</button><button class="ghost sm" id="xCaseImp" type="button">⬆ Cargar caso</button><input type="file" id="xCaseFile" accept=".json,application/json" hidden></div>
       <h3>Bitácora (últimos 200 cambios)</h3>
       <p class="muted small" id="xAuditState"></p>
-      <div class="wrap" style="max-height:260px;overflow:auto">${auditRows ? `<table><thead><tr><th>Fecha y hora</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${auditRows}</tbody></table>` : '<span class="muted">Sin cambios registrados todavía.</span>'}</div>
+      <div class="wrap" data-style="max-height:260px;overflow:auto">${auditRows ? `<table><thead><tr><th>Fecha y hora</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${auditRows}</tbody></table>` : '<span class="muted">Sin cambios registrados todavía.</span>'}</div>
     </div>
     <div class="card"><h2>Reglas personalizadas</h2>
       <p class="muted small">Define condiciones sencillas. Cada regla crea sus propios hallazgos y se puede exportar a Sigma o KQL para usarla en otra herramienta.</p>
@@ -5234,14 +5641,14 @@ function renderExtras(){
         <label class="field"><span>Agrupar por</span><select id="xrGroup">${[['user','Usuario'],['ip','IP origen'],['host','Equipo']].map(([v,l]) => `<option value="${v}" ${v===xDraft.groupBy?'selected':''}>${l}</option>`).join('')}</select></label>
       </div>
       <h4>Condiciones (todas deben cumplirse)</h4>
-      ${xDraft.conds.map((c, i) => `<div class="row start" style="margin-bottom:6px">
+      ${xDraft.conds.map((c, i) => `<div class="row start" data-style="margin-bottom:6px">
         <select data-xc="${i}" data-xf="field" aria-label="Campo de la condición ${i + 1}">${Object.entries(RULE_FIELDS).map(([v,l]) => `<option value="${v}" ${v===c.field?'selected':''}>${l}</option>`).join('')}</select>
         <select data-xc="${i}" data-xf="op" aria-label="Operador de la condición ${i + 1}">${Object.entries(RULE_OPS).map(([v,l]) => `<option value="${v}" ${v===c.op?'selected':''}>${l}</option>`).join('')}</select>
         <input data-xc="${i}" data-xf="value" value="${e_(c.value)}" placeholder="valor" aria-label="Valor de la condición ${i + 1}">
         <button class="ghost sm" data-xdel="${i}" type="button">Quitar</button></div>`).join('')}
-      <div class="row start"><button class="ghost sm" id="xrAddC" type="button">+ Condición</button><button class="btn sm" id="xrSave" type="button">Guardar regla y re-analizar</button></div>
+      <div class="row start"><button class="ghost sm" id="xrAddC" type="button">+ Condición</button><button class="ghost sm" id="xrTest" type="button">▶ Probar regla</button><button class="btn sm" id="xrSave" type="button">Guardar regla y re-analizar</button></div>
       <h4>Reglas guardadas (${rules.length})</h4>
-      ${rules.map((r, i) => `<div class="row" style="border-bottom:1px solid var(--line2);padding:6px 0"><div><b>${e_(r.name)}</b> <span class="badge ${e_(r.sev)}">${e_(r.sev)}</span> ${r.enabled===false?'<span class="muted small">(desactivada)</span>':''}<div class="muted small">${e_(describeRule(r))}</div></div>
+      ${rules.map((r, i) => `<div class="row" data-style="border-bottom:1px solid var(--line2);padding:6px 0"><div><b>${e_(r.name)}</b> <span class="badge ${e_(r.sev)}">${e_(r.sev)}</span> ${r.enabled===false?'<span class="muted small">(desactivada)</span>':''}<div class="muted small">${e_(describeRule(r))}</div></div>
         <div class="row start"><button class="ghost sm" data-xtog="${i}" type="button">${r.enabled===false?'Activar':'Desactivar'}</button><button class="ghost sm" data-xsig="${i}" type="button">Sigma</button><button class="ghost sm" data-xkql="${i}" type="button">KQL</button><button class="ghost sm danger" data-xrm="${i}" type="button">Eliminar</button></div></div>`).join('') || '<span class="muted">Sin reglas todavía.</span>'}
       <pre id="xrOut" hidden></pre>
     </div>
@@ -5252,8 +5659,8 @@ function renderExtras(){
         <label class="field"><span>Idioma del informe</span><select id="xtIdioma"><option value="es" ${tpl.idioma==="es"?"selected":""}>Español</option><option value="en" ${tpl.idioma==="en"?"selected":""}>English</option></select></label>
         <label class="field"><span>Logo (opcional, máx. 300 KB)</span><input id="xtLogo" type="file" accept="image/png,image/jpeg,image/svg+xml"></label>
       </div>
-      <div class="row start" style="margin-top:8px">${Object.entries(TPL_SEC).map(([k,l]) => `<label class="row start small"><input type="checkbox" data-xs="${k}" ${tpl.secciones[k]?'checked':''}> ${l}</label>`).join('')}</div>
-      <div class="row start" style="margin-top:10px"><button class="btn sm" id="xtWord" type="button">⬇ Descargar Word (.doc)</button><button class="ghost sm" id="xtClearLogo" type="button">Quitar logo</button></div>
+      <div class="row start" data-style="margin-top:8px">${Object.entries(TPL_SEC).map(([k,l]) => `<label class="row start small"><input type="checkbox" data-xs="${k}" ${tpl.secciones[k]?'checked':''}> ${l}</label>`).join('')}</div>
+      <div class="row start" data-style="margin-top:10px"><button class="btn sm" id="xtWord" type="button">⬇ Descargar Word (.doc)</button><button class="ghost sm" id="xtClearLogo" type="button">Quitar logo</button></div>
     </div>`;
   bindExtras(box);
   auditVerify().then((r) => { const el = $('xAuditState'); if (!el) return; el.innerHTML = r.ok ? `✔ Cadena verificada: ${r.total} entrada(s)${r.legacy ? `, ${r.legacy} anterior(es) sin cadena` : ''}${r.imported ? `, ${r.imported} importada(s) sin verificar` : ''}.` : `⚠ Cadena alterada desde la entrada ${r.firstBad + 1}. Revisa la bitácora.`; });
@@ -5271,7 +5678,7 @@ function renderGuia(){
   if (!INCIDENTS.length) { box.innerHTML = '<div class="ok-box">El análisis no formó incidentes con las reglas actuales. Revisa el Explorador para confirmar.</div>'; return; }
   const top = INCIDENTS[0], pa = prioritizedActions();
   box.innerHTML = `<div class="card"><h2>Resumen en 4 pasos</h2>
-    <ol style="line-height:1.6;padding-left:20px">
+    <ol data-style="line-height:1.6;padding-left:20px">
       <li><b>Qué encontramos:</b> ${esc(execSummaryText())}</li>
       <li><b>Lo más urgente:</b> ${esc(plainIncidentTitle(top))} (criticidad ${esc(top.sev)}). ${esc(decide(top).accion)}</li>
       <li><b>Qué hacer ahora:</b><ul>${pa.now.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></li>
@@ -5300,13 +5707,18 @@ function explicacionSimple(f){
     'Comportamiento periódico': 'Un equipo se conecta a intervalos regulares. Puede ser un programa legítimo o uno malicioso que avisa a su controlador.',
     'Posible exfiltración': 'Una cuenta accedió o copió muchos más archivos de lo habitual. Hay que confirmar si era necesario.',
     'Otras anomalías': 'Se observó actividad fuera de lo normal. Requiere revisión.',
+    'Kerberoasting': 'Se pidieron tickets de servicio con cifrado RC4. Un atacante los usa para intentar romper contraseñas de cuentas de servicio sin conexión. Hay que confirmar quién los pidió.',
+    'Cifrado masivo de archivos': 'Muchos archivos cambiaron a una extensión de cifrado en pocos minutos en el mismo equipo. Es el patrón típico de ransomware: hay que aislar el equipo cuanto antes.',
+    'Persistencia por clave Run': 'Se modificó una clave que ejecuta programas al iniciar sesión. Puede ser una instalación legítima o una forma de mantener el acceso.',
+    'Acceso a recurso administrativo': 'Se accedió por red a recursos de administración (ADMIN$ o C$) de otros equipos. Las herramientas de movimiento lateral lo hacen; hay que confirmar que fue administración autorizada.',
+    'Transferencia grande de salida': 'Un equipo envió una cantidad grande de datos a una dirección pública en una sola conexión. Puede ser una copia legítima o una fuga de información.',
     'Regla personalizada': `Se cumplió una regla definida por el equipo: ${f.title}.`
   };
   return map[f.cat] || f.desc || 'Requiere revisión.';
 }
 function openHoja(){
   if (!analyzed) { toast('Primero analiza un archivo.', 'warn'); return; }
-  openModal('Hoja para directivos', hojaDirectivosHtml() + '<div class="row start" style="margin-top:10px"><button class="btn sm" type="button" data-print="1">Imprimir o guardar como PDF</button></div>');
+  openModal('Hoja para directivos', hojaDirectivosHtml() + '<div class="row start" data-style="margin-top:10px"><button class="btn sm" type="button" data-print="1">Imprimir o guardar como PDF</button></div>');
 }
 function e_(s){ return esc(s); }
 function fmtIso(iso){ const d = new Date(iso); return isNaN(d) ? String(iso) : fmt(d); }
@@ -5315,6 +5727,38 @@ function bindExtras(box){
   $('xCaseImp').onclick = () => $('xCaseFile').click();
   $('xCaseFile').onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) caseImport(f); };
   $('xrAddC').onclick = () => { xDraft.conds.push({ field:'action', op:'contiene', value:'' }); renderExtras(); };
+  /* Prueba: aplica el borrador a los eventos cargados con la misma lógica que el análisis. No guarda la regla. */
+  $('xrTest').onclick = () => {
+    const conds = xDraft.conds.filter((c) => String(c.value).trim() !== '').map((c) => ({ ...c, value: String(c.value).trim() }));
+    if (!conds.length) { toast('Agrega al menos una condición con valor.', 'warn'); return; }
+    if (!ACTIVE.length) { toast('Analiza un archivo antes de probar la regla.', 'warn'); return; }
+    const minCount = Math.max(1, parseInt($('xrMin').value, 10) || 1), groupBy = $('xrGroup').value;
+    const rule = { name: ($('xrName').value || '').trim(), sev: $('xrSev').value, minCount, groupBy, mode: xDraft.mode, conds, enabled: true };
+    const pred = compileRule(rule);
+    const todas = ACTIVE.filter(pred);
+    let evs = todas;
+    const lineas = [];
+    if (minCount > 1) {
+      const g = {}; evs.forEach((e) => { const k = e[groupBy] || '?'; (g[k] = g[k] || []).push(e); });
+      const grupos = Object.values(g).filter((a) => a.length >= minCount);
+      evs = grupos.flat();
+      lineas.push(`Coinciden ${fmtN(todas.length)} evento(s). Tras agrupar (mínimo ${minCount} por grupo): ${fmtN(evs.length)} evento(s) en ${fmtN(grupos.length)} grupo(s).`);
+    } else {
+      lineas.push(`Coinciden ${fmtN(todas.length)} evento(s) de ${fmtN(ACTIVE.length)} (${((todas.length / ACTIVE.length) * 100).toFixed(2)}%).`);
+    }
+    if (!evs.length) lineas.push('Sin coincidencias. Revisa el campo, el operador y el valor.');
+    else {
+      const top = (k) => { const c = {}; evs.forEach((e) => { if (e[k]) c[e[k]] = (c[e[k]] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([v, n]) => `${v} (${fmtN(n)})`).join(', ') || '—'; };
+      lineas.push('Cuentas: ' + top('user'));
+      lineas.push('IP de origen: ' + top('ip'));
+      lineas.push('Equipos: ' + top('host'));
+      if (evs.length / ACTIVE.length > 0.05 || evs.length >= 500) lineas.push('Aviso: la regla es amplia y puede generar muchos falsos positivos. Agrega condiciones o sube el mínimo de eventos.');
+    }
+    lineas.push('Esta prueba no guarda la regla.');
+    const out = $('xrOut');
+    out.hidden = false;
+    out.textContent = lineas.join('\n');
+  };
   $('xrSave').onclick = () => {
     xDraft.name = ($('xrName').value || '').trim(); xDraft.sev = $('xrSev').value; xDraft.minCount = Math.max(1, parseInt($('xrMin').value, 10) || 1); xDraft.groupBy = $('xrGroup').value;
     const conds = xDraft.conds.filter((c) => String(c.value).trim() !== '').map((c) => ({ ...c, value: String(c.value).trim() }));
@@ -5364,7 +5808,7 @@ function detectAuditEvents(list){
   const out = [];
   const clr = list.filter((e) => String(e.eid) === '1102' || /borr\w*.*(registro|log|auditor)|cleared.*(log|audit)|audit log.*cleared/i.test(`${e.action} ${e.detail}`));
   if (clr.length) out.push(mkFinding({
-    cat:'Borrado de auditoría', tactic:'Defense Evasion', mitre:['T1070.001'], sev:'Alto',
+    cat:'Borrado de auditoría', tactic:'Stealth', mitre:['T1070.001'], sev:'Alto',
     title:'Se borró el registro de auditoría de Windows',
     desc:`${clr.length} evento(s) de borrado del registro de seguridad (Event ID 1102).`,
     justification:'Borrar el registro de auditoría es una táctica común para ocultar actividad. Puede hacerlo un administrador por mantenimiento, por eso debe confirmarse.',
@@ -5388,6 +5832,65 @@ function detectAuditEvents(list){
   }, pwd));
   return out;
 }
+/* ---------- detecciones con los campos enc, file, reg, share y bytes ----------
+   Mismos criterios y severidades que las reglas SL-ATT-027 a SL-ATT-031 (data/attack/rules.json). */
+const IP_DESTINO = (e) => /^\d{1,3}(\.\d{1,3}){3}$/.test(String(e.dest || '').trim()) && !isPrivate(String(e.dest).trim());
+function detectCampos(list) {
+  const out = [];
+  // SL-ATT-027: solicitud de ticket de servicio con RC4 (0x17). Kerberoasting (T1558.003).
+  const rc4 = list.filter((e) => String(e.eid) === '4769' && /^0x0*17$/i.test(String(e.enc || '').trim()));
+  if (rc4.length) out.push(mkFinding({
+    cat: 'Kerberoasting', tactic: 'Credential Access', mitre: ['T1558.003'], sev: 'Alto',
+    title: 'Solicitudes de ticket Kerberos con cifrado RC4',
+    desc: `${rc4.length} solicitud(es) de ticket de servicio con RC4 (0x17) desde ${uniq(rc4.map((e) => e.user).filter(Boolean)).length} cuenta(s).`,
+    justification: 'Kerberoasting pide tickets de cuentas de servicio cifrados con RC4 para intentar romper la contraseña sin conexión. Algunas aplicaciones antiguas todavía usan RC4, por eso debe confirmarse antes de concluir.',
+    accion: 'Identificar la cuenta solicitante y los servicios pedidos. Si no es legítimo, cambiar la contraseña de las cuentas de servicio afectadas y migrarlas a AES.'
+  }, rc4));
+  // SL-ATT-028: 50 o más archivos con extensión de cifrado en 5 minutos en un mismo equipo. Impacto (T1486).
+  const cifrados = list.filter((e) => /\.(locked|encrypted|crypt|enc)/i.test(String(e.file || '')));
+  const porEquipo = new Map();
+  cifrados.forEach((e) => { const h = hostOf(e) || 'equipo sin nombre'; if (!porEquipo.has(h)) porEquipo.set(h, []); porEquipo.get(h).push(e); });
+  porEquipo.forEach((g, h) => {
+    g.sort((a, b) => a.ts - b.ts);
+    const v = maxWindow(g, 5 * 60000);
+    if (v.best < 50) return;
+    out.push(mkFinding({
+      cat: 'Cifrado masivo de archivos', tactic: 'Impact', mitre: ['T1486'], sev: 'Crítico',
+      title: `Cifrado masivo de archivos en ${h}`,
+      desc: `${v.best} archivos con extensión de cifrado en 5 minutos en ${h} (${g.length} en total).`,
+      justification: 'Muchos archivos renombrados con una extensión de cifrado en pocos minutos es el patrón típico de ransomware. Un respaldo o una herramienta de cifrado legítima puede generar algo parecido, pero no en esa cantidad.',
+      accion: 'Aislar el equipo de la red de inmediato, preservar evidencia y revisar el proceso que creó los archivos. Verificar los respaldos antes de restaurar.'
+    }, g.slice(v.start, v.end + 1)));
+  });
+  // SL-ATT-029: clave Run de inicio de sesión. Persistencia (T1547.001).
+  const run = list.filter((e) => /currentversion[\\/]run/i.test(String(e.reg || '')));
+  if (run.length) out.push(mkFinding({
+    cat: 'Persistencia por clave Run', tactic: 'Persistence', mitre: ['T1547.001'], sev: 'Medio',
+    title: 'Modificación de claves Run de Windows',
+    desc: `${run.length} evento(s) sobre claves CurrentVersion\\Run, que ejecutan programas al iniciar sesión.`,
+    justification: 'Las claves Run ejecutan un programa en cada inicio de sesión y son una forma común de mantener acceso. Muchos instaladores legítimos también las usan, por eso el hallazgo es medio.',
+    accion: 'Revisar el programa al que apunta la clave. Si ninguna instalación aprobada lo explica, eliminar la entrada y revisar el proceso que la creó.'
+  }, run));
+  // SL-ATT-030: acceso a ADMIN$ o C$ por SMB (eventos 5140/5145). Movimiento lateral (T1021.002).
+  const admin = list.filter((e) => ['5140', '5145'].includes(String(e.eid)) && /(^|[\\/])(admin\$|c\$)\s*$/i.test(String(e.share || '')));
+  if (admin.length) out.push(mkFinding({
+    cat: 'Acceso a recurso administrativo', tactic: 'Lateral Movement', mitre: ['T1021.002'], sev: 'Alto',
+    title: 'Acceso a recursos administrativos por SMB (ADMIN$ o C$)',
+    desc: `${admin.length} acceso(s) a ADMIN$ o C$ en ${uniq(admin.map(hostOf).filter(Boolean)).length} equipo(s).`,
+    justification: 'ADMIN$ y C$ son recursos de administración. Herramientas de movimiento lateral como PsExec los usan para copiar y ejecutar programas en otros equipos. Los administradores también los usan, por eso debe confirmarse.',
+    accion: 'Confirmar con el administrador que la cuenta y el origen están autorizados. Revisar los archivos copiados o ejecutados en los equipos de destino.'
+  }, admin));
+  // SL-ATT-031: transferencia de 50 MB o más hacia una IP pública. Exfiltración (T1041).
+  const salida = list.filter((e) => e.bytes >= 50000000 && IP_DESTINO(e));
+  if (salida.length) out.push(mkFinding({
+    cat: 'Transferencia grande de salida', tactic: 'Exfiltration', mitre: ['T1041'], sev: 'Alto',
+    title: 'Transferencia grande hacia una IP pública',
+    desc: `${salida.length} conexión(es) de 50 MB o más hacia IP públicas. Volumen: ${fmtN(Math.round(salida.reduce((s, e) => s + e.bytes, 0) / 1048576))} MB.`,
+    justification: 'Una sola conexión de 50 MB o más hacia una dirección pública puede ser una exfiltración por HTTP o por un canal de control. Las copias de seguridad en la nube y las subidas legítimas generan un patrón parecido.',
+    accion: 'Identificar el destino y el proceso que envió los datos. Revisar si el equipo tuvo alertas previas y si el destino está autorizado.'
+  }, salida));
+  return out;
+}
 const esCierre = (estado) => /^(Cerrado|Falso positivo)$/.test(String(estado));
 function pedirMotivo(estado){
   if (!esCierre(estado)) return '';
@@ -5395,10 +5898,86 @@ function pedirMotivo(estado){
   return (m || '').trim();
 }
 function savedQ(){ const v = lsGet('savedQ', []); return Array.isArray(v) ? v : []; }
+/* Cobertura: técnicas ATT&CK y los campos canónicos que necesitan las reglas (js/coverage-data.js, generado desde rules.json). */
+const L = (es, en) => (isUiEn() ? en : es);
+const COV_LABEL = { parent: 'Proceso padre', protocolo: 'Protocolo' };
+function coberturaCon(mapa) {
+  const tiene = (c) => !!(mapa && mapa[c]);
+  const porTecnica = new Map();
+  COBERTURA_REGLAS.forEach((r) => {
+    const falta = r.campos.filter((c) => !tiene(c));
+    r.t.forEach((t) => { if (!porTecnica.has(t)) porTecnica.set(t, []); porTecnica.get(t).push({ ...r, falta }); });
+  });
+  return [...porTecnica.entries()].map(([t, reglas]) => {
+    const completas = reglas.filter((r) => !r.falta.length);
+    const mejor = reglas.slice().sort((a, b) => a.falta.length - b.falta.length)[0];
+    const estado = completas.length ? 'Cubierta' : (reglas.some((r) => r.falta.length < r.campos.length) ? 'Parcial' : 'No cubierta');
+    return { t, reglas: reglas.map((r) => r.id), titulos: reglas.map((r) => (isUiEn() ? r.en : r.es)), falta: completas.length ? [] : mejor.falta, estado };
+  }).sort((a, b) => a.t.localeCompare(b.t, 'en', { numeric: true }));
+}
+function renderCobertura() {
+  const box = $('cobertura'); if (!box) return;
+  if (!EVT.length) { box.innerHTML = `<p class="muted">${esc(L('Analiza un archivo para ver su cobertura.', 'Analyze a file to see its coverage.'))}</p>`; return; }
+  const filas = coberturaCon(map);
+  const cub = filas.filter((x) => x.estado === 'Cubierta').length;
+  const estadoTxt = { 'Cubierta': L('Cubierta', 'Covered'), 'Parcial': L('Parcial', 'Partial'), 'No cubierta': L('No cubierta', 'Not covered') };
+  const etiqueta = (k) => COV_LABEL[k] || tr((FIELDS[k] || { label: k }).label);
+  const resumen = L(`${fmtN(cub)} de ${fmtN(filas.length)} técnicas son visibles con las columnas de este archivo.`, `${fmtN(cub)} of ${fmtN(filas.length)} techniques are visible with this file's columns.`);
+  box.innerHTML = `<p>${esc(resumen)}</p><div class="table-wrap"><table><caption class="sr-only">${esc(L('Cobertura por técnica', 'Coverage by technique'))}</caption><thead><tr><th scope="col">${esc(L('Técnica', 'Technique'))}</th><th scope="col">${esc(L('Reglas', 'Rules'))}</th><th scope="col">${esc(L('Columnas que faltan', 'Missing columns'))}</th><th scope="col">${esc(L('Estado', 'Status'))}</th></tr></thead><tbody>${filas.map((x) => `<tr><td>${esc(x.t)} · ${esc(x.titulos[0])}</td><td>${esc(x.reglas.join(', '))}</td><td>${x.falta.length ? esc(x.falta.map(etiqueta).join(', ')) : '—'}</td><td><span class="chip">${esc(estadoTxt[x.estado])}</span></td></tr>`).join('')}</tbody></table></div>`;
+}
+/* Línea base por nombres: cuentas, IP y equipos con eventos en el archivo actual (sin ignorados). */
+function entidadesActuales() {
+  const u = new Set(), i = new Set(), h = new Set();
+  EVT.forEach((e) => { if (e.ignored) return; if (e.user) u.add(e.user); if (e.ip) i.add(e.ip); const ho = hostOf(e); if (ho) h.add(ho); });
+  return { users: [...u], ips: [...i], hosts: [...h] };
+}
+function renderBase() {
+  const box = $('baseNuevas'); if (!box) return;
+  const r = lsGet('baseRef', null);
+  if (!r || !Array.isArray(r.users)) { $('baseInfo').textContent = 'Sin referencia guardada.'; box.innerHTML = ''; return; }
+  $('baseInfo').textContent = `Referencia guardada el ${fmt(new Date(r.t))}: ${fmtN(r.users.length)} cuenta(s), ${fmtN(r.ips.length)} IP y ${fmtN(r.hosts.length)} equipo(s).`;
+  if (!EVT.length) { box.innerHTML = ''; return; }
+  const act = entidadesActuales();
+  const nuevas = (cur, ref) => { const s = new Set(ref); return cur.filter((x) => !s.has(x)); };
+  const grupos = [['Cuentas nuevas', nuevas(act.users, r.users)], ['IP nuevas', nuevas(act.ips, r.ips)], ['Equipos nuevos', nuevas(act.hosts, r.hosts)]];
+  box.innerHTML = grupos.map(([t, l]) => `<h3>${t} <span class="muted">(${fmtN(l.length)})</span></h3><div>${chips(l.slice(0, 50))}${l.length > 50 ? `<span class="muted small"> y ${fmtN(l.length - 50)} más</span>` : ''}</div>`).join('');
+}
+/* Búsquedas guardadas: cuenta coincidencias en el archivo cargado (mismo criterio que el explorador, sin tocar la pantalla). */
+function contarBusqueda(q) {
+  const f = parseQuery(q.q || '');
+  const relH = parseInt(q.rel, 10) || 0;
+  const refT = TIMED.length ? +TIMED[TIMED.length - 1].ts : 0;
+  const d1 = relH ? new Date(refT - relH * 3600000) : (q.from ? new Date(q.from + 'T00:00:00') : null);
+  const d2 = relH ? null : (q.to ? new Date(q.to + 'T23:59:59') : null);
+  return EVT.filter((e) => evMatch(e, f) && (!d1 || (!e.aprox && e.ts >= d1)) && (!d2 || (!e.aprox && e.ts <= d2)) && (!q.sev || (FLAG[e.id] && FLAG[e.id].sev === q.sev))).length;
+}
+let SAVED_DELTA = {};
+/* Compara cada búsqueda guardada con el último análisis de este navegador y avisa de los eventos nuevos. */
+function revisarBusquedas() {
+  const prev = lsGet('sqCounts', {}) || {};
+  const next = {}, nuevos = [];
+  SAVED_DELTA = {};
+  savedQ().forEach((q, i) => {
+    const key = (q.name || '') + '|' + (q.q || '');
+    let n = 0;
+    try { n = contarBusqueda(q); } catch (e) { return; }
+    next[key] = n;
+    const d = prev[key] == null ? null : n - prev[key];
+    SAVED_DELTA[i] = { n, d };
+    if (d > 0) nuevos.push(`${q.name}: +${fmtN(d)}`);
+  });
+  lsSet('sqCounts', next);
+  fillSavedQ();
+  if (nuevos.length) toast(L('Búsquedas con eventos nuevos desde el último análisis: ', 'Searches with new events since the last analysis: ') + nuevos.join(' · '), 'warn', 6000);
+}
 function fillSavedQ(){
   const sel = $('qSaved'); if (!sel) return;
   const cur = sel.value;
-  sel.innerHTML = '<option value="">—</option>' + savedQ().map((q, i) => `<option value="${i}">${esc(q.name)}</option>`).join('');
+  sel.innerHTML = '<option value="">—</option>' + savedQ().map((q, i) => {
+    const s = SAVED_DELTA[i];
+    const extra = s ? ` (${fmtN(s.n)}${s.d > 0 ? ', +' + fmtN(s.d) + ' nuevos' : ''})` : '';
+    return `<option value="${i}">${esc(q.name)}${esc(extra)}</option>`;
+  }).join('');
   sel.value = cur;
 }
 function applySavedQ(i){
@@ -5497,6 +6076,11 @@ function bindAtajos(){
 
 /* ---------- v21: capa de informe en inglés (solo se usa al generar el informe en inglés) ---------- */
 const PLAN_EN = {
+  'Kerberoasting': { imp: 'Theft of service-account credentials and access with their permissions.', i: 'identify the requesting account and the services requested.', c: 'reset the passwords of the affected service accounts.', r: 'move service accounts to AES and use long passwords.' },
+  'Cifrado masivo de archivos': { imp: 'Data encryption, loss of availability and possible extortion.', i: 'identify the process that created the files and the first encrypted file.', c: 'isolate the host and disable the account used.', r: 'restore from verified backups and review how the attacker got in.' },
+  'Persistencia por clave Run': { imp: 'Persistence that runs at every sign-in.', i: 'review the program the key points to and whether its installation was approved.', c: 'remove the entry if it is not justified.', r: 'check whether other hosts have the same entry.' },
+  'Acceso a recurso administrativo': { imp: 'Lateral movement with administrative access to other hosts.', i: 'confirm which account and source accessed the share and which files were copied or run.', c: 'restrict administrative network access and isolate the source if it is not authorized.', r: 'review reuse of administrator credentials.' },
+  'Transferencia grande de salida': { imp: 'Possible data leak to an external destination.', i: 'identify the destination, the process and the content sent.', c: 'block the destination if it is not authorized.', r: 'review data-egress controls and transfer limits.' },
   'Fuerza bruta': { imp:'Compromised accounts and unauthorized access to systems.', i:'review attempts by source and account and confirm whether any login succeeded.', c:'block or limit the source and force a password reset on the affected accounts.', r:'apply account lockout after failed attempts and enforce MFA.' },
   'Inicio sospechoso': { imp:'Unauthorized use of a legitimate account.', i:'confirm with the user or their manager whether the access was legitimate and review the session activity.', c:'suspend the session if not confirmed and change the password.', r:'define alerts for out-of-hours access and unusual locations.' },
   'Escalamiento': { imp:'Expanded control of the environment by an unauthorized account.', i:'verify whether each privilege change has an approved change ticket.', c:'revert unjustified privileges.', r:'restrict administration to dedicated accounts and audit privileged groups.' },
@@ -5526,8 +6110,13 @@ const RECS_EN = [
   'Preserve the original logs as evidence before any remediation.',
   'Document exclusions to reduce recurring false positives.'
 ];
-const CAT_EN = { 'Fuerza bruta':'brute-force login attempts', 'Inicio sospechoso':'suspicious sign-ins', 'Escalamiento':'privilege escalation', 'Comandos y procesos':'suspicious command execution', 'Movimiento lateral':'lateral movement', 'Otras anomalías':'anomalous activity', 'Regla personalizada':'custom rule match', 'Comportamiento periódico':'periodic (possible beaconing) activity', 'Posible exfiltración':'possible data exfiltration', 'Borrado de auditoría':'audit log clearing', 'Cuenta de servicio interactiva':'interactive service account use', 'Cambio de contraseña fuera de horario':'out-of-hours password changes' };
+const CAT_EN = { 'Barrido de red':'network sweep', 'Kerberoasting':'Kerberoasting','Cifrado masivo de archivos':'mass file encryption','Persistencia por clave Run':'Run-key persistence','Acceso a recurso administrativo':'administrative share access','Transferencia grande de salida':'large outbound transfer', 'Fuerza bruta':'brute-force login attempts', 'Inicio sospechoso':'suspicious sign-ins', 'Escalamiento':'privilege escalation', 'Comandos y procesos':'suspicious command execution', 'Movimiento lateral':'lateral movement', 'Otras anomalías':'anomalous activity', 'Regla personalizada':'custom rule match', 'Comportamiento periódico':'periodic (possible beaconing) activity', 'Posible exfiltración':'possible data exfiltration', 'Borrado de auditoría':'audit log clearing', 'Cuenta de servicio interactiva':'interactive service account use', 'Cambio de contraseña fuera de horario':'out-of-hours password changes' };
 const EXPL_EN = {
+  'Kerberoasting': () => 'Service tickets were requested with RC4 encryption. Attackers use them to crack service-account passwords offline. Confirm who requested them.',
+  'Cifrado masivo de archivos': () => 'Many files were renamed with an encryption extension within a few minutes on the same host. This is the typical ransomware pattern: isolate the host now.',
+  'Persistencia por clave Run': () => 'A key that starts programs at sign-in was changed. It may be a legitimate install or a way to keep access.',
+  'Acceso a recurso administrativo': () => 'Administrative shares (ADMIN$ or C$) were accessed over the network. Lateral-movement tools use them; confirm the access was authorized.',
+  'Transferencia grande de salida': () => 'A host sent a large amount of data to a public address in a single connection. It may be a legitimate backup or data leaving the network.',
   'Fuerza bruta': (ip) => `Someone tried to log in many times with wrong passwords from ${ip}. If any attempt succeeded, the account may be compromised.`,
   'Inicio sospechoso': () => 'Accounts were accessed at unusual hours or from unusual sources. It may be legitimate; confirm it with the user.',
   'Escalamiento': () => 'Administrator permissions were granted to an account. If no one authorized it, that account could control more systems.',
@@ -5591,9 +6180,9 @@ function planFasesEn(inc){
 function execSummaryTextEn(){
   const top = INCIDENTS[0];
   const abiertos = INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length;
-  if (!top) return `${fmtN(EVT.length)} events were analyzed and no incidents were formed with the current rules. Overall risk is ${generalRisk().general.toLowerCase()}.`;
+  if (!top) return `${fmtN(EVT.length)} events were analyzed and no incidents were formed with the current rules. Overall risk is ${tr(generalRisk().general).toLowerCase()}.`;
   const when = top.t0 ? `between ${fmt(top.t0)} and ${fmt(top.t1)}` : 'in the analyzed period';
-  return `${fmtN(EVT.length)} events were analyzed. ${INCIDENTS.length} incident(s) were identified, ${abiertos} still open. The highest-priority incident is ${incidentTitleEn(top)}, observed ${when}. Overall risk is ${generalRisk().general.toLowerCase()}.`;
+  return `${fmtN(EVT.length)} events were analyzed. ${INCIDENTS.length} incident(s) were identified, ${abiertos} still open. The highest-priority incident is ${incidentTitleEn(top)}, observed ${when}. Overall risk is ${tr(generalRisk().general).toLowerCase()}.`;
 }
 
 /* ---------- v22: títulos y descripciones de hallazgos en inglés (se generan desde los datos, sin tocar la detección) ---------- */
@@ -5603,15 +6192,21 @@ function findingEn(f){
     'Fuerza bruta': { title: `Failed sign-ins from ${ip}`, desc: `${n} failed sign-in attempt(s). Accounts affected: ${users}.`, just: f.exito ? `There are successful sign-ins from the same source or the same accounts within 30 minutes after the burst, which suggests access may have been obtained.` : 'Burst of failed attempts with no successful sign-in afterwards in the records.', acc: f.exito ? 'Validate the successful session, force a password reset and review subsequent activity.' : 'Block or limit the source and verify whether it is a legitimate user.' },
     'Inicio sospechoso': { title: /cuentas/.test(f.title) ? `Source ${ip} used by several accounts` : 'Sign-ins outside business hours', desc: `${n} event(s). Accounts: ${users}.`, just: 'Unusual hours or sources do not confirm an attack alone; they must be checked against the user activity.', acc: 'Confirm with the user or their manager whether the access was legitimate.' },
     'Escalamiento': { title: 'Privilege or group membership changes', desc: `${n} event(s) related to privileges. Accounts: ${users}.`, just: 'Privilege assignments and administrative group changes are indicators of escalation. Some events are normal, so each one must be validated.', acc: 'Verify each change against an approved change ticket.' },
-    'Comandos y procesos': { title: f.title, desc: `${n} event(s) match the pattern. Hosts: ${hosts}.`, just: 'The command line matches a pattern linked to this technique. It is an indicator, not a confirmation; it may be legitimate administration.', acc: f.accion || 'Review the full command line and the parent process.' },
+    'Comandos y procesos': { title: ruleTitleEn(f.title), desc: `${n} event(s) match the pattern. Hosts: ${hosts}.`, just: 'The command line matches a pattern linked to this technique. It is an indicator, not a confirmation; it may be legitimate administration.', acc: f.accion || 'Review the full command line and the parent process.' },
     'Movimiento lateral': { title: `Sessions across several hosts in one hour`, desc: `${n} event(s) across ${hosts}.`, just: 'One account with sessions on several hosts in a short time may indicate lateral movement, or legitimate administration or a service account.', acc: 'Validate whether the user administers those hosts; if not, review the origin of the first session.' },
     'Otras anomalías': { title: f.title && /IP/.test(f.title) ? `Repeated activity from ${ip}` : (f.title && /fuera de horario/.test(f.title) ? 'Activity peak outside business hours' : 'Abnormal event volume for an account'), desc: `${n} event(s) flagged against the baseline.`, just: 'Behavior exceeds the normal pattern. It may be a legitimate automated process.', acc: 'Review the actions in that period and whether they match a scheduled process.' },
-    'Patrón de uso inusual': { title: f.title, desc: `${n} sign-in(s) outside the account's usual pattern.`, just: 'The account does not normally use that host or hour. It may be a change of role or an attacker using stolen credentials; confirm it with the user.', acc: 'Confirm with the user or manager whether that host or hour was used. If not, reset the password and review the host.' },
-    'Regla personalizada': { title: f.title, desc: `${n} event(s) matched the rule.`, just: 'Matches the conditions defined by the analyst.', acc: f.accion || 'Review the matched events.' },
+    'Patrón de uso inusual': { title: ruleTitleEn(f.title), desc: `${n} sign-in(s) outside the account's usual pattern.`, just: 'The account does not normally use that host or hour. It may be a change of role or an attacker using stolen credentials; confirm it with the user.', acc: 'Confirm with the user or manager whether that host or hour was used. If not, reset the password and review the host.' },
+    'Regla personalizada': { title: ruleTitleEn(f.title), desc: `${n} event(s) matched the rule.`, just: 'Matches the conditions defined by the analyst.', acc: f.accion || 'Review the matched events.' },
     'Comportamiento periódico': { title: `Periodic activity from ${ip}`, desc: `${n} event(s) at regular intervals. Accounts: ${users}.`, just: 'Regular intervals may be a scheduled task or monitoring, or a program that checks in with a controller (beaconing). The evidence is indicative.', acc: 'Confirm whether a scheduled task or monitoring agent exists for that source.' },
-    'Posible exfiltración': { title: f.title, desc: `${n} access, copy or download event(s) that day.`, just: 'Far more file access than the account usually shows. It may be a legitimate backup; it is compared against that account\'s own baseline.', acc: 'Confirm with the user why the files were accessed and where they were copied.' },
+    'Posible exfiltración': { title: ruleTitleEn(f.title), desc: `${n} access, copy or download event(s) that day.`, just: 'Far more file access than the account usually shows. It may be a legitimate backup; it is compared against that account\'s own baseline.', acc: 'Confirm with the user why the files were accessed and where they were copied.' },
+    'Kerberoasting': { title: 'RC4 Kerberos service-ticket requests', desc: `${n} service-ticket request(s) with RC4 (0x17). Accounts: ${users}.`, just: 'Kerberoasting requests service tickets encrypted with RC4 so the password can be cracked offline. Some legacy applications still use RC4, so confirm before concluding.', acc: 'Identify the requesting account and services. If not legitimate, reset the affected service-account passwords and move them to AES.' },
+    'Cifrado masivo de archivos': { title: `Mass file encryption on ${hosts}`, desc: `${n} event(s) on ${hosts}: files renamed with an encryption extension.`, just: 'Many files renamed with an encryption extension within minutes is the typical ransomware pattern.', acc: 'Isolate the host now, preserve evidence and check backups before restoring.' },
+    'Persistencia por clave Run': { title: 'Run-key persistence change', desc: `${n} event(s) on CurrentVersion\\Run keys, which start programs at sign-in.`, just: 'Run keys start a program at every sign-in and are a common way to keep access. Legitimate installers also use them.', acc: 'Review the program the key points to and remove it if no approved installation explains it.' },
+    'Acceso a recurso administrativo': { title: 'Administrative share access over SMB', desc: `${n} access(es) to ADMIN$ or C$ on ${hosts}.`, just: 'ADMIN$ and C$ are used by lateral-movement tools to copy and run programs remotely. Administrators also use them, so confirm the access.', acc: 'Confirm with the administrator that the account and source are authorized. Review files copied or executed on the target hosts.' },
+    'Transferencia grande de salida': { title: 'Large transfer to a public IP address', desc: `${n} connection(s) of 50 MB or more to public addresses. Hosts: ${hosts}.`, just: 'A single connection of 50 MB or more to a public address can be data exfiltration. Legitimate cloud backups and uploads look similar.', acc: 'Identify the destination and the process that sent the data. Check whether the destination is authorized.' },
     'Borrado de auditoría': { title: 'Security audit log was cleared', desc: `${n} log-clearing event(s) (Event ID 1102).`, just: 'Clearing the audit log is a common way to hide activity. It may be planned maintenance, so it must be confirmed.', acc: 'Confirm with the administrator whether the clearing was planned. Preserve the remaining logs.' },
     'Cuenta de servicio interactiva': { title: 'Service account used for interactive sign-in', desc: `${n} interactive sign-in(s) (console or remote desktop) by service accounts.`, just: 'Service accounts run automated processes and should not log on interactively. It is a frequent sign of credential misuse.', acc: 'Confirm who or what used the account. If not justified, reset its password and limit its permissions.' },
+    'Barrido de red': { title: /Escaneo de puertos/.test(f.title) ? (/exterior/.test(f.title) ? `Port scan from outside: ${ip}` : `Port scan from the internal network: ${ip}`) : (/exterior/.test(f.title) ? `Network sweep from outside: ${ip}` : `Network sweep from the internal network: ${ip}`), desc: `${n} blocked connection(s) to several destinations.`, just: 'A source that tries many destinations is looking for services. It is an indicator: it may be an authorized scanner.', acc: f.accion || 'Review the source.' },
     'Cambio de contraseña fuera de horario': { title: 'Password changes outside business hours', desc: `${n} password change(s) or reset(s) outside business hours.`, just: 'A password change out of hours may be urgent maintenance or an attacker taking over an account. It must be validated against the support process.', acc: 'Verify with the help desk that the change was requested by the user or authorized support.' }
   };
   const t = T[f.cat];
@@ -5697,13 +6292,13 @@ function fmtDur(ms){
 function plazoHtml(f, t){
   if (CERRADOS.includes(t.estado || 'Nuevo')) {
     const dur = t.cerrado && t.detectado ? new Date(t.cerrado) - new Date(t.detectado) : null;
-    return `<span class="muted small">${dur != null ? 'Cerrado en ' + fmtDur(dur) : 'Cerrado'}</span>`;
+    return `<span class="muted small">${dur != null ? (isUiEn() ? 'Closed in ' : 'Cerrado en ') + fmtDur(dur) : tr('Cerrado')}</span>`;
   }
   if (!t.detectado) return '<span class="muted small">—</span>';
   const restante = plazosH()[f.sev] * 3600000 - (Date.now() - new Date(t.detectado));
   return restante >= 0
-    ? `<span class="badge">Vence en ${fmtDur(restante)}</span>`
-    : `<span class="badge ${f.sev}"><b>Vencido hace ${fmtDur(-restante)}</b></span>`;
+    ? `<span class="badge">${isUiEn() ? 'Due in ' : 'Vence en '}${fmtDur(restante)}</span>`
+    : `<span class="badge ${f.sev}"><b>${isUiEn() ? 'Overdue by ' : 'Vencido hace '}${fmtDur(-restante)}</b></span>`;
 }
 function actualizarPlazo(key){
   const f = FINDINGS.find((x) => x.key === key); const cel = document.querySelector(`[data-plazo="${String(key).replace(/"/g, '\\"')}"]`);
@@ -5816,17 +6411,23 @@ function init() {
   ALLOW.users = Array.isArray(ALLOW.users) ? ALLOW.users : [];
   ALLOW.ips = Array.isArray(ALLOW.ips) ? ALLOW.ips : [];
   ALLOW.hosts = Array.isArray(ALLOW.hosts) ? ALLOW.hosts : [];
+  ACTIVOS = lsGet('activos', { hosts: [], users: [] }) || {};
+  ACTIVOS = { hosts: Array.isArray(ACTIVOS.hosts) ? ACTIVOS.hosts : [], users: Array.isArray(ACTIVOS.users) ? ACTIVOS.users : [] };
+  CAMBIOS = lsGet('cambios', []) || []; if (!Array.isArray(CAMBIOS)) CAMBIOS = [];
+  FICHAS_TXT = lsGet('fichas', '') || ''; FICHAS = window.SOCOP.parseFichas(FICHAS_TXT).fichas;
+  LISTAS_TXT = lsGet('listasIOC', '') || ''; LISTAS = window.SOCOP.parseListasIOC(LISTAS_TXT);
   aiModels = lsGet('aiModels', {}) || {};
   const savedProvider = lsGet('aiProvider', 'local');
   aiProvider = AI_PROVIDERS[savedProvider] ? savedProvider : 'local';
   buildNav();
   buildConfigUI();
   setTheme(lsGet('theme', 'dark'), false);
-  $('footDate').textContent = `Sesión local · ${fmt(new Date()).slice(0, 16)}`;
+  $('footDate').textContent = `${isUiEn() ? 'Local session' : 'Sesión local'} · ${fmt(new Date()).slice(0, 16)}`;
   updateAiChars();
   renderMapping();
   renderCalidad();
   renderStorage();
+  initOperacion();
   renderDeps();
   checkLibs();
   bindEvents();
@@ -5845,3 +6446,296 @@ document.addEventListener('click', (ev) => {
   const t = ev.target && ev.target.closest ? ev.target.closest('[data-print]') : null;
   if (t) window.print();
 });
+
+/* Re-render al cambiar de idioma: i18n.js llama a window.socRerender() tras guardar la preferencia. */
+window.socRerender = function () {
+  try {
+    const on = document.querySelector('#nav button.on');
+    const cur = on && on.dataset ? on.dataset.tab : 'inicio';
+    buildNav();
+    TABS.forEach((x) => dirty.add(x.key));
+    showTab(cur);
+  } catch (e) { /* si falla, la página conserva el idioma anterior */ }
+};
+
+/* ---------- informe en inglés: textos generados (se usan solo con el idioma English) ---------- */
+const SEV_EN = { 'Crítico': 'critical', 'Alto': 'high', 'Medio': 'medium', 'Bajo': 'low' };
+function plainIncidentTitleEn(inc) {
+  const t = (inc && inc.title) || '';
+  if (/^Ráfaga de fallos desde/i.test(t)) return 'Repeated sign-in attempts from one IP';
+  if (/^Ráfaga de fallos contra/i.test(t)) return 'Repeated sign-in attempts against one account';
+  if (/^Posible password spray/i.test(t)) return 'Password spraying from one source';
+  if (/^Origen .* usado por/i.test(t)) return 'One source used by several accounts';
+  if (/^Inicios fuera de horario/i.test(t)) return 'Sign-ins outside business hours';
+  if (/^Cambios de privilegios/i.test(t)) return 'Privilege changes to review';
+  if (/^Usuario .* con sesiones/i.test(t)) return 'One account with sessions on several hosts';
+  if (/^IP con actividad repetida/i.test(t)) return 'Repeated activity from one IP';
+  if (/^Picos de actividad fuera de horario/i.test(t)) return 'Activity concentrated outside business hours';
+  if (/^Volumen anómalo de eventos/i.test(t)) return 'Unusual activity volume';
+  return (CAT_EN && inc && inc.findings && inc.findings[0] && CAT_EN[inc.findings[0].cat]) || 'Security activity';
+}
+function riskReasonsEn(inc) {
+  const r = [];
+  if (inc.hasSuccess) r.push('at least one successful sign-in was observed');
+  if (inc.ips.some((ip) => !isPrivate(ip))) r.push('an external source is involved');
+  if (inc.hosts.some((h) => /SRV|DC|DB|FS|WEB|SQL|APP/i.test(h))) r.push('critical servers are included');
+  if (inc.findings.some((f) => f.tactic === 'Impact')) r.push('there are impact actions on the systems');
+  return r;
+}
+function riskSentence(top) {
+  if (isUiEn()) {
+    const reasons = riskReasons(top).join(', ') || 'the combination of signals indicates it';
+    return `The risk is ${SEV_EN[top.sev] || top.sev.toLowerCase()} because ${esc(reasons)}.`;
+  }
+  return `El riesgo es ${top.sev.toLowerCase()} porque ${esc(riskReasons(top).join(', ') || 'la combinación de señales así lo indica')}.`;
+}
+function execBulletsEn() {
+  const top = INCIDENTS[0];
+  if (!top) return [['Result', 'No incidents were formed with the current rules.']];
+  const d = decideEn(top);
+  return [
+    ['What happened', `${plainIncidentTitleEn(top)}. ${narrativaEn(top)}`],
+    ['Who is affected', `Accounts: ${top.users.slice(0, 6).join(', ') || 'not identified'}. Hosts: ${top.hosts.slice(0, 6).join(', ') || 'not identified'}.`],
+    ['Was there access?', top.hasSuccess ? 'Yes, there is evidence of at least one successful sign-in. Revoke sessions and reset the credentials.' : 'No successful access was confirmed in the logs; validate with the user and the asset owner.'],
+    ['What to do first', `${d.nivel}. ${d.accion}`]
+  ];
+}
+function fasesEstadoEn() {
+  const abiertoCritico = INCIDENTS.some((i) => ['Crítico', 'Alto'].includes(i.sev) && estadoInc(i) === 'Abierto');
+  const exito = INCIDENTS.some((i) => i.hasSuccess);
+  const hashOk = !!FILE_HASH;
+  return [
+    { n: '1. Identification', s: FINDINGS.length ? 'ok' : 'na', d: `${FINDINGS.length} finding(s) in ${fmtN(EVT.length)} record(s)` },
+    { n: '2. Containment', s: abiertoCritico ? 'pend' : 'ok', d: abiertoCritico ? 'Pending for open High or Critical incidents' : 'No critical containment pending' },
+    { n: '3. Evidence preservation', s: hashOk ? 'ok' : 'pend', d: hashOk ? 'SHA-256 hash of the file recorded' : 'Pending: no file hash' },
+    { n: '4. Recovery', s: INCIDENTS.some((i) => estadoInc(i) === 'Abierto') ? 'pend' : 'ok', d: exito ? 'Restore from a verified backup and validate credentials' : 'Restore from a verified backup' },
+    { n: '5. Documentation and lessons', s: 'pend', d: 'Timeline, root cause and lessons learned' }
+  ];
+}
+
+/* ---------- Operación de SOC: exportaciones, calidad, falsos positivos, métricas, relevo, cambios, fichas y listas IOC ---------- */
+// Lógica pura en js/operacion.js (window.SOCOP). Aquí solo se dibuja, se guarda y se exporta.
+function opLib() { return window.SOCOP; }
+function renderOperacion() {
+  renderCalidadDatos();
+  renderMetricasOp();
+  renderRelevoGlobal();
+  renderIocListas();
+}
+function tablaOp(titulo, cab, filas) {
+  return `<h3>${esc(titulo)}</h3><div class="table-wrap"><table><thead><tr>${cab.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map((f) => `<tr>${f.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cab.length}" class="muted">—</td></tr>`}</tbody></table></div>`;
+}
+// Nombre de familia para mostrar: en inglés usa CAT_EN cuando existe.
+const catOp = (c) => (isUiEn() && CAT_EN[c] ? CAT_EN[c].charAt(0).toUpperCase() + CAT_EN[c].slice(1) : c);
+const pctOp = (x) => (x == null ? '—' : (x * 100).toFixed(0) + '%');
+const horasOp = (x) => (x == null ? '—' : x < 1 ? Math.max(1, Math.round(x * 60)) + ' min' : (Math.round(x * 10) / 10) + ' h');
+
+function renderCalidadDatos() {
+  const box = $('calidadDatos'); if (!box) return;
+  if (!EVT.length) { box.innerHTML = `<p class="muted">${esc(L('Analiza un archivo para ver la calidad de sus datos.', 'Analyze a file to see its data quality.'))}</p>`; return; }
+  const campos = {};
+  Object.keys(FIELDS).forEach((k) => { campos[k] = { label: tr(FIELDS[k].label), presente: !!map[k] }; });
+  const q = opLib().calidadDatos({ eventos: EVT.map((e) => ({ ts: e.ts, aprox: e.aprox, host: hostOf(e) })), campos, reglas: COBERTURA_REGLAS, ahora: new Date() });
+  const resumen = [
+    L(`Eventos: ${fmtN(q.total)} · con fecha válida: ${fmtN(q.conFecha)} · sin fecha válida: ${fmtN(q.sinFecha)}.`, `Events: ${fmtN(q.total)} · with a valid date: ${fmtN(q.conFecha)} · without a valid date: ${fmtN(q.sinFecha)}.`),
+    L(`Fechas posteriores a ahora: ${fmtN(q.futuros)}. Pares de eventos fuera de orden: ${fmtN(q.fueraOrden)} de ${fmtN(q.pares)} (${pctOp(q.porcentajeFueraOrden)}).`, `Dates later than now: ${fmtN(q.futuros)}. Out-of-order event pairs: ${fmtN(q.fueraOrden)} of ${fmtN(q.pares)} (${pctOp(q.porcentajeFueraOrden)}).`),
+    L(`Reglas desactivadas por falta de campos: ${fmtN(q.reglasDesactivadas)} de ${fmtN(q.reglas.length)}.`, `Rules turned off for missing fields: ${fmtN(q.reglasDesactivadas)} of ${fmtN(q.reglas.length)}.`)
+  ];
+  const desf = q.posiblesDesfases.slice(0, 5);
+  const desfTxt = desf.length
+    ? L('Posible reloj desfasado (3 o más retrocesos dentro de un mismo equipo): ', 'Possible clock skew (3 or more backward steps within one host): ') + desf.map((d) => `${d.equipo} (${d.retrocesos})`).join(', ') + '.'
+    : L('Sin señales de reloj desfasado dentro del archivo.', 'No clock-skew signals within the file.');
+  const filasCampos = q.campos.map((c) => [c.etiqueta, c.presente ? L('Sí', 'Yes') : L('No', 'No')]);
+  const filasReglas = q.reglas.filter((r) => r.desactivada).map((r) => [r.id, r.titulo, r.faltan.map((c) => (campos[c] ? campos[c].label : c)).join(', ')]);
+  box.innerHTML = `<ul class="small">${resumen.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><p class="small">${esc(desfTxt)}</p>`
+    + tablaOp(L('Campos del archivo', 'File fields'), [L('Campo', 'Field'), L('Presente', 'Present')], filasCampos)
+    + (filasReglas.length ? tablaOp(L('Reglas desactivadas', 'Rules turned off'), [L('Regla', 'Rule'), L('Título', 'Title'), L('Faltan', 'Missing')], filasReglas) : '');
+}
+
+function renderMetricasOp() {
+  const box = $('opMetricas'); if (!box) return;
+  if (!analyzed || !FINDINGS.length) { box.innerHTML = `<h2>${esc(L('Falsos positivos y métricas', 'False positives and metrics'))}</h2><p class="muted">${esc(L('Analiza un archivo y decide algunos hallazgos para ver estas tablas.', 'Analyze a file and decide some findings to see these tables.'))}</p>`; return; }
+  const est = (f) => estadoFinding(f.key);
+  const tasa = opLib().tasaFalsosPositivos(FINDINGS.map((f) => ({ ...f })), est, isUiEn());
+  const tasaRegla = opLib().tasaFalsosPositivos(FINDINGS, est, isUiEn(), (f) => f.regla || (isUiEn() ? '(no SL-ATT rule)' : '(sin regla SL-ATT)'));
+  const filasFp = tasa.map((g) => [catOp(g.familia), fmtN(g.total), fmtN(g.decididos), fmtN(g.falsos), pctOp(g.tasa), fmtN(g.abiertos), g.sugerencia]);
+  const m = opLib().metricasOperacion(FINDINGS, TRI, est);
+  box.innerHTML = `<h2>${esc(L('Falsos positivos y métricas', 'False positives and metrics'))}</h2>
+    <p class="muted small">${esc(L('La tasa de falsos positivos sale de las decisiones del analista, agrupadas por familia de hallazgo (no por regla). Las sugerencias son orientativas: revísalas antes de cambiar umbrales. Los tiempos van de la detección al cierre.', 'The false-positive rate comes from analyst decisions, grouped by finding family (not by rule). Suggestions are guidance only: review them before changing thresholds. Times run from detection to closure.'))}</p>`
+    + tablaOp(L('Falsos positivos por regla', 'False positives by rule'), [L('Regla', 'Rule'), L('Total', 'Total'), L('Decididos', 'Decided'), L('Falsos positivos', 'False positives'), L('Tasa', 'Rate'), L('Abiertos', 'Open'), L('Sugerencia', 'Suggestion')], tasaRegla.map((g) => [g.familia, fmtN(g.total), fmtN(g.decididos), fmtN(g.falsos), pctOp(g.tasa), fmtN(g.abiertos), g.sugerencia]))
+    + tablaOp(L('Falsos positivos por familia', 'False positives by family'), [L('Familia', 'Family'), L('Total', 'Total'), L('Decididos', 'Decided'), L('Falsos positivos', 'False positives'), L('Tasa', 'Rate'), L('Abiertos', 'Open'), L('Sugerencia', 'Suggestion')], filasFp)
+    + tablaOp(L('Tiempos por tipo', 'Times by type'), [L('Tipo', 'Type'), L('Cerrados', 'Closed'), L('Mediana', 'Median'), L('Media', 'Mean')], m.porTipo.map((g) => [catOp(g.tipo), fmtN(g.cerrados), horasOp(g.medianaCierreH), horasOp(g.mediaCierreH)]))
+    + tablaOp(L('Por analista que verificó', 'By analyst who verified'), [L('Analista', 'Analyst'), L('Verificados', 'Verified'), L('Cerrados', 'Closed'), L('Mediana', 'Median')], m.porAnalista.map((g) => [g.analista, fmtN(g.verificados), fmtN(g.cerrados), horasOp(g.medianaCierreH)]))
+    + tablaOp(L('Tendencia por mes de detección', 'Trend by detection month'), [L('Mes', 'Month'), L('Detectados', 'Detected'), L('Cerrados', 'Closed'), L('Mediana', 'Median')], m.porMes.map((g) => [g.mes, fmtN(g.detectados), fmtN(g.cerrados), horasOp(g.medianaCierreH)]));
+}
+
+function renderRelevoGlobal() {
+  const box = $('relevoGlobal'); if (!box) return;
+  if (!analyzed) { box.innerHTML = ''; return; }
+  const filas = opLib().relevoResumen(RELEVO, INCIDENTS);
+  const abiertos = filas.filter((r) => r.abierto);
+  const cerrados = filas.length - abiertos.length;
+  box.innerHTML = `<div class="card"><h2>${esc(L('Relevo de turno', 'Shift handoff'))}</h2>`
+    + (abiertos.length
+      ? `<p class="small">${esc(L(`${fmtN(abiertos.length)} incidente(s) con pendientes. ${fmtN(cerrados)} con relevo listo.`, `${fmtN(abiertos.length)} incident(s) with pending steps. ${fmtN(cerrados)} with handoff done.`))}</p>
+         <div class="table-wrap"><table><caption class="sr-only">${esc(L('Incidentes con relevo abierto', 'Incidents with open handoff'))}</caption><thead><tr><th scope="col">ID</th><th scope="col">${esc(L('Criticidad', 'Severity'))}</th><th scope="col">${esc(L('Estado', 'Status'))}</th><th scope="col">${esc(L('Próximo paso', 'Next step'))}</th><th scope="col">${esc(L('Responsable', 'Owner'))}</th><th scope="col">${esc(L('Última nota', 'Last note'))}</th></tr></thead><tbody>${abiertos.map((r) => `<tr><td><button class="chip link" type="button" data-rel-open="${esc(r.id)}">${esc(r.id)}</button></td><td>${esc(r.sev)}</td><td>${esc(r.estado)}</td><td>${esc(r.ultima.proximo || '—')}</td><td>${esc(r.ultima.por || '—')}</td><td>${esc(r.ultima.nota || '—')}</td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="muted">${esc(L('Sin relevos abiertos.', 'No open handoffs.'))}</p>`)
+    + '</div>';
+}
+
+function renderIocListas() {
+  const box = $('iocListas'); if (!box) return;
+  if (!analyzed || !LISTAS || !LISTAS.total) { box.innerHTML = ''; return; }
+  const hits = [];
+  ['IP', 'URL', 'Dominio', 'Hash', 'Usuario', 'Equipo'].forEach((k) => (IOC[k] || []).forEach((v) => { if (opLib().contieneValor(LISTAS, v)) hits.push([k, v]); }));
+  box.innerHTML = `<div class="card"><h2>${esc(L('Coincidencias con listas locales', 'Matches with local lists'))}</h2>`
+    + `<p class="small">${esc(L(`Listas cargadas: ${fmtN(LISTAS.total)} valor(es). Coincidencias en estos indicadores: ${fmtN(hits.length)}.`, `Lists loaded: ${fmtN(LISTAS.total)} value(s). Matches among these indicators: ${fmtN(hits.length)}.`))}</p>`
+    + (hits.length ? `<ul class="small">${hits.slice(0, 50).map(([k, v]) => `<li>${esc(k)}: <code>${esc(v)}</code></li>`).join('')}</ul>` : '')
+    + '</div>';
+}
+
+function renderCambios() {
+  const box = $('listaCambios'); if (!box) return;
+  if (!CAMBIOS.length) { box.innerHTML = `<p class="muted small">${esc(L('Sin cambios registrados.', 'No changes recorded.'))}</p>`; return; }
+  const ordenados = CAMBIOS.slice().sort((a, b) => (a.ini < b.ini ? -1 : 1));
+  box.innerHTML = `<div class="table-wrap"><table><caption class="sr-only">${esc(L('Cambios conocidos', 'Known changes'))}</caption><thead><tr><th scope="col">${esc(L('Inicio', 'Start'))}</th><th scope="col">${esc(L('Fin', 'End'))}</th><th scope="col">${esc(L('Equipo', 'Host'))}</th><th scope="col">${esc(L('Descripción', 'Description'))}</th><th scope="col"></th></tr></thead><tbody>${ordenados.map((c) => `<tr><td>${esc(fmt(new Date(c.ini)))}</td><td>${esc(fmt(new Date(c.fin || c.ini)))}</td><td>${esc(c.equipo || L('todos', 'all'))}</td><td>${esc(c.descripcion)}</td><td><button class="ghost sm" type="button" data-cambio-del="${esc(c.id)}">${esc(L('Quitar', 'Remove'))}</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// Bloque de la ficha de incidente: equipos con ficha, cambios cercanos, coincidencias con listas y relevo.
+function bloqueOperacion(inc) {
+  const hosts = (inc.hosts || []).map((h) => ({ h, f: FICHAS[String(h).toLowerCase()] }));
+  const cruce = opLib().cruceCambios(inc, CAMBIOS, 60);
+  const texto = (inc.events || []).map((e) => `${e.proc || ''} ${e.action || ''} ${e.detail || ''}`).join('\n');
+  const coinc = LISTAS && LISTAS.total ? opLib().coincidenciasEnTexto(texto, LISTAS) : [];
+  const entradas = (RELEVO[inc.key] || []).slice().sort((a, b) => (a.t < b.t ? 1 : -1));
+  const estados = opLib().RELEVO_ESTADOS;
+  return `
+    <h3>${esc(L('Equipos y contexto', 'Hosts and context'))}</h3>
+    ${hosts.length ? `<ul class="small">${hosts.map(({ h, f }) => `<li><b>${esc(h)}</b>${f ? ` · ${esc(L('dueño', 'owner'))}: ${esc(f.dueno || '—')} · ${esc(L('sistema', 'system'))}: ${esc(f.sistema || '—')} · ${f.expuesto ? esc(L('expuesto a Internet', 'exposed to Internet')) : esc(L('no expuesto', 'not exposed'))}` : ` <span class="muted">${esc(L('sin ficha', 'no record'))}</span>`}</li>`).join('')}</ul>` : `<p class="muted small">—</p>`}
+    <h3>${esc(L('Cambios conocidos cerca de la ventana', 'Known changes near the window'))}</h3>
+    ${cruce.length ? `<ul class="small">${cruce.map((c) => `<li>${esc(fmt(new Date(c.ini)))} – ${esc(fmt(new Date(c.fin || c.ini)))} · ${esc(c.equipo || L('todos los equipos', 'all hosts'))} · ${esc(c.descripcion)}</li>`).join('')}</ul>` : `<p class="muted small">${esc(L('Ninguno registrado (ventana ±1 h).', 'None recorded (±1 h window).'))}</p>`}
+    <h3>${esc(L('Coincidencias con listas locales', 'Matches with local lists'))}</h3>
+    ${!LISTAS || !LISTAS.total ? `<p class="muted small">${esc(L('No hay listas cargadas en Ajustes.', 'No lists loaded in Settings.'))}</p>` : coinc.length ? `<ul class="small">${coinc.map((c) => `<li><code>${esc(c.valor)}</code> · ${esc(c.tipo)}</li>`).join('')}</ul>` : `<p class="muted small">${esc(L('Sin coincidencias en los eventos de este incidente.', 'No matches in this incident\'s events.'))}</p>`}
+    <h3>${esc(L('Relevo de turno', 'Shift handoff'))}</h3>
+    ${entradas.length ? `<div class="table-wrap"><table><caption class="sr-only">${esc(L('Relevos de este incidente', 'Handoffs for this incident'))}</caption><thead><tr><th scope="col">${esc(L('Fecha/hora', 'Date/time'))}</th><th scope="col">${esc(L('Turno', 'Shift'))}</th><th scope="col">${esc(L('Responsable', 'Owner'))}</th><th scope="col">${esc(L('Estado', 'Status'))}</th><th scope="col">${esc(L('Próximo paso', 'Next step'))}</th><th scope="col">${esc(L('Nota', 'Note'))}</th></tr></thead><tbody>${entradas.slice(0, 15).map((e) => `<tr><td>${esc(fmt(new Date(e.t)))}</td><td>${esc(e.turno || '—')}</td><td>${esc(e.por || '—')}</td><td>${esc(e.estado)}</td><td>${esc(e.proximo || '—')}</td><td>${esc(e.nota || '—')}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted small">${esc(L('Sin relevos registrados.', 'No handoffs recorded.'))}</p>`}
+    <div class="row" data-style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+      <label class="field">${esc(L('Estado', 'Status'))}<select id="rEst">${estados.map((s) => `<option ${s === 'En curso' ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      <label class="field">${esc(L('Turno', 'Shift'))}<input id="rTurno" placeholder="${esc(L('Mañana, tarde…', 'Morning, evening…'))}"></label>
+      <label class="field">${esc(L('Responsable', 'Owner'))}<input id="rPor" value="${esc(lsGet('analista', '') || '')}" placeholder="${esc(L('Nombre', 'Name'))}"></label>
+      <label class="field" data-style="min-width:220px">${esc(L('Próximo paso pendiente', 'Next pending step'))}<input id="rProx"></label>
+      <label class="field" data-style="min-width:200px">${esc(L('Nota', 'Note'))}<input id="rNota"></label>
+      <button class="btn sm" type="button" data-rel-add="${esc(inc.key)}">${esc(L('Registrar relevo', 'Record handoff'))}</button>
+      <button class="ghost sm" type="button" data-rel-txt="${esc(inc.id)}">${esc(L('⬇ Relevo (texto)', '⬇ Handoff (text)'))}</button>
+    </div>`;
+}
+
+function registrarRelevo(key) {
+  const est = $('rEst').value, turno = ($('rTurno').value || '').trim(), por = ($('rPor').value || '').trim(), prox = ($('rProx').value || '').trim(), nota = ($('rNota').value || '').trim();
+  if (!prox && est !== 'Listo') { toast(L('Escribe el próximo paso pendiente.', 'Enter the next pending step.'), 'warn'); return; }
+  RELEVO[key] = [...(RELEVO[key] || []), { t: new Date().toISOString(), por, turno, estado: est, proximo: prox, nota }];
+  lsSet('relevo:' + DS_KEY, RELEVO);
+  if (por) lsSet('analista', por);
+  auditLog('Relevo de turno', est + ' · ' + (prox || '—') + (por ? ' · ' + por : ''));
+  renderRelevoGlobal();
+  const inc = INCIDENTS.find((i) => i.key === key);
+  if (inc) openIncident(inc.id);
+  toast(L('Relevo registrado', 'Handoff recorded'), 'ok', 1400);
+}
+function descargarRelevo(incId) {
+  const inc = INCIDENTS.find((i) => i.id === incId); if (!inc) return;
+  download(`relevo_${inc.id}_${stamp()}.md`, opLib().relevoTexto(inc, RELEVO[inc.key] || [], isUiEn()), 'text/markdown;charset=utf-8');
+  toast(L('Relevo descargado', 'Handoff downloaded'), 'ok', 1400);
+}
+
+function initOperacion() {
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('incTickets', () => {
+    if (!analyzed) { toast(L('Analiza un archivo primero.', 'Analyze a file first.'), 'warn'); return; }
+    const filas = opLib().ticketsFilas(INCIDENTS, (i) => estadoInc(i), (i) => (CONT[i.key] || []).map((c) => `${c.accion} · ${c.objetivo} · ${fmt(new Date(c.t))}`).join(' | '), isUiEn());
+    download(`tickets_${stamp()}.csv`, toCsv(filas)); toast(L(`${fmtN(INCIDENTS.length)} ticket(s) exportado(s).`, `${fmtN(INCIDENTS.length)} ticket(s) exported.`), 'ok');
+  });
+  on('iocStix', () => {
+    if (!analyzed) { toast(L('Analiza un archivo primero.', 'Analyze a file first.'), 'warn'); return; }
+    const r = opLib().iocAStix(IOC, { ahora: new Date().toISOString(), semilla: (FILE_HASH || srcName || 'soclens'), en: isUiEn() });
+    download(`ioc_${stamp()}.stix.json`, JSON.stringify(r.bundle, null, 2), 'application/json');
+    toast(L(`${fmtN(r.indicadores)} indicador(es) en STIX. Omitidos: ${fmtN(r.omitidos.usuarios)} usuario(s), ${fmtN(r.omitidos.equipos)} equipo(s), ${fmtN(r.omitidos.ipPrivadas)} IP privada(s).`, `${fmtN(r.indicadores)} indicator(s) in STIX. Skipped: ${fmtN(r.omitidos.usuarios)} user(s), ${fmtN(r.omitidos.equipos)} host(s), ${fmtN(r.omitidos.ipPrivadas)} private IP(s).`), 'ok', 7000);
+  });
+  on('covNav', () => {
+    if (!analyzed) { toast(L('Analiza un archivo primero.', 'Analyze a file first.'), 'warn'); return; }
+    const capa = opLib().capaNavigator(coberturaCon(map), { nombre: 'SOC Lens · ' + (srcName || 'archivo'), en: isUiEn() });
+    download(`attack_navigator_${stamp()}.json`, JSON.stringify(capa, null, 2), 'application/json');
+    toast(L('Capa de ATT&CK Navigator descargada. Ábrela en Navigator con "Open Existing Layer".', 'ATT&CK Navigator layer downloaded. Open it in Navigator with "Open Existing Layer".'), 'ok', 6000);
+  });
+  on('covSigma', () => {
+    const reglas = COBERTURA_REGLAS.map((r) => ({ ...r, technique_ids: r.t, title: r.es }));
+    const r = opLib().sigmaDocumento(reglas, { fecha: new Date().toISOString().slice(0, 10) });
+    download(`sigma_soclens_${stamp()}.yml`, r.texto, 'text/yaml;charset=utf-8');
+    toast(L(`${fmtN(r.total)} regla(s) en Sigma. ${fmtN(r.parciales.length)} necesitan revisión a mano (ver comentarios en el archivo).`, `${fmtN(r.total)} rule(s) in Sigma. ${fmtN(r.parciales.length)} need manual review (see comments in the file).`), 'ok', 7000);
+  });
+  on('addCambio', () => {
+    const ini = $('cIni').value, fin = $('cFin').value || ini, eq = ($('cEq').value || '').trim(), desc = ($('cDesc').value || '').trim();
+    const a = new Date(ini), b = new Date(fin);
+    if (!ini || isNaN(a)) { toast(L('Indica la hora de inicio del cambio.', 'Enter the change start time.'), 'warn'); return; }
+    if (isNaN(b) || b < a) { toast(L('La hora de fin no puede ser anterior al inicio.', 'End time cannot be before start.'), 'warn'); return; }
+    if (!desc) { toast(L('Describe el cambio.', 'Describe the change.'), 'warn'); return; }
+    CAMBIOS.push({ id: 'C' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), ini: a.toISOString(), fin: b.toISOString(), equipo: eq, descripcion: desc });
+    lsSet('cambios', CAMBIOS);
+    $('cDesc').value = '';
+    renderCambios();
+    toast(L('Cambio registrado', 'Change recorded'), 'ok', 1400);
+  });
+  on('applyFichas', () => {
+    FICHAS_TXT = $('fichasEq').value;
+    lsSet('fichas', FICHAS_TXT);
+    const r = opLib().parseFichas(FICHAS_TXT);
+    FICHAS = r.fichas;
+    $('fichasNote').textContent = L(`${fmtN(Object.keys(FICHAS).length)} equipo(s) con ficha.${r.errores.length ? ' Líneas sin equipo: ' + r.errores.join(', ') + '.' : ''}`, `${fmtN(Object.keys(FICHAS).length)} host(s) with a record.${r.errores.length ? ' Lines without a host: ' + r.errores.join(', ') + '.' : ''}`);
+  });
+  on('limpiarGlobales', () => {
+    if (!confirm(L('Se borrarán los cambios conocidos, las fichas de equipo y las listas IOC de este navegador. Los casos no se tocan. ¿Continuar?', 'This deletes the known changes, host records and local IOC lists in this browser. Cases are not affected. Continue?'))) return;
+    CAMBIOS = []; FICHAS = {}; FICHAS_TXT = ''; LISTAS = opLib().parseListasIOC(''); LISTAS_TXT = '';
+    ['cambios', 'fichas', 'listasIOC'].forEach((k) => lsDel(k));
+    if ($('fichasEq')) $('fichasEq').value = '';
+    if ($('listasIOC')) $('listasIOC').value = '';
+    if ($('fichasNote')) $('fichasNote').textContent = '';
+    if ($('listasNote')) $('listasNote').textContent = '';
+    renderCambios(); renderOperacion();
+    toast(L('Ajustes globales borrados', 'Global settings deleted'), 'ok', 1800);
+  });
+  if ($('listasFile')) $('listasFile').onchange = () => {
+    const f = $('listasFile').files && $('listasFile').files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { toast(L('El archivo supera 5 MB. Divídelo o pega solo los valores.', 'The file is over 5 MB. Split it or paste only the values.'), 'warn', 6000); return; }
+    const rd = new FileReader();
+    rd.onload = () => {
+      const r = opLib().importarIOC(String(rd.result || ''));
+      const actual = $('listasIOC').value.trim();
+      $('listasIOC').value = (actual ? actual + '\n' : '') + r.texto;
+      $('listasNote').textContent = L(`${fmtN(r.n)} valor(es) leídos de ${r.origen}. Revísalos y pulsa Guardar listas.`, `${fmtN(r.n)} value(s) read from ${r.origen}. Review them and press Save lists.`);
+      $('listasFile').value = '';
+    };
+    rd.onerror = () => toast(L('No se pudo leer el archivo.', 'The file could not be read.'), 'err', 5000);
+    rd.readAsText(f);
+  };
+  on('applyListas', () => {
+    LISTAS_TXT = $('listasIOC').value;
+    lsSet('listasIOC', LISTAS_TXT);
+    LISTAS = opLib().parseListasIOC(LISTAS_TXT);
+    $('listasNote').textContent = L(`${fmtN(LISTAS.total)} valor(es).${LISTAS.errores.length ? ' Líneas no reconocidas: ' + LISTAS.errores.join(', ') + '.' : ''}`, `${fmtN(LISTAS.total)} value(s).${LISTAS.errores.length ? ' Unrecognized lines: ' + LISTAS.errores.join(', ') + '.' : ''}`);
+    renderOperacion();
+  });
+  document.addEventListener('click', (ev) => {
+    const t = ev.target; if (!t || !t.closest) return;
+    const add = t.closest('[data-rel-add]'); if (add) { registrarRelevo(add.dataset.relAdd); return; }
+    const txt = t.closest('[data-rel-txt]'); if (txt) { descargarRelevo(txt.dataset.relTxt); return; }
+    const op = t.closest('[data-rel-open]'); if (op) { openIncident(op.dataset.relOpen); return; }
+    const del = t.closest('[data-cambio-del]');
+    if (del) { CAMBIOS = CAMBIOS.filter((c) => c.id !== del.dataset.cambioDel); lsSet('cambios', CAMBIOS); renderCambios(); }
+  });
+  if ($('fichasEq')) $('fichasEq').value = FICHAS_TXT;
+  if ($('listasIOC')) $('listasIOC').value = LISTAS_TXT;
+  if ($('fichasNote')) $('fichasNote').textContent = L(`${fmtN(Object.keys(FICHAS).length)} equipo(s) con ficha.`, `${fmtN(Object.keys(FICHAS).length)} host(s) with a record.`);
+  if ($('listasNote')) $('listasNote').textContent = LISTAS && LISTAS.total ? L(`${fmtN(LISTAS.total)} valor(es).`, `${fmtN(LISTAS.total)} value(s).`) : '';
+  renderCambios();
+  renderOperacion();
+}

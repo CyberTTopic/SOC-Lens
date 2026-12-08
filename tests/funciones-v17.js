@@ -9,7 +9,7 @@ const dom = new JSDOM(html.replace(/<script src="(https:\/\/cdnjs|vendor\/)[^"]+
   beforeParse(win){
     win.XLSX={read:()=>({}),utils:{sheet_to_json:()=>[]},SSF:{}}; win.Chart=stubChart;
     win.jspdf={jsPDF:function(){return new Proxy({},{get:(t,k)=>k==='internal'?{pageSize:{getWidth:()=>210,getHeight:()=>297}}:k==='splitTextToSize'?(x)=>[String(x)]:k==='getNumberOfPages'?()=>1:(()=>{})})}};
-    win.alert=()=>{}; win.confirm=()=>true; win.scrollTo=()=>{};
+    win.alert=()=>{}; win.confirm=()=>true; win.scrollTo=()=>{}; win.TextDecoder=require('util').TextDecoder;
     win.matchMedia=()=>({matches:false,addListener(){},addEventListener(){},removeListener(){},removeEventListener(){}});
     win.requestAnimationFrame=cb=>setTimeout(cb,0); win.HTMLCanvasElement.prototype.getContext=()=>ctx; win.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/png;base64,AA==';
     win.URL.createObjectURL=()=>'blob:x'; win.URL.revokeObjectURL=()=>{}; win.HTMLAnchorElement.prototype.click=function(){};
@@ -39,7 +39,7 @@ const check=(n,ok,x='')=>results.push((ok?'PASS ':'FAIL ')+n+(x?' — '+x:''));
   // 4) Varios archivos con encabezados distintos
   const dec = new (w.TextDecoder || TextDecoder)();
   const enc = new (w.TextEncoder || TextEncoder)();
-  const fakeXlsx = { read: (buf) => JSON.parse(dec.decode(buf)), utils: { sheet_to_json: (ws) => ws.aoa }, SSF: {} };
+  const fakeXlsx = { read: (buf) => JSON.parse(typeof buf === 'string' ? buf : dec.decode(buf)), utils: { sheet_to_json: (ws) => ws.aoa }, SSF: {} };
   const oldX = w.XLSX; w.XLSX = fakeXlsx;
   const aoa1 = [['Timestamp','User','SourceIP','Host','EventID','Action','Status']];
   for (let i=0;i<8;i++) aoa1.push(['2026-10-26 02:1'+i+':00','jperez','198.51.100.23','SRV-DC-01','4625','Fallo de inicio de sesión','Failure']);

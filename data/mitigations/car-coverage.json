@@ -1,0 +1,1336 @@
+{
+  "source": {
+    "repo": "mitre-attack/car",
+    "license": "Apache License 2.0",
+    "commit": "ref: refs/heads/master"
+  },
+  "by_technique": {
+    "T1003.001": {
+      "exact": [
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-004",
+          "title": "Credential Dumping via Mimikatz",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-07-002",
+          "title": "Lsass Process Dump via Procdump",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-001",
+          "title": "Credential Dumping via Windows Task Manager",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-05-011",
+          "title": "Create Remote Thread into LSASS",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-004",
+          "title": "Credential Dumping via Mimikatz",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-07-002",
+          "title": "Lsass Process Dump via Procdump",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-001",
+          "title": "Credential Dumping via Windows Task Manager",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-05-011",
+          "title": "Create Remote Thread into LSASS",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-004",
+          "title": "Credential Dumping via Mimikatz",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-07-002",
+          "title": "Lsass Process Dump via Procdump",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-001",
+          "title": "Credential Dumping via Windows Task Manager",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-002",
+          "title": "Active Directory Dumping via NTDSUtil",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2020-05-001",
+          "title": "MiniDump of LSASS",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-05-011",
+          "title": "Create Remote Thread into LSASS",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1003.002": {
+      "exact": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-004",
+          "title": "Credential Dumping via Mimikatz",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-07-002",
+          "title": "Lsass Process Dump via Procdump",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-001",
+          "title": "Credential Dumping via Windows Task Manager",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-002",
+          "title": "Active Directory Dumping via NTDSUtil",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2020-05-001",
+          "title": "MiniDump of LSASS",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-05-011",
+          "title": "Create Remote Thread into LSASS",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1003.003": {
+      "exact": [
+        {
+          "id": "CAR-2019-08-002",
+          "title": "Active Directory Dumping via NTDSUtil",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2020-05-001",
+          "title": "MiniDump of LSASS",
+          "coverage": "Low"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2019-08-002",
+          "title": "Active Directory Dumping via NTDSUtil",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2020-05-001",
+          "title": "MiniDump of LSASS",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-004",
+          "title": "Credential Dumping via Mimikatz",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-07-002",
+          "title": "Lsass Process Dump via Procdump",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-001",
+          "title": "Credential Dumping via Windows Task Manager",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-08-002",
+          "title": "Active Directory Dumping via NTDSUtil",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2020-05-001",
+          "title": "MiniDump of LSASS",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-05-011",
+          "title": "Create Remote Thread into LSASS",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1021.001": {
+      "exact": [
+        {
+          "id": "CAR-2013-07-002",
+          "title": "RDP Connection Detection",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2013-10-001",
+          "title": "User Login Activity Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2016-04-005",
+          "title": "Remote Desktop Logon",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-07-002",
+          "title": "RDP Connection Detection",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2013-10-001",
+          "title": "User Login Activity Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2016-04-005",
+          "title": "Remote Desktop Logon",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-01-003",
+          "title": "SMB Events Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-05-003",
+          "title": "SMB Write Request",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-05-005",
+          "title": "SMB Copy and Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-07-002",
+          "title": "RDP Connection Detection",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2013-10-001",
+          "title": "User Login Activity Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-001",
+          "title": "RPC Activity",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-004",
+          "title": "Remote PowerShell Sessions",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-006",
+          "title": "Windows Remote Management (WinRM)",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2016-04-005",
+          "title": "Remote Desktop Logon",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1021.002": {
+      "exact": [
+        {
+          "id": "CAR-2013-01-003",
+          "title": "SMB Events Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-05-003",
+          "title": "SMB Write Request",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-05-005",
+          "title": "SMB Copy and Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-001",
+          "title": "RPC Activity",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-01-003",
+          "title": "SMB Events Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-05-003",
+          "title": "SMB Write Request",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-05-005",
+          "title": "SMB Copy and Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-001",
+          "title": "RPC Activity",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-01-003",
+          "title": "SMB Events Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-05-003",
+          "title": "SMB Write Request",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-05-005",
+          "title": "SMB Copy and Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-07-002",
+          "title": "RDP Connection Detection",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2013-10-001",
+          "title": "User Login Activity Monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-001",
+          "title": "RPC Activity",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-004",
+          "title": "Remote PowerShell Sessions",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-006",
+          "title": "Windows Remote Management (WinRM)",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2016-04-005",
+          "title": "Remote Desktop Logon",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1041": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1046": {
+      "exact": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-01-001",
+          "title": "Identifying Port Scanning Activity",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1047": {
+      "exact": [
+        {
+          "id": "CAR-2014-11-007",
+          "title": "Remote Windows Management Instrumentation (WMI) over RPC",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-12-001",
+          "title": "Remotely Launched Executables via WMI",
+          "coverage": "High"
+        },
+        {
+          "id": "CAR-2016-03-002",
+          "title": "Create Remote Process via WMIC",
+          "coverage": "Low"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1053.003": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-05-004",
+          "title": "Execution with AT",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-08-001",
+          "title": "Execution with schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2015-04-001",
+          "title": "Remotely Scheduled Tasks via AT",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2015-04-002",
+          "title": "Remotely Scheduled Tasks via Schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-09-001",
+          "title": "Scheduled Task - FileAccess",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-12-001",
+          "title": "Scheduled Task Creation or Modification Containing Suspicious Scripts, Extensions or User Writable Paths",
+          "coverage": "Medium"
+        }
+      ]
+    },
+    "T1053.005": {
+      "exact": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-08-001",
+          "title": "Execution with schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2015-04-002",
+          "title": "Remotely Scheduled Tasks via Schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-09-001",
+          "title": "Scheduled Task - FileAccess",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-12-001",
+          "title": "Scheduled Task Creation or Modification Containing Suspicious Scripts, Extensions or User Writable Paths",
+          "coverage": "Medium"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-08-001",
+          "title": "Execution with schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2015-04-002",
+          "title": "Remotely Scheduled Tasks via Schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-09-001",
+          "title": "Scheduled Task - FileAccess",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-12-001",
+          "title": "Scheduled Task Creation or Modification Containing Suspicious Scripts, Extensions or User Writable Paths",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-05-004",
+          "title": "Execution with AT",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-08-001",
+          "title": "Execution with schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2015-04-001",
+          "title": "Remotely Scheduled Tasks via AT",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2015-04-002",
+          "title": "Remotely Scheduled Tasks via Schtasks",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-09-001",
+          "title": "Scheduled Task - FileAccess",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-12-001",
+          "title": "Scheduled Task Creation or Modification Containing Suspicious Scripts, Extensions or User Writable Paths",
+          "coverage": "Medium"
+        }
+      ]
+    },
+    "T1059.001": {
+      "exact": [
+        {
+          "id": "CAR-2014-04-003",
+          "title": "Powershell Execution",
+          "coverage": "High"
+        },
+        {
+          "id": "CAR-2014-04-003",
+          "title": "Powershell Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-004",
+          "title": "Remote PowerShell Sessions",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2014-04-003",
+          "title": "Powershell Execution",
+          "coverage": "High"
+        },
+        {
+          "id": "CAR-2014-04-003",
+          "title": "Powershell Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-004",
+          "title": "Remote PowerShell Sessions",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-02-003",
+          "title": "Processes Spawning cmd.exe",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-04-003",
+          "title": "Powershell Execution",
+          "coverage": "High"
+        },
+        {
+          "id": "CAR-2014-04-003",
+          "title": "Powershell Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-002",
+          "title": "Outlier Parents of Cmd",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-11-004",
+          "title": "Remote PowerShell Sessions",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-01-002",
+          "title": "Unusually Long Command Line Strings",
+          "coverage": "Low"
+        }
+      ]
+    },
+    "T1078": {
+      "exact": [
+        {
+          "id": "CAR-2013-02-008",
+          "title": "Simultaneous Logins on a Host",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-02-012",
+          "title": "User Logged in to Multiple Hosts",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-05-003",
+          "title": "SMB Write Request",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-05-005",
+          "title": "SMB Copy and Execution",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-10-001",
+          "title": "User Login Activity Monitoring",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1087.002": {
+      "exact": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2016-03-001",
+          "title": "Host Discovery Commands",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2016-03-001",
+          "title": "Host Discovery Commands",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2016-03-001",
+          "title": "Host Discovery Commands",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1098": {
+      "exact": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1098.004": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        }
+      ]
+    },
+    "T1105": {
+      "exact": [
+        {
+          "id": "CAR-2013-07-001",
+          "title": "Suspicious Arguments",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-005",
+          "title": "BITSAdmin Download File",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-006",
+          "title": "CertUtil Download With URLCache and Split Arguments",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-007",
+          "title": "CertUtil Download With VerifyCtl and Split Arguments",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1110.001": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1110.003": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1136.001": {
+      "exact": [
+        {
+          "id": "CAR-2021-05-010",
+          "title": "Create local admin accounts using net exe",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2021-05-010",
+          "title": "Create local admin accounts using net exe",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-010",
+          "title": "Create local admin accounts using net exe",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1136.002": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2021-05-010",
+          "title": "Create local admin accounts using net exe",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1197": {
+      "exact": [
+        {
+          "id": "CAR-2021-05-004",
+          "title": "BITS Job Persistence",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-005",
+          "title": "BITSAdmin Download File",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1204.002": {
+      "exact": [
+        {
+          "id": "CAR-2021-05-002",
+          "title": "Batch File Write to System32",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2021-05-002",
+          "title": "Batch File Write to System32",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-002",
+          "title": "Batch File Write to System32",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1218.005": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2014-03-006",
+          "title": "RunDLL32.exe monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2019-04-002",
+          "title": "Generic Regsvr32",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-003",
+          "title": "Squiblydoo",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-11-009",
+          "title": "Compiled HTML Access",
+          "coverage": "High"
+        },
+        {
+          "id": "CAR-2020-11-010",
+          "title": "CMSTP",
+          "coverage": "High"
+        }
+      ]
+    },
+    "T1218.010": {
+      "exact": [
+        {
+          "id": "CAR-2019-04-002",
+          "title": "Generic Regsvr32",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-003",
+          "title": "Squiblydoo",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2019-04-002",
+          "title": "Generic Regsvr32",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-003",
+          "title": "Squiblydoo",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-006",
+          "title": "RunDLL32.exe monitoring",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2019-04-002",
+          "title": "Generic Regsvr32",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2019-04-003",
+          "title": "Squiblydoo",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-11-009",
+          "title": "Compiled HTML Access",
+          "coverage": "High"
+        },
+        {
+          "id": "CAR-2020-11-010",
+          "title": "CMSTP",
+          "coverage": "High"
+        }
+      ]
+    },
+    "T1486": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1490": {
+      "exact": [
+        {
+          "id": "CAR-2021-01-009",
+          "title": "Detecting Shadow Copy Deletion or Resize",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-05-003",
+          "title": "BCDEdit Failure Recovery Modification",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": []
+    },
+    "T1543.003": {
+      "exact": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-09-005",
+          "title": "Service Outlier Executables",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-02-001",
+          "title": "Service Binary Modifications",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-005",
+          "title": "Remotely Launched Executables via Services",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-002",
+          "title": "Services launching Cmd",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-09-005",
+          "title": "Service Outlier Executables",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-02-001",
+          "title": "Service Binary Modifications",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-005",
+          "title": "Remotely Launched Executables via Services",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-002",
+          "title": "Services launching Cmd",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2013-09-005",
+          "title": "Service Outlier Executables",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-02-001",
+          "title": "Service Binary Modifications",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-005",
+          "title": "Remotely Launched Executables via Services",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-05-002",
+          "title": "Services launching Cmd",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1547.001": {
+      "exact": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-03-001",
+          "title": "Reg.exe called from Command Shell",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-05-003",
+          "title": "Rare LolBAS Command Lines",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-12-002",
+          "title": "Modification of Default Startup Folder in the Registry Key 'Common Startup'",
+          "coverage": "Medium"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-03-001",
+          "title": "Reg.exe called from Command Shell",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-05-003",
+          "title": "Rare LolBAS Command Lines",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-12-002",
+          "title": "Modification of Default Startup Folder in the Registry Key 'Common Startup'",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-03-001",
+          "title": "Reg.exe called from Command Shell",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-05-003",
+          "title": "Rare LolBAS Command Lines",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-11-002",
+          "title": "Registry Edit with Modification of Userinit, Shell or Notify",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2021-12-002",
+          "title": "Modification of Default Startup Folder in the Registry Key 'Common Startup'",
+          "coverage": "Medium"
+        }
+      ]
+    },
+    "T1547.006": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-01-002",
+          "title": "Autorun Differences",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-03-001",
+          "title": "Reg.exe called from Command Shell",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2020-05-003",
+          "title": "Rare LolBAS Command Lines",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-11-002",
+          "title": "Registry Edit with Modification of Userinit, Shell or Notify",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2021-12-002",
+          "title": "Modification of Default Startup Folder in the Registry Key 'Common Startup'",
+          "coverage": "Medium"
+        }
+      ]
+    },
+    "T1548.003": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-10-002",
+          "title": "DLL Injection via Load Library",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2019-04-001",
+          "title": "UAC Bypass",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-01-008",
+          "title": "Disable UAC",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2021-02-002",
+          "title": "Get System Elevation",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1548.006": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-10-002",
+          "title": "DLL Injection via Load Library",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2019-04-001",
+          "title": "UAC Bypass",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2021-01-008",
+          "title": "Disable UAC",
+          "coverage": "Medium"
+        },
+        {
+          "id": "CAR-2021-02-002",
+          "title": "Get System Elevation",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1553.001": {
+      "exact": [],
+      "parent_technique": [
+        {
+          "id": "CAR-2021-05-001",
+          "title": "Attempt To Add Certificate To Untrusted Store",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1558.003": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1560.001": {
+      "exact": [
+        {
+          "id": "CAR-2013-07-005",
+          "title": "Command Line Usage of Archiving Software",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-07-005",
+          "title": "Command Line Usage of Archiving Software",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-07-005",
+          "title": "Command Line Usage of Archiving Software",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1569.002": {
+      "exact": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2014-02-001",
+          "title": "Service Binary Modifications",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-005",
+          "title": "Remotely Launched Executables via Services",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-012",
+          "title": "Create Service In Suspicious File Path",
+          "coverage": "Moderate"
+        }
+      ],
+      "parent_technique": [
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2014-02-001",
+          "title": "Service Binary Modifications",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-005",
+          "title": "Remotely Launched Executables via Services",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-012",
+          "title": "Create Service In Suspicious File Path",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2013-04-002",
+          "title": "Quick execution of a series of suspicious commands",
+          "coverage": "Low"
+        },
+        {
+          "id": "CAR-2014-02-001",
+          "title": "Service Binary Modifications",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2014-03-005",
+          "title": "Remotely Launched Executables via Services",
+          "coverage": "Moderate"
+        },
+        {
+          "id": "CAR-2021-05-012",
+          "title": "Create Service In Suspicious File Path",
+          "coverage": "Moderate"
+        }
+      ]
+    },
+    "T1595": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1685": {
+      "exact": [],
+      "parent_technique": []
+    },
+    "T1685.005": {
+      "exact": [],
+      "parent_technique": []
+    }
+  }
+}
