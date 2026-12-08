@@ -145,6 +145,14 @@ Base: the original v5.0 single-file app (SHA-256 7384627d575516813e0982162abe631
 - Mitigations: curated entries for SL-ATT-032 to SL-ATT-039 are now in tools/mitigations/build-mitigations.py. The build runs without errors and covers all 39 rules. The new entries are marked "revisión humana pendiente" in the script and need human review; they are not yet in revision-humana.md, which covers only the 23 original catalog rules.
 - Limits: the port field depends on the export including it. Without it, the detector falls back to destinations only.
 
+## Round 8: full English interface (2026-12-08)
+
+- When the language is English, the generated texts are translated too: findings, playbook steps, containment actions, the case report, the correlation map, the MITRE tab, the triage and the settings labels. Before, they stayed in Spanish by design.
+- Translation lives in js/i18n-en-extra.js: exact text matches plus templates that keep the data (IPs, accounts, hosts, counts). The data in the file (values from the logs) is never translated.
+- Attributes (titles, aria-label, placeholders) use the same translation as the text.
+- Switching back to Spanish restores the original text.
+- Limits: the exported files (CSV, Word, PDF) and the local assistant's free-text answers are not translated yet. A new detector or rule with new Spanish text needs an entry in js/i18n-en-extra.js; otherwise it stays in Spanish until added.
+
 ## Language (Spanish / English)
 
 - EN / ES button at the start of the top bar. The choice is stored in this browser only (`soclens.v5.lang`).
