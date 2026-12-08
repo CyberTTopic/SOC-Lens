@@ -382,6 +382,9 @@ let saveTriageTimer = null, saveNotesTimer = null;
 
 const TABS = [
   { key: 'inicio', icon: '🏠', label: 'Inicio' },
+  { key: 'analiza', icon: '🧪', label: 'Analizador previo' },
+  { key: 'sandbox', icon: '🧫', label: 'Sandbox de comandos' },
+  { key: 'fw', icon: '🧱', label: 'Brechas de firewall' },
   { key: 'dash', icon: '📊', label: 'Dashboard' },
   { key: 'inc', icon: '🧩', label: 'Incidentes' },
   { key: 'grafo', icon: '🕸️', label: 'Correlación' },
@@ -394,12 +397,14 @@ const TABS = [
   { key: 'ia', icon: '🤖', label: 'Asistente IA' },
   { key: 'ajustes', icon: '⚙️', label: 'Ajustes' }
 ];
+/* Color de cada sección: identifica la pestaña en el menú y en la portada. */
+const TAB_ACC = { inicio: '#22d3ee', analiza: '#10b981', sandbox: '#f59e0b', fw: '#f43f5e', dash: '#60a5fa', inc: '#fb923c', grafo: '#a78bfa', explo: '#2dd4bf', ent: '#f472b6', mitre: '#818cf8', ioc: '#34d399', triage: '#fbbf24', rep: '#94a3b8', ia: '#c084fc', ajustes: '#64748b' };
 const TITLES = Object.fromEntries(TABS.map((t) => [t.key, t.key === 'ia' ? 'Asistente IA' : t.label]));
 
 /* ---------- navegación ---------- */
 function buildNav() {
-  $('nav').innerHTML = TABS.map((t, i) => `${t.key === 'ajustes' ? '<hr>' : ''}
-    <button type="button" role="tab" id="tab-${t.key}" aria-controls="t-${t.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${t.key}">
+  $('nav').innerHTML = TABS.map((t, i) => `${t.key === 'ajustes' || t.key === 'dash' ? '<hr>' : ''}
+    <button type="button" role="tab" id="tab-${t.key}" data-style="--acc:${TAB_ACC[t.key] || '#22d3ee'}" aria-controls="t-${t.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${t.key}">
       <span class="ic" aria-hidden="true">${t.icon}</span><span>${esc(t.label)}</span>
     </button>`).join('');
   $$('#nav button').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
@@ -418,7 +423,7 @@ function currentTab() {
 }
 function showTab(t) {
   if (!TABS.some((x) => x.key === t)) return;
-  if (!analyzed && !['inicio', 'ia', 'ajustes'].includes(t)) { toast('Primero carga un archivo o usa la demo.', 'warn'); return; }
+  if (!analyzed && !['inicio', 'ia', 'ajustes', 'analiza', 'sandbox', 'fw'].includes(t)) { toast('Primero carga un archivo o usa la demo.', 'warn'); return; }
   const meta = TABS.find((x) => x.key === t);
   $$('#nav button').forEach((b) => {
     const on = b.dataset.tab === t;
@@ -442,6 +447,7 @@ function renderTab(t) {
   if (t === 'inicio') { renderGuia(); return; }
   if (t === 'ajustes') { renderCalidad(); renderMapping(); renderAllow(); renderStorage(); renderDeps(); renderExtras(); return; }
   if (t === 'ia') { updateAiChars(); return; }
+  if (['analiza', 'sandbox', 'fw'].includes(t)) { if (window.SOC_HERR_UI) window.SOC_HERR_UI.render(t); return; }
   if (!analyzed) return;
   if (!dirty.has(t) && t !== 'explo') return;
   switch (t) {
@@ -1583,12 +1589,16 @@ function clearIncidentFilters() {
   if ($('incQ')) $('incQ').value = '';
   renderIncidentes();
 }
+/* Etiquetas de los gráficos (canvas): en inglés se traducen con el mismo diccionario que el resto de la interfaz. */
+function trC(s) {
+  return (window.isUiEn && window.isUiEn() && window.SOC_I18N_TRANSLATE) ? window.SOC_I18N_TRANSLATE(s) : s;
+}
 function sevConfig() {
   const p = palette();
   const sevs = ['Crítico', 'Alto', 'Medio', 'Bajo'];
   return {
     type: 'doughnut',
-    data: { labels: sevs, datasets: [{ data: sevs.map((s) => INCIDENTS.filter((i) => i.sev === s).length), backgroundColor: sevs.map((s) => COL[s]), borderWidth: 0 }] },
+    data: { labels: sevs.map(trC), datasets: [{ data: sevs.map((s) => INCIDENTS.filter((i) => i.sev === s).length), backgroundColor: sevs.map((s) => COL[s]), borderWidth: 0 }] },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '62%',
       onClick: (evt, els) => { if (els.length) filterIncidentsBySeverity(sevs[els[0].index]); },
@@ -1603,7 +1613,7 @@ function topConfig() {
   const tipos = Object.entries(FINDINGS.reduce((m, f) => { const k = topType(f); m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]);
   return {
     type: 'bar',
-    data: { labels: tipos, datasets: [{ label: 'Hallazgos', data: tipos.map((t) => FINDINGS.filter((f) => topType(f) === t).length), backgroundColor: '#22d3ee88', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 6 }] },
+    data: { labels: tipos.map(trC), datasets: [{ label: trC('Hallazgos'), data: tipos.map((t) => FINDINGS.filter((f) => topType(f) === t).length), backgroundColor: '#22d3ee88', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: p.mut, precision: 0 }, grid: { color: p.line } }, y: { ticks: { color: p.txt, font: { size: 10 } }, grid: { display: false } } } }
   };
 }
@@ -1612,7 +1622,7 @@ function entConfig() {
   const ent = Object.entries(RISK).sort((a, b) => b[1].score - a[1].score).slice(0, 8);
   return {
     type: 'bar',
-    data: { labels: ent.map(([k]) => k.replace(':', ': ')), datasets: [{ label: 'Puntaje', data: ent.map(([, v]) => v.score), backgroundColor: ent.map(([k]) => k.startsWith('IP') ? '#f9731688' : k.startsWith('Usuario') ? '#8b5cf688' : '#22d3ee88'), borderRadius: 6 }] },
+    data: { labels: ent.map(([k]) => trC(k.replace(':', ': '))), datasets: [{ label: trC('Puntaje'), data: ent.map(([, v]) => v.score), backgroundColor: ent.map(([k]) => k.startsWith('IP') ? '#f9731688' : k.startsWith('Usuario') ? '#8b5cf688' : '#22d3ee88'), borderRadius: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: p.mut }, grid: { color: p.line } }, y: { ticks: { color: p.txt, font: { size: 10 } }, grid: { display: false } } } }
   };
 }
@@ -1622,7 +1632,7 @@ function hostConfig() {
   const hosts = [...flagged.reduce((m, e) => { const h = hostOf(e); if (h) m.set(h, (m.get(h) || 0) + 1); return m; }, new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8);
   return {
     type: 'bar',
-    data: { labels: hosts.map((h) => h[0]), datasets: [{ label: 'Eventos con hallazgo', data: hosts.map((h) => h[1]), backgroundColor: '#f9731688', borderColor: '#f97316', borderWidth: 1, borderRadius: 6 }] },
+    data: { labels: hosts.map((h) => h[0]), datasets: [{ label: trC('Eventos con hallazgo'), data: hosts.map((h) => h[1]), backgroundColor: '#f9731688', borderColor: '#f97316', borderWidth: 1, borderRadius: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: p.mut, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: p.mut, precision: 0 }, grid: { color: p.line } } } }
   };
 }
@@ -1632,7 +1642,7 @@ function deptConfig() {
   const dept = [...flagged.reduce((m, e) => { if (e.dept) m.set(e.dept, (m.get(e.dept) || 0) + 1); return m; }, new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8);
   return {
     type: 'bar',
-    data: { labels: dept.map((d) => d[0]), datasets: [{ label: 'Eventos con hallazgo', data: dept.map((d) => d[1]), backgroundColor: '#8b5cf688', borderColor: '#8b5cf6', borderWidth: 1, borderRadius: 6 }] },
+    data: { labels: dept.map((d) => d[0]), datasets: [{ label: trC('Eventos con hallazgo'), data: dept.map((d) => d[1]), backgroundColor: '#8b5cf688', borderColor: '#8b5cf6', borderWidth: 1, borderRadius: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: p.mut, precision: 0 }, grid: { color: p.line } }, y: { ticks: { color: p.txt, font: { size: 10 } }, grid: { display: false } } } }
   };
 }
@@ -1658,8 +1668,8 @@ function trendConfig() {
     data: {
       labels: keys,
       datasets: [
-        { label: 'Eventos', data: keys.map((k) => all.get(k)), backgroundColor: '#22d3ee77', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 4 },
-        { label: 'Con hallazgo', data: keys.map((k) => flg.get(k) || 0), backgroundColor: '#f43f5ecc', borderColor: '#f43f5e', borderWidth: 0, borderRadius: 4 }
+        { label: trC('Eventos'), data: keys.map((k) => all.get(k)), backgroundColor: '#22d3ee77', borderColor: '#22d3ee', borderWidth: 1, borderRadius: 4 },
+        { label: trC('Con hallazgo'), data: keys.map((k) => flg.get(k) || 0), backgroundColor: '#f43f5ecc', borderColor: '#f43f5e', borderWidth: 0, borderRadius: 4 }
       ]
     },
     options: {
@@ -3928,7 +3938,7 @@ function techAnnexHtml(open = false) {
       ${INCIDENTS.map((i) => `<div class="rep-section">
         <h4>${i.id} · ${esc(i.title)} <span class="badge ${i.sev}">${i.sev}</span> <span class="muted small">riesgo ${i.risk}/100</span></h4>
         <div class="table-wrap"><table><tbody>${fichaInterna(i).map(([k, v]) => `<tr><th scope="row" data-style="width:210px">${esc(tr(k))}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="muted small" data-style="margin:6px 0">${tr('Cadena:')} ${i.tactics.map((t) => esc(`${t} (${tacPlain(t, '')})`)).join(' → ') || '—'}</p>
+        <p class="muted small" data-style="margin:6px 0">${tr('Cadena:')} ${i.tactics.map((t) => { const pl = tacPlain(t, ''); return esc(pl && pl.toLowerCase() !== String(t).toLowerCase() ? `${t} (${pl})` : t); }).join(' → ') || '—'}</p>
         ${i.findings.map((f0) => { const f = Object.assign({}, f0, fx(f0)); return `<div class="annex-finding" data-style="border-left-color:${COL[f.sev]}">
           <b>${f.id} · [${f.sev}] ${esc(f.title)}</b> <span class="muted small">· ${esc(f.tactic)} · ${esc(f.mitre.join(', ') || '—')} · ${fmtN(f.evidenceTotal)} ${tr('evidencia(s)')}</span>
           <p><b>${tr('Qué pasó:')}</b> ${esc(f.desc)}</p>
@@ -6435,7 +6445,7 @@ function init() {
   updateSrcLine();
   updateSideStats();
   const h = (location.hash || '').replace('#', '');
-  if (h && ['inicio', 'ia', 'ajustes'].includes(h)) showTab(h); else showTab('inicio');
+  if (h && ['inicio', 'ia', 'ajustes', 'analiza', 'sandbox', 'fw'].includes(h)) showTab(h); else showTab('inicio');
   if (!libStatus().xlsx) toast('XLSX no se cargó: revisa la conexión a internet antes de importar archivos.', 'err', 9000);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => LIBS_READY.then(init));
