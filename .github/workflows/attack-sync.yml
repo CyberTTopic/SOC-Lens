@@ -1,0 +1,54 @@
+name: ATT&CK sync
+
+# Runs weekly and on demand. It downloads the official ATT&CK bundle, rebuilds
+# data/attack/techniques.json and checks that every rule still points to a
+# current technique. It never pushes: the result is uploaded as an artifact
+# for a person to review and commit.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Download and rebuild the ATT&CK technique list
+        run: node tools/attack/sync-attack.mjs
+
+      - name: Fetch the source repositories used for mitigations (D3FEND, CAR, OSCAL)
+        run: |
+          set -e
+          mkdir -p /tmp/src
+          git clone -q --depth 1 https://github.com/d3fend/d3fend-ontology.git /tmp/src/d3fend-ontology
+          git clone -q --depth 1 https://github.com/mitre-attack/car.git /tmp/src/car
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/usnistgov/oscal-content.git /tmp/src/oscal
+          (cd /tmp/src/oscal && git sparse-checkout set nist.gov/SP800-53/rev5/json)
+
+      - name: Install Python dependencies for the mitigation builder
+        run: pip install -q pyyaml rdflib
+
+      - name: Rebuild mitigations and SIEM queries
+        run: |
+          python3 tools/mitigations/build-mitigations.py /tmp/src/d3fend-ontology /tmp/src/car /tmp/src/oscal
+          node tools/attack/generate-queries.mjs
+
+      - name: Check rules against the current ATT&CK
+        run: node tools/attack/check-rules.mjs
+
+      - name: Upload the rebuilt data for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: attack-data
+          path: |
+            data/attack/
+            data/mitigations/

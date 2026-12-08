@@ -11,12 +11,21 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      - name: ATT&CK rules - ids, techniques and self-test examples
+        run: |
+          node --check tools/attack/sync-attack.mjs
+          node --check tools/attack/check-rules.mjs
+          node tools/attack/check-rules.mjs
 
       - name: Syntax of JavaScript files
         run: |
           node --check js/libs.js
           node --check js/app.js
+          node --check js/i18n.js
+          node --check js/i18n-strings.js
+          node --check js/dstyle.js
 
       - name: Security rules in index.html
         run: |
@@ -24,6 +33,17 @@ jobs:
           # script-src must not allow unsafe-inline
           if grep -o "script-src[^;]*" index.html | grep -q "unsafe-inline"; then
             echo "ERROR: script-src allows unsafe-inline"; exit 1
+          fi
+          # style-src must not allow unsafe-inline either
+          if grep -o "style-src[^;]*" index.html | grep -q "unsafe-inline"; then
+            echo "ERROR: style-src allows unsafe-inline"; exit 1
+          fi
+          # no style attributes or <style> blocks (CSP blocks them); use data-style and css/ instead
+          if grep -nE '(^|[[:space:]])style=' index.html js/*.js; then
+            echo "ERROR: style attribute found; use data-style=\"prop:value\" instead"; exit 1
+          fi
+          if grep -nE '<style' index.html; then
+            echo "ERROR: <style> block found in index.html; move it to css/"; exit 1
           fi
           # no inline event handlers in the page markup
           if grep -nE ' on[a-z]+="' index.html; then
