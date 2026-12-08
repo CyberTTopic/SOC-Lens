@@ -1,6 +1,7 @@
 /* SOC Lens · idioma de la interfaz (español por defecto, English disponible).
- * Traduce los textos fijos de la interfaz (menú, encabezados, botones, página de inicio).
- * El análisis, los hallazgos, los mensajes generados y los informes conservan su idioma actual.
+ * Traduce los textos de la interfaz: menús, encabezados, botones, paneles, hallazgos, playbook e informes.
+ * Los textos generados se traducen con js/i18n-en-extra.js (coincidencia exacta y plantillas con datos).
+ * Los datos del archivo (IP, usuarios, equipos, valores de los registros) no se traducen.
  * Sin dependencias. El idioma elegido se guarda solo en este navegador. */
 (function () {
   'use strict';
@@ -563,6 +564,10 @@
     '⬇ JSON': '⬇ JSON',
     'Extraídos solo de eventos con hallazgo.': 'Extracted only from events with a finding.'
   };
+  // Textos generados (hallazgos, playbook, informe, paneles) y plantillas con datos: js/i18n-en-extra.js.
+  var EXTRA = window.SOC_I18N_EXTRA || { exact: {}, translate: function () { return null; } };
+  Object.keys(EXTRA.exact).forEach(function (k) { if (DICT[k] === undefined) DICT[k] = EXTRA.exact[k]; });
+  function patternEn(text) { return EXTRA.translate(text); }
   // Diccionario compartido: tr() de i18n-strings.js lo usa como respaldo para textos de la interfaz.
   window.SOC_I18N_DICT = DICT;
   var EN_TO_ES = {};
@@ -596,7 +601,8 @@
     }
     if (lang === 'en') {
       var en = DICT[trimmed];
-      if (en === undefined) return;
+      if (en === undefined) en = patternEn(trimmed);
+      if (en === undefined || en === null) return;
       if (!originals.has(node)) originals.set(node, trimmed);
       var next = raw.replace(trimmed, en);
       if (next !== raw) node.nodeValue = next;
@@ -615,7 +621,8 @@
       if (val == null) return;
       if (lang === 'en') {
         var en = DICT[val.trim()];
-        if (en === undefined) return;
+        if (en === undefined) en = patternEn(val.trim());
+        if (en === undefined || en === null) return;
         if (saved[name] === undefined) saved[name] = val;
         el.setAttribute(name, en);
       } else if (saved[name] !== undefined) {
