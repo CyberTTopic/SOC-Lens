@@ -188,3 +188,19 @@ Base: the original v5.0 single-file app (SHA-256 7384627d575516813e0982162abe631
 - Analyst review of the ATT&CK rules and of the editorial links in `data/mitigations/curated-map.json`.
 - Run the KQL and SPL queries against a SIEM. They are generated, not executed.
 - Catalog and field map are integrated in `data/catalog/`. Elastic queries stay withheld: ELAST-001 to 003 are replaced by SL-ATT-014 to 016.
+
+## Round 9: complete English interface (2026-12-08)
+
+- Chart labels (canvas) now follow the language: severity, top findings, entities, hosts, departments and trend series.
+- Report: the attack chain no longer repeats the tactic name in parentheses when the English name is the same.
+- Menus, sidebar, MITRE, report and settings: additional strings translated (options, export buttons, playback controls, lateral movement, severity levels, placeholders).
+- Round-trip check (English to Spanish and back): identical per tab, except the report timestamp.
+- Test suite passes.
+
+## Round 10: redesigned home, pre-download analyzer, command sandbox, firewall gaps (2026-12-08)
+
+- Home: four colored entry points (SIEM logs, pre-download analyzer, command sandbox, firewall gaps). Each section has its own color in the menu.
+- Pre-download analyzer (local, nothing is sent): links (scheme, punycode, brand look-alikes, executable downloads, shorteners), raw emails (From/Reply-To mismatch, SPF/DKIM/DMARC results, link text vs real target, double extensions, macros, urgency language) and files (SHA-256, real type vs extension, macros, executables inside ZIP, embedded links and IPs).
+- Command sandbox (static, nothing is executed): explains Linux, macOS and Windows commands with MITRE ATT&CK IDs, decodes encoded PowerShell (-EncodedCommand) and base64 pipelines, lists what to check in logs and mitigations, and shows a simulated effect per step.
+- Firewall gaps: 12 evasion techniques seen from detection, with the telemetry each one needs, where it usually fails and the controls that reduce it. Coverage is computed from the telemetry marked by the user (saved only in this browser). It contains no steps to carry out evasion.
+- Remaining Spanish text in the English view removed; new strings are translated.
