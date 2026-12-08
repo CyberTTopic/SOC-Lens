@@ -1322,35 +1322,6 @@ function estadoFinding(key) { return (TRI[key] && TRI[key].estado) || 'Nuevo'; }
 function estadoInc(inc) {
   return inc.findings.some((f) => !CERRADOS.includes(estadoFinding(f.key))) ? 'Abierto' : 'Cerrado';
 }
-function decide(inc) {
-  if (isUiEn()) return decideEn(inc);
-  const tac = new Set(inc.findings.map((f) => f.tactic));
-  if (inc.sev === 'Crítico') return { nivel: 'Escalar a respuesta a incidentes', accion: 'Aislar los equipos afectados, deshabilitar las cuentas comprometidas, preservar evidencia y restablecer credenciales.', confianza: inc.hasSuccess ? 'Alta' : 'Media' };
-  if (tac.has('Lateral Movement')) return { nivel: 'Contener', accion: 'Restringir las cuentas usadas para moverse y validar sesiones en equipos sensibles.', confianza: 'Media' };
-  if (inc.sev === 'Alto') return { nivel: 'Investigar con prioridad', accion: 'Validar con el propietario del activo y revisar la actividad posterior.', confianza: 'Media' };
-  return { nivel: 'Monitorear y validar', accion: 'Confirmar que la actividad es legítima y documentar si es falso positivo.', confianza: 'Baja' };
-}
-function narrativa(inc) {
-  if (isUiEn()) return narrativaEn(inc);
-  const rango = inc.t0 && inc.t1 ? `Entre ${fmt(inc.t0)} y ${fmt(inc.t1)}` : 'Sin fechas válidas';
-  const ext = inc.ips.filter((ip) => !isPrivate(ip)), int = inc.ips.filter((ip) => isPrivate(ip));
-  const origen = ext.length ? `desde el exterior (${ext.slice(0, 3).join(', ')})` : int.length ? `desde la red interna (${int.slice(0, 3).join(', ')})` : 'sin origen identificado';
-  let t = `${rango} se registraron ${inc.findings.length} hallazgo(s) y ${inc.eventCount} evento(s) que involucran a ${inc.users.length ? inc.users.slice(0, 4).join(', ') : 'usuarios no identificados'} ${origen}, con actividad sobre ${inc.hosts.slice(0, 5).join(', ') || 'equipos no identificados'}. `;
-  t += `La secuencia observada fue: ${inc.tactics.join(' → ') || 'sin táctica asignada'}. `;
-  t += inc.hasSuccess
-    ? 'Hubo al menos un inicio de sesión exitoso asociado a intentos fallidos o actividad sospechosa, por lo que el acceso debe considerarse potencialmente comprometido.'
-    : 'No se observó un acceso exitoso asociado en los registros; la evidencia sugiere actividad sospechosa que debe confirmarse.';
-  return t;
-}
-function remediacion(inc) {
-  if (isUiEn()) return remediacionEn(inc);
-  const cats = uniq(inc.findings.map((f) => f.cat));
-  return {
-    contener: uniq([decide(inc).accion, ...(inc.hasSuccess ? ['Revocar sesiones activas y restablecer las credenciales de las cuentas implicadas.'] : []), ...cats.map((c) => (PLAN[c] || {}).c).filter(Boolean)]),
-    investigar: uniq([...cats.map((c) => (PLAN[c] || {}).i).filter(Boolean), ...inc.findings.map((f) => f.accion).filter(Boolean)]),
-    prevenir: uniq([...cats.map((c) => (PLAN[c] || {}).r).filter(Boolean), 'Preservar los logs originales como evidencia antes de cualquier cambio.'])
-  };
-}
 function pbSteps(inc) {
   const cats = uniq(inc.findings.map((f) => f.cat));
   return uniq(cats.flatMap((c) => PLAYBOOK[c] || []).concat(['Preservar los logs originales como evidencia']));
@@ -2014,6 +1985,9 @@ async function graphPng() {
 
 /* ---------- render: explorador ---------- */
 const QFIELDS = new Set(['user', 'ip', 'host', 'dest', 'dept', 'eid', 'sev', 'cat', 'sheet', 'flag']);
+/* Alias en inglés de los campos y de los valores de severidad (la búsqueda acepta ambos idiomas). */
+const QALIAS = { severity: 'sev', category: 'cat', eventid: 'eid', account: 'user', source: 'ip', destination: 'dest', department: 'dept' };
+const SEV_ALIAS = { critical: 'crítico', critico: 'crítico', high: 'alto', medium: 'medio', low: 'bajo' };
 function parseQuery(q) {
   const f = { text: [], neg: [], fields: {} };
   const tokens = String(q || '').match(/"[^"]*"|\S+/g) || [];
@@ -2022,8 +1996,10 @@ function parseQuery(q) {
     if (t.startsWith('-') && t.length > 1) { neg = true; t = t.slice(1); }
     t = t.replace(/^"|"$/g, '');
     const m = t.match(/^([a-z]+):(.+)$/i);
-    if (m && QFIELDS.has(m[1].toLowerCase())) {
-      const item = { k: m[1].toLowerCase(), v: m[2].replace(/^"|"$/g, '').toLowerCase() };
+    const campo = m ? (QALIAS[m[1].toLowerCase()] || m[1].toLowerCase()) : '';
+    if (m && QFIELDS.has(campo)) {
+      const valor = m[2].replace(/^"|"$/g, '').toLowerCase();
+      const item = { k: campo, v: campo === 'sev' ? (SEV_ALIAS[norm(valor)] || valor) : valor };
       if (neg) f.neg.push(item); else f.fields[item.k] = item.v;
       return;
     }
@@ -2037,7 +2013,7 @@ function evText(e) {
 function evMatch(e, f) {
   const check = (k, v) => {
     if (k === 'sev') return !!FLAG[e.id] && norm(FLAG[e.id].sev) === norm(v);
-    if (k === 'cat') return !!FLAG[e.id] && [...FLAG[e.id].cats].some((c) => norm(c).includes(norm(v)));
+    if (k === 'cat') return !!FLAG[e.id] && [...FLAG[e.id].cats].some((c) => norm(c).includes(norm(v)) || norm(CAT_EN[c] || '').includes(norm(v)));
     if (k === 'flag') return v === 'si' ? !!FLAG[e.id] : v === 'no' ? !FLAG[e.id] : true;
     if (k === 'eid') return low(e.eid).includes(v);
     return low(e[k]).includes(v);
@@ -3379,7 +3355,8 @@ function entidadNombre() {
   const v = ($('entidad') && $('entidad').value || '').trim();
   if (v) return v;
   const d = dominioDetectado();
-  return d ? `${d} (dominio detectado en el archivo)` : 'No identificada (escríbela en el campo Entidad)';
+  const en = window.isUiEn && window.isUiEn();
+  return d ? (en ? `${d} (domain detected in the file)` : `${d} (dominio detectado en el archivo)`) : (en ? 'Not identified (enter it in the Organization field)' : 'No identificada (escríbela en el campo Entidad)');
 }
 function estadoInterno(inc) {
   const st = inc.findings.map((f) => estadoFinding(f.key));
@@ -3430,20 +3407,38 @@ function fasesEstado() {
 function fasesHtml() {
   return fasesEstado().map((f) => `<div class="fase ${f.s}"><b>${esc(f.n)}</b><div class="muted small">${esc(f.d)}</div></div>`).join('<span class="muted" data-style="align-self:center">→</span>');
 }
-function planFases(inc) {
-  const r = remediacion(inc);
-  return [
-    ['Contención', r.contener],
-    ['Preservación de evidencia', ['Conservar los logs originales sin modificarlos.', 'Registrar el hash SHA-256 del archivo y quién lo recibió.'].concat(inc.hasSuccess ? ['Capturar memoria volátil de los equipos comprometidos antes de apagarlos, si el proceso lo requiere.'] : [])],
-    ['Investigación', r.investigar],
-    ['Recuperación', ['Restaurar los sistemas afectados desde un respaldo previo al incidente, una vez cerrado el vector de entrada.', 'Verificar la integridad de los sistemas restaurados antes de volver a producción.']],
-    ['Prevención y documentación', r.prevenir.concat(['Documentar la línea de tiempo, las herramientas usadas y las lecciones aprendidas.'])]
-  ];
-}
 
 
 
 /* ---------- PDF ---------- */
+// Etiquetas fijas del PDF y del CSV en inglés (la interfaz en inglés nunca muestra español).
+const PDF_EN_EXACT = {
+  'LECTURA DEL ANALISTA': 'ANALYST READING', 'CASO': 'CASE', 'GRAVEDAD': 'SEVERITY',
+  'QUÉ SE OBSERVÓ': 'WHAT WAS OBSERVED', 'ACCIÓN': 'ACTION', 'LECTURA DE PRIORIDAD': 'PRIORITY READING',
+  'INDICADORES Y LIMITACIONES': 'INDICATORS AND LIMITATIONS', 'NARRATIVA DEL INCIDENTE': 'INCIDENT NARRATIVE',
+  'NIVEL DE RIESGO': 'RISK LEVEL', 'QUÉ CAMBIÓ': 'WHAT CHANGED', 'RECOMENDACIONES': 'RECOMMENDATIONS',
+  'DISTRIBUCIÓN DE CASOS': 'CASE DISTRIBUTION', 'ACCIÓN INMEDIATA': 'IMMEDIATE ACTION',
+  'CONFIDENCIAL · USO INTERNO': 'CONFIDENTIAL · INTERNAL USE',
+  'SOC Lens v5 · USO INTERNO · CONFIDENCIAL': 'SOC Lens v5 · INTERNAL USE · CONFIDENTIAL',
+  'Generado localmente por SOC Lens. Este informe resume señales correlacionadas y no sustituye la validación de un analista.':
+    'Generated locally by SOC Lens. This report summarizes correlated signals and does not replace analyst validation.',
+  'Sin diagrama de ruta disponible': 'No attack path diagram available',
+  'Limitaciones: análisis basado en reglas y en los registros disponibles; las fechas usan la hora local del navegador; no consulta reputación externa automáticamente. No sustituye la validación de un analista.':
+    'Limitations: rule-based analysis of the available records; dates use the browser local time; no external reputation lookup is made automatically. It does not replace analyst validation.'
+};
+const PDF_EN_WORD = { 'Crítico': 'Critical', 'Alto': 'High', 'Medio': 'Medium', 'Bajo': 'Low', 'Usuario:': 'User:', 'Equipo:': 'Host:', 'Mapa de ataque ·': 'Attack map ·' };
+function pdfEnText(v) {
+  if (!window.isUiEn()) return v;
+  if (Object.prototype.hasOwnProperty.call(PDF_EN_EXACT, v)) return PDF_EN_EXACT[v];
+  v = v.replace(/datos sintéticos/g, 'synthetic data');
+  v = v.replace(/\bUsuario: /g, 'User: ').replace(/\bEquipo: /g, 'Host: ');
+  const mx = v.match(/^Máxima severidad (\S+) · (\d+) caso\(s\) abierto\(s\) · (\d+) señales · (\d+) casos$/);
+  if (mx) return `Maximum severity ${mx[1]} · ${mx[2]} open case(s) · ${mx[3]} signals · ${mx[4]} cases`;
+  for (const k of Object.keys(PDF_EN_WORD)) {
+    if (v.indexOf(k) === 0 && !/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(v.charAt(k.length))) return PDF_EN_WORD[k] + v.slice(k.length);
+  }
+  return v;
+}
 function pdfWriter(doc) {
   let y = 20;
   const bottom = 284;
@@ -3452,7 +3447,7 @@ function pdfWriter(doc) {
     doc.setFont('helvetica', o.bold ? 'bold' : 'normal');
     doc.setFontSize(size);
     doc.setTextColor(o.color || 30);
-    const clean = (s) => tr(String(s ?? ''))
+    const clean = (s) => tr(pdfEnText(String(s ?? '')))
       .replace(/→/g, '->').replace(/←/g, '<-')
       .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
       .replace(/…/g, '...');
@@ -3720,53 +3715,6 @@ function riskReasons(inc) {
   return r;
 }
 function plural(n, s, p) { return `${fmtN(n)} ${n === 1 ? s : p}`; }
-function plainIncidentTitle(inc) {
-  if (isUiEn()) return plainIncidentTitleEn(inc);
-  const t = (inc && inc.title) || '';
-  if (/^Ráfaga de fallos desde/i.test(t)) return 'Intentos repetidos de inicio de sesión desde una IP';
-  if (/^Ráfaga de fallos contra/i.test(t)) return 'Intentos repetidos de inicio de sesión contra una cuenta';
-  if (/^Posible password spray/i.test(t)) return 'Prueba de contraseñas desde un mismo origen';
-  if (/^Origen .* usado por/i.test(t)) return 'Un mismo origen usado por varias cuentas';
-  if (/^Inicios fuera de horario/i.test(t)) return 'Accesos fuera del horario laboral';
-  if (/^Cambios de privilegios/i.test(t)) return 'Cambios de privilegios para revisar';
-  if (/^Usuario .* con sesiones/i.test(t)) return 'Una cuenta con sesiones en varios equipos';
-  if (/^IP con actividad repetida/i.test(t)) return 'Actividad repetida desde una misma IP';
-  if (/^Picos de actividad fuera de horario/i.test(t)) return 'Actividad concentrada fuera del horario laboral';
-  if (/^Volumen anómalo de eventos/i.test(t)) return 'Volumen inusual de actividad';
-  return t;
-}
-function execSummaryText() {
-  const top = INCIDENTS[0];
-  const abiertos = INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length;
-  if (!top) return `Se analizaron ${fmtN(EVT.length)} eventos y no se formaron incidentes con las reglas actuales. El riesgo general es ${generalRisk().general.toLowerCase()}.`;
-  const when = top.t0 ? `entre ${fmt(top.t0)} y ${fmt(top.t1)}` : 'en el periodo analizado';
-  const users = top.users.slice(0, 4).join(', ') || 'cuentas no identificadas';
-  const hosts = top.hosts.slice(0, 4).join(', ') || 'equipos no identificados';
-  const access = top.hasSuccess
-    ? 'Hay evidencia de un inicio de sesión exitoso asociado a la actividad sospechosa, por lo que el acceso debe tratarse como potencialmente comprometido.'
-    : 'No se confirmó un acceso exitoso en los registros, pero la actividad debe validarse.';
-  return `Se analizaron ${fmtN(EVT.length)} eventos y se identificaron ${plural(INCIDENTS.length, 'caso', 'casos')} de seguridad; ${abiertos} siguen abiertos. El caso más relevante es «${plainIncidentTitle(top)}», ocurrió ${when}, involucra a ${users} y afecta a ${hosts}. ${access} El nivel de riesgo asignado es ${top.sev.toLowerCase()}.`;
-}
-function plainNarrative(inc) {
-  if (isUiEn() && inc) return narrativaEn(inc);
-  if (!inc) return 'Sin incidentes.';
-  const when = inc.t0 ? `Entre ${fmt(inc.t0)} y ${fmt(inc.t1)}` : 'En el periodo analizado';
-  const ordered = inc.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99));
-  const chain = ordered.map((t) => tacPlain(t)).join(' → ') || 'sin una secuencia clara';
-  return `${when} se registraron ${plural(inc.findings.length, 'señal', 'señales')} y ${plural(inc.eventCount, 'evento', 'eventos')}. La secuencia observada fue: ${chain}. ${inc.hasSuccess ? 'Se observó un inicio de sesión exitoso, lo que aumenta la probabilidad de acceso no autorizado.' : 'No se observó un inicio de sesión exitoso asociado en los registros.'}`;
-}
-function execBullets() {
-  if (isUiEn()) return execBulletsEn();
-  const top = INCIDENTS[0];
-  if (!top) return [['Resultado', 'No se formaron incidentes con las reglas actuales.']];
-  const d = decide(top);
-  return [
-    ['Qué pasó', `${plainIncidentTitle(top)}. ${plainNarrative(top)}`],
-    ['A quién afecta', `${BI('Cuentas', 'Accounts')}: ${top.users.slice(0, 6).join(', ') || BI('no identificadas', 'not identified')}. ${BI('Equipos', 'Hosts')}: ${top.hosts.slice(0, 6).join(', ') || BI('no identificados', 'not identified')}.`],
-    ['¿Hubo acceso?', top.hasSuccess ? 'Sí, hay evidencia de al menos un inicio de sesión exitoso. Se recomienda revocar sesiones y restablecer credenciales.' : 'No se confirmó acceso exitoso en los registros; hay que validar con el usuario y el propietario del equipo.'],
-    ['Qué hacer primero', `${d.nivel}. ${d.accion}`]
-  ];
-}
 function prioritizedActions() {
   const top = INCIDENTS[0];
   const en = isUiEn();
@@ -4077,7 +4025,7 @@ function reportMarkdownCore() {
   L.push('');
   L.push(`## ${BI('Incidentes', 'Incidents')}`);
   INCIDENTS.forEach((i) => {
-    L.push(`### ${i.id} · ${i.title} [${tr(i.sev)}]`);
+    L.push(`### ${i.id} · ${BI(i.title, plainIncidentTitleEn(i))} [${tr(i.sev)}]`);
     fichaInterna(i).forEach(([k, v]) => L.push(`- **${tr(k)}:** ${v}`));
     L.push('');
   });
@@ -4136,7 +4084,7 @@ async function buildExecutivePdf(doc, top, r) {
     cyan: [34, 211, 238], violet: [139, 92, 246], rose: [244, 63, 94],
     amber: [245, 158, 11], green: [34, 197, 94], orange: [249, 115, 22]
   };
-  const clean = (s) => tr(String(s ?? ''))
+  const clean = (s) => tr(pdfEnText(String(s ?? '')))
     .replace(/→/g, '->').replace(/←/g, '<-').replace(/[—–]/g, '-')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, '...')
     .replace(/[«»]/g, '"');
@@ -4250,7 +4198,7 @@ async function buildExecutivePdf(doc, top, r) {
   text(String(r.score), M + 10, 211, { size: 38, bold: true, color: accent });
   text('/ 100', M + 39, 210, { size: 8, color: C.mut2 });
   fill(accent); doc.roundedRect(M + 10, 218, 148, 3.2, 1.6, 1.6, 'F');
-  text(sev.toUpperCase(), M + 10, 230, { size: 6.2, bold: true, color: accent, spacing: 1 });
+  text((isUiEn() ? (I18N.en.sevs[sev] || sev) : sev).toUpperCase(), M + 10, 230, { size: 6.2, bold: true, color: accent, spacing: 1 });
   text(`${BI('Casos abiertos', 'Open cases')} ${open} · ${FINDINGS.length} ${BI('señales', 'signals')} · ${INCIDENTS.length} ${BI('casos', 'cases')}`, M + 10, 236, { size: 6.4, color: C.mut2 });
   wrapped(riskText(sev), M + 100, 182, 74, 7.2, C.mut2, false, 1.35);
   const reasons = top ? riskReasons(top).slice(0, 3) : [];
@@ -4271,22 +4219,22 @@ async function buildExecutivePdf(doc, top, r) {
   /* ---------- PÁGINA 2 ---------- */
   doc.addPage();
   rect(0, 0, PW, PH, C.bg);
-  header('01', 'Lectura ejecutiva');
-  sectionNumber('01', 'Lo que necesita saber', 34);
+  header('01', BI('Lectura ejecutiva', 'Executive reading'));
+  sectionNumber('01', BI('Lo que necesita saber', 'What you need to know'), 34);
   const summary = shortTxt(iaResumen || summaryNow(), 640);
   rect(M, 44, 182, 43, C.navy, 3);
   rect(M, 44, 3, 43, C.cyan);
   wrapped(summary, M + 9, 54, 164, 8.4, C.white, false, 1.45);
-  text('RESUMEN PARA DECISIÓN', M + 9, 48.5, { size: 5.5, bold: true, color: C.cyan, spacing: 0.8 });
+  text(BI('RESUMEN PARA DECISIÓN', 'DECISION SUMMARY'), M + 9, 48.5, { size: 5.5, bold: true, color: C.cyan, spacing: 0.8 });
 
   const dB = decide(top);
-  const whenTop = top && top.t0 ? `${fmt(top.t0)} -> ${fmt(top.t1)}` : 'el periodo analizado';
-  const chainTop = top ? top.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99)).slice(0, 6).map((t) => tacPlain(t)).join(' -> ') : 'sin secuencia';
+  const whenTop = top && top.t0 ? `${fmt(top.t0)} -> ${fmt(top.t1)}` : BI('el periodo analizado', 'the analyzed period');
+  const chainTop = top ? top.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99)).slice(0, 6).map((t) => tacPlain(t)).join(' -> ') : BI('sin secuencia', 'no sequence');
   const bullets = top ? [
-    ['Qué pasó', `${plainIncidentTitle(top)}. ${top.findings.length} ${BI('señales y', 'signals and')} ${top.eventCount} ${BI('eventos entre', 'events between')} ${whenTop}. ${BI('Secuencia', 'Sequence')}: ${chainTop}.`],
-    ['A quién afecta', `${BI('Cuentas', 'Accounts')}: ${top.users.slice(0, 6).join(', ') || BI('no identificadas', 'not identified')}. ${BI('Equipos', 'Hosts')}: ${top.hosts.slice(0, 6).join(', ') || BI('no identificados', 'not identified')}.`],
-    ['¿Hubo acceso?', top.hasSuccess ? 'Sí, hay evidencia de al menos un inicio de sesión exitoso. Revocar sesiones y restablecer credenciales.' : 'No se confirmó acceso exitoso en los registros; validar con el usuario y el propietario del equipo.'],
-    ['Qué hacer primero', `${dB.nivel}. ${dB.accion}`]
+    [BI('Qué pasó', 'What happened'), `${plainIncidentTitle(top)}. ${top.findings.length} ${BI('señales y', 'signals and')} ${top.eventCount} ${BI('eventos entre', 'events between')} ${whenTop}. ${BI('Secuencia', 'Sequence')}: ${chainTop}.`],
+    [BI('A quién afecta', 'Who is affected'), `${BI('Cuentas', 'Accounts')}: ${top.users.slice(0, 6).join(', ') || BI('no identificadas', 'not identified')}. ${BI('Equipos', 'Hosts')}: ${top.hosts.slice(0, 6).join(', ') || BI('no identificados', 'not identified')}.`],
+    [BI('¿Hubo acceso?', 'Was there access?'), top.hasSuccess ? BI('Sí, hay evidencia de al menos un inicio de sesión exitoso. Revocar sesiones y restablecer credenciales.', 'Yes, there is evidence of at least one successful sign-in. Revoke sessions and reset credentials.') : BI('No se confirmó acceso exitoso en los registros; validar con el usuario y el propietario del equipo.', 'No successful access was confirmed in the records; validate with the user and the equipment owner.')],
+    [BI('Qué hacer primero', 'What to do first'), `${dB.nivel}. ${dB.accion}`]
   ] : execBullets();
   bullets.forEach(([lab, val], i) => {
     const x = M + (i % 2) * 94, y = 95 + Math.floor(i / 2) * 39;
@@ -4640,6 +4588,10 @@ function aiHeaders(p, extra = {}) {
   if (aiProvider === 'openrouter') { h['HTTP-Referer'] = 'https://soc-lens.local'; h['X-Title'] = 'SOC Lens'; }
   return h;
 }
+const SYS_EN = `You are a Level 2 SOC analyst and the assistant for a log analysis. Respond in English. Use EXCLUSIVELY the JSON context provided. Do not invent findings, IPs, users, hosts or events. Separate facts (present in the evidence) from hypotheses (label them as such). When the evidence is not enough, say so explicitly and suggest which records to request. Be concise and actionable.`;
+const sysPrompt = () => (window.isUiEn && window.isUiEn() ? SYS_EN : SYS);
+const ackIA = () => (window.isUiEn && window.isUiEn() ? 'Understood. I will use only that context.' : 'Entendido. Usaré únicamente ese contexto.');
+
 async function callAI(text) {
   const p = aiInfo();
   if (p.kind === 'local') throw new Error('El modo local no usa proveedor externo.');
@@ -4651,21 +4603,21 @@ async function callAI(text) {
     r = await fetch(p.endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': aiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model, max_tokens: 900, system: SYS, messages: [{ role: 'user', content: `CONTEXTO DEL CASO (JSON):\n${ctx}` }, { role: 'assistant', content: 'Entendido. Usaré únicamente ese contexto.' }, ...history] })
+      body: JSON.stringify({ model, max_tokens: 900, system: sysPrompt(), messages: [{ role: 'user', content: `CONTEXTO DEL CASO (JSON):\n${ctx}` }, { role: 'assistant', content: ackIA() }, ...history] })
     });
   } else if (p.kind === 'gemini') {
     const contents = [
       { role: 'user', parts: [{ text: `CONTEXTO DEL CASO (JSON):\n${ctx}` }] },
-      { role: 'model', parts: [{ text: 'Entendido. Usaré únicamente ese contexto.' }] },
+      { role: 'model', parts: [{ text: ackIA() }] },
       ...history.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }))
     ];
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': aiKey },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: { maxOutputTokens: 900, temperature: 0.2 } })
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt() }] }, contents, generationConfig: { maxOutputTokens: 900, temperature: 0.2 } })
     });
   } else {
     const reasoning = aiProvider === 'openai' && /^(o\d|gpt-6)/i.test(model);
-    const body = { model, messages: [{ role: 'system', content: SYS }, { role: 'user', content: `CONTEXTO DEL CASO (JSON):\n${ctx}` }, { role: 'assistant', content: 'Entendido. Usaré únicamente ese contexto.' }, ...history], ...(reasoning ? { max_completion_tokens: 900 } : { max_tokens: 900, temperature: 0.2 }) };
+    const body = { model, messages: [{ role: 'system', content: sysPrompt() }, { role: 'user', content: `CONTEXTO DEL CASO (JSON):\n${ctx}` }, { role: 'assistant', content: ackIA() }, ...history], ...(reasoning ? { max_completion_tokens: 900 } : { max_tokens: 900, temperature: 0.2 }) };
     r = await fetch(p.endpoint, { method: 'POST', headers: aiHeaders(p), body: JSON.stringify(body) });
   }
   if (!r.ok) {
@@ -4694,18 +4646,18 @@ async function askAI(text) {
   addMsg('user', text);
   const p = aiInfo();
   if (p.kind === 'local') {
-    setTimeout(() => addMsg('a', localAnswer(text), 'Local · sin envío'), 180);
+    setTimeout(() => addMsg('a', localAnswer(text), BI('Local · sin envío', 'Local · no data sent')), 180);
     return;
   }
   if (!$('aiConsent').checked) {
-    addMsg('a', `Para usar ${p.label}, marca la casilla de consentimiento y pulsa Enviar de nuevo. Mientras tanto puedes usar el proveedor «Local».`, 'Aviso');
+    addMsg('a', BI(`Para usar ${p.label}, marca la casilla de consentimiento y pulsa Enviar de nuevo. Mientras tanto puedes usar el proveedor «Local».`, `To use ${p.label}, tick the consent box and press Send again. Meanwhile you can use the «Local» provider.`), BI('Aviso', 'Notice'));
     return;
   }
   if (p.needsKey && !aiKey) {
-    addMsg('a', `Pega tu API key de ${p.label} arriba o cambia a «Local (sin IA externa)».`, 'Aviso');
+    addMsg('a', BI(`Pega tu API key de ${p.label} arriba o cambia a «Local (sin IA externa)».`, `Paste your ${p.label} API key above or switch to «Local (no external AI)».`), BI('Aviso', 'Notice'));
     return;
   }
-  addMsg('a', `Analizando con ${p.label}…`, p.short);
+  addMsg('a', BI(`Analizando con ${p.label}…`, `Analyzing with ${p.label}…`), p.short);
   const thinking = $('chat').lastElementChild;
   try {
     chatMsgs.push({ role: 'user', content: text });
@@ -4745,7 +4697,55 @@ function contextoIA() {
     triage: ESTADOS.map((s) => [s, FINDINGS.filter((f) => estadoFinding(f.key) === s).length])
   });
 }
+/* Respuestas del asistente local en inglés (misma lógica que localAnswer, sin llamar a ningún proveedor). */
+function localAnswerEn(text) {
+  const sevName = (x) => (I18N.en.sevs[x] || x);
+  if (!analyzed) return 'There is no analyzed data yet. Load a file or use the demo and I can answer from the findings.';
+  const q = low(text);
+  const top = INCIDENTS.slice(0, 3);
+  if (/falso|falsos|false|fp\b/.test(q)) {
+    const cand = FINDINGS.filter((f) => !f.exito && (f.sev === 'Bajo' || f.sev === 'Medio' || f.evidenceTotal <= 2)).slice(0, 6);
+    if (!cand.length) return 'No low-evidence findings stand out. Still, always validate service accounts and scheduled processes before closing a finding as a false positive.';
+    return 'Candidates to review as possible false positives (not confirmed):\n\n' + cand.map((f) => `• ${f.id} [${sevName(f.sev)}] ${findingEn(f).title}\n  Validate: ${(PLAN_EN[f.cat] || {}).i || 'review the evidence and the asset context.'}`).join('\n\n') + '\n\nNone is closed automatically: confirm with the asset owner and document the decision.';
+  }
+  if (/evidencia|evidence|falta|missing|lack|request|faltante|pedir/.test(q)) {
+    const qq = calidad();
+    const puntos = [];
+    if (qq.faltan.length) puntos.push(`Key columns are missing: ${qq.faltan.join(', ')}.`);
+    if (qq.sinFecha) puntos.push(`${fmtN(qq.sinFecha)} row(s) have no valid date; time-based detections skip them.`);
+    if (!TIMED.length) puntos.push('There are no events with a usable date.');
+    if (!EVT.some((e) => e.tdet)) puntos.push('There is no detection-date column: real MTTD cannot be calculated.');
+    if (!EVT.some((e) => e.tres)) puntos.push('There is no response/closure column: MTTE/MTTR cannot be calculated.');
+    if (!EVT.some((e) => e.proc)) puntos.push('There is no process/command-line field: command-based detections are lost.');
+    if (!puntos.length) puntos.push('The key columns are present. To close the case, you still need business context: asset owner, change ticket and confirmation from the user.');
+    return 'Missing evidence or file limits:\n\n' + puntos.map((p) => '• ' + p).join('\n') + '\n\nSuggestion: export a wider range (±24 h), include the parent process and the host logs for the same window.';
+  }
+  if (/contener|contain|primero|first|prior|acción|accion|action/.test(q)) {
+    if (!top.length) return 'There are no incidents to contain with the current rules.';
+    return 'Suggested containment order:\n\n' + top.map((i, n) => `${n + 1}. ${i.id} [${sevName(i.sev)}] ${incidentTitleEn(i)}\n   ${decideEn(i).nivel}: ${decideEn(i).accion}`).join('\n\n') + '\n\nStart with the highest-severity incident and confirm its scope before changing anything.';
+  }
+  if (/ioc|indicador|indicator/.test(q)) {
+    return 'Indicators extracted from events with findings:\n\n' + Object.entries(IOC).map(([k, v]) => `• ${IOC_EN[k] || k}: ${v.length ? v.slice(0, 8).join(', ') + (v.length > 8 ? ` (+${v.length - 8})` : '') : '—'}`).join('\n');
+  }
+  if (/mitre|t[aá]ctica|t[eé]cnica|tactic|technique/.test(q)) {
+    const tac = {};
+    FINDINGS.forEach((f) => { tac[f.tactic] = (tac[f.tactic] || 0) + 1; });
+    return 'Observed MITRE coverage:\n\n' + Object.entries(tac).sort((a, b) => b[1] - a[1]).map(([k, n]) => `• ${k}: ${n} finding(s)`).join('\n') + `\n\nChain of the main incident: ${top[0] ? top[0].tactics.join(' → ') : '—'}`;
+  }
+  const idm = text.match(/H-\d{2,}/i);
+  if (idm) {
+    const f = FINDINGS.find((x) => x.id.toLowerCase() === idm[0].toLowerCase());
+    if (f) {
+      const x = findingEn(f);
+      return `${f.id} · ${x.title} [${sevName(f.sev)}]\n\nWhat happened: ${x.desc}\n\nWhy: ${x.justification}\n\nRemediation: ${x.accion}\n\nMITRE: ${f.mitre.join(', ') || '—'} · Evidence: ${f.evidenceTotal}.\n\nInitial evidence:\n` + f.evidence.slice(0, 4).map((e) => `• ${e.aprox ? 'no date' : fmt(e.ts)} | ${e.user} | ${e.ip} | ${e.host} → ${e.dest || '—'} | ${trC(e.detail)}`).join('\n');
+    }
+  }
+  const r = generalRisk();
+  return `${execSummaryTextEn()}\n\nOverall risk: ${sevName(r.general)} (${r.score}/100).\n\n` + (top.length ? 'Priority incidents:\n' + top.map((i) => `• ${i.id} [${sevName(i.sev)}] ${incidentTitleEn(i)} — ${decideEn(i).nivel}`).join('\n') : 'No incidents were formed.') + '\n\nI can answer about the executive summary, containment, false positives, missing evidence, IoCs, MITRE, or a specific finding (for example H-03).';
+}
+
 function localAnswer(text) {
+  if (window.isUiEn && window.isUiEn()) return localAnswerEn(text);
   if (!analyzed) return 'Todavía no hay datos analizados. Carga un archivo o usa la demo y podré responder con base en los hallazgos.';
   const q = low(text);
   const top = INCIDENTS.slice(0, 3);
@@ -4789,7 +4789,7 @@ function localAnswer(text) {
 function addMsg(role, text, tag) {
   const d = document.createElement('div');
   d.className = 'msg ' + (role === 'user' ? 'u' : 'a');
-  const t = document.createElement('span'); t.className = 'tag'; t.textContent = tag || (role === 'user' ? 'Tú' : 'Asistente');
+  const t = document.createElement('span'); t.className = 'tag'; t.textContent = tag || (role === 'user' ? BI('Tú', 'You') : BI('Asistente', 'Assistant'));
   const body = document.createElement('span'); body.textContent = text;
   d.appendChild(t); d.appendChild(body);
   $('chat').appendChild(d); $('chat').scrollTop = 1e9;
@@ -5055,13 +5055,13 @@ function bindEvents() {
     const n = e.target.closest('[data-nkey]');
     if (n) { TRI[n.dataset.nkey] = { ...(TRI[n.dataset.nkey] || {}), nota: n.value }; saveTriageSoon(); markDirty('rep'); }
   });
-  $('triCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([csvHead(['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota']), ...FINDINGS.map((f) => [f.id, f.sev, f.cat, f.title, f.mitre.join(' '), f.evidenceTotal, estadoFinding(f.key), (TRI[f.key] || {}).nota || ''])]) , 'text/csv;charset=utf-8');
+  $('triCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([csvHead(['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota']), ...FINDINGS.map((f) => csvFindingRow(f))]) , 'text/csv;charset=utf-8');
 
   /* informe */
   $('entidad').addEventListener('input', (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { markDirty('rep'); if (currentTab() === 'rep') renderReport(); }, 350); }; })());
   $('repPrint').onclick = () => { showTab('rep'); renderReport(); setTimeout(() => window.print(), 180); };
   $('repMd').onclick = () => { download(`informe_${stamp()}.md`, reportMarkdown(), 'text/markdown;charset=utf-8'); toast('Markdown descargado', 'ok'); };
-  $('repCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([csvHead(['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota']), ...FINDINGS.map((f) => [f.id, f.sev, f.cat, f.title, f.mitre.join(' '), f.evidenceTotal, estadoFinding(f.key), (TRI[f.key] || {}).nota || ''])]));
+  $('repCsv').onclick = () => download(`hallazgos_${stamp()}.csv`, toCsv([csvHead(['ID', 'Criticidad', 'Categoría', 'Título', 'MITRE', 'Evidencias', 'Estado', 'Nota']), ...FINDINGS.map((f) => csvFindingRow(f))]));
   $('repJson').onclick = () => download(`caso_${stamp()}.json`, JSON.stringify({
     version: VERSION, generado: new Date().toISOString(), fuente: srcName, sha256: FILE_HASH, configuracion: CFG, allowlist: ALLOW,
     calidad: { ...calidad(), fields: undefined }, incidentes: INCIDENTS.map((i) => ({ id: i.id, titulo: i.title, criticidad: i.sev, riesgo: i.risk, estado: estadoInterno(i), ficha: Object.fromEntries(fichaInterna(i)), tacticas: i.tactics, plan: Object.fromEntries(planFases(i)) })),
@@ -5555,6 +5555,7 @@ function detectExfil(list){
   return out;
 }
 
+const IOC_EN = { IP: 'IP addresses', Usuario: 'Users', Equipo: 'Hosts', URL: 'URLs', Dominio: 'Domains', Hash: 'Hashes' };
 /* ---------- Plantilla Word ---------- */
 function tplGet(){
   const t = lsGet('tpl', {}) || {};
@@ -5566,7 +5567,8 @@ const I18N = {
   es: { ent:'Entidad', fuente:'Fuente', gen:'Generado', clas:'Clasificación', uso:'Uso interno', tit:'Informe técnico de seguridad', res:'1. Resumen ejecutivo', graf:'Gráficas', inc:'2. Incidentes', dec:'Decisión sugerida', hall:'3. Hallazgos', que:'Qué pasó', porque:'Por qué esta criticidad', rem:'Remediación', plan:'4. Plan de acción', ioc:'5. Indicadores de compromiso', rec:'6. Recomendaciones', pag:'Página', de:'de', dirTit:'Resumen para dirección', nivel:'Nivel de riesgo', hacer:'Qué hacer ahora', princ:'Hallazgos principales', conf:'Confianza', quien:'Quién decide', quienTxt:'La contención la decide el responsable de seguridad. Si hay datos personales o servicios críticos afectados, se pide aprobación de dirección.', foot:'Las conclusiones se basan solo en los registros analizados. Los hallazgos de confianza "Indirecta" necesitan validación antes de actuar.', conf_d:'Directa', conf_m:'Media', conf_i:'Indirecta', sin:'Sin incidentes.', nohall:'No se detectaron hallazgos.', nota:'', sevs:{'Crítico':'Crítico','Alto':'Alto','Medio':'Medio','Bajo':'Bajo'}, fases:{'Contención':'Contención','Preservación de evidencia':'Preservación de evidencia','Investigación':'Investigación','Recuperación':'Recuperación','Prevención y documentación':'Prevención y documentación'}, niveles:{'Crítico':'Urgente: hay que actuar hoy.','Alto':'Alto: requiere atención en las próximas horas.','Medio':'Medio: revisar en los próximos días.','Bajo':'Bajo: monitorear.','Sin hallazgos':'Sin hallazgos relevantes con las reglas actuales.'} },
   en: { ent:'Organization', fuente:'Source', gen:'Generated', clas:'Classification', uso:'Internal use only', tit:'Security technical report', res:'1. Executive summary', graf:'Charts', inc:'2. Incidents', dec:'Suggested decision', hall:'3. Findings', que:'What happened', porque:'Why this severity', rem:'Remediation', plan:'4. Action plan', ioc:'5. Indicators of compromise', rec:'6. Recommendations', pag:'Page', de:'of', dirTit:'Summary for management', nivel:'Risk level', hacer:'What to do now', princ:'Main findings', conf:'Confidence', quien:'Who decides', quienTxt:'Containment is decided by the security lead. If personal data or critical services are affected, management approval is required.', foot:'Conclusions rely only on the analyzed records. Findings with "Indirect" confidence need validation before acting.', conf_d:'Direct', conf_m:'Medium', conf_i:'Indirect', sin:'No incidents.', nohall:'No findings were detected.', nota:'', sevs:{'Crítico':'Critical','Alto':'High','Medio':'Medium','Bajo':'Low'}, fases:{'Contención':'Containment','Preservación de evidencia':'Evidence preservation','Investigación':'Investigation','Recuperación':'Recovery','Prevención y documentación':'Prevention and documentation'}, niveles:{'Crítico':'Urgent: act today.','Alto':'High: needs attention in the next few hours.','Medio':'Medium: review in the coming days.','Bajo':'Low: monitor.','Sin hallazgos':'No significant findings with the current rules.'} }
 };
-const idiomaActual = () => (tplGet().idioma === 'en' ? 'en' : 'es');
+/* El idioma de informes (Word, PDF, Markdown, CSV) sigue el idioma de la interfaz; withLang puede forzarlo durante la generación. */
+const idiomaActual = () => (window.__soclensLang || (window.isUiEn && window.isUiEn() ? 'en' : 'es'));
 /* Idioma de exportación: PDF, Markdown y CSV siguen el ajuste "Idioma del informe" mientras se generan. */
 function withLang(lang, fn) { const prev = window.__soclensLang; window.__soclensLang = lang; try { return fn(); } finally { window.__soclensLang = prev; } }
 async function withLangAsync(lang, fn) { const prev = window.__soclensLang; window.__soclensLang = lang; try { return await fn(); } finally { window.__soclensLang = prev; } }
@@ -5596,7 +5598,7 @@ function buildWordHtml(){
   if (s.incidentes) { p.push(`<h2>${e(L.inc)}</h2>`); INCIDENTS.forEach((i) => { const d = dec(i); p.push(`<h3>${e(i.id)} · ${e(EN ? incidentTitleEn(i) : i.title)} (${e(sevTxt(i.sev))})</h3><p>${e(narr(i))}</p><p><b>${e(L.dec)}:</b> ${e(d.nivel)}. ${e(d.accion)}</p>`); }); }
   if (s.hallazgos) { p.push(`<h2>${e(L.hall)}</h2>`); FINDINGS.forEach((f) => { const x = EN ? findingEn(f) : { title: f.title, desc: f.desc, justification: f.justification, accion: f.accion }; p.push(`<h3>${e(f.id)} · [${e(sevTxt(f.sev))}] ${e(x.title)}</h3><p><b>${e(L.que)}:</b> ${e(x.desc)}</p><p><b>${e(L.porque)}:</b> ${e(x.justification)}</p><p><b>${e(L.rem)}:</b> ${e(x.accion || '')}</p>`); }); }
   if (s.plan) { p.push(`<h2>${e(L.plan)}</h2>`); INCIDENTS.forEach((i) => { p.push(`<h3>${e(i.id)} · ${e(EN ? incidentTitleEn(i) : i.title)}</h3>`); fases(i).forEach(([fase, items]) => p.push(`<p><b>${e(L.fases[fase] || fase)}</b></p><ul>${items.map((x) => `<li>${e(x)}</li>`).join('')}</ul>`)); }); }
-  if (s.ioc) { p.push(`<h2>${e(L.ioc)}</h2>`); Object.entries(IOC).forEach(([k, v]) => { if (Array.isArray(v)) p.push(`<p><b>${e(k)}:</b> ${e(v.slice(0, 200).join(', ') || '—')}</p>`); }); }
+  if (s.ioc) { p.push(`<h2>${e(L.ioc)}</h2>`); Object.entries(IOC).forEach(([k, v]) => { if (Array.isArray(v)) p.push(`<p><b>${e(EN ? (IOC_EN[k] || k) : k)}:</b> ${e(v.slice(0, 200).join(', ') || '—')}</p>`); }); }
   if (s.recomendaciones) p.push(`<h2>${e(L.rec)}</h2><ul>${recs.map((x) => `<li>${e(x)}</li>`).join('')}</ul>`);
   const cab = `<div data-style="mso-element:header" id="h1"><p data-style="text-align:right;font-size:9pt;color:#64748b">${e(ent)} · ${e(L.uso)} · ${e(srcName || '')}</p></div>`;
   const pie = `<div data-style="mso-element:footer" id="f1"><p data-style="text-align:center;font-size:9pt;color:#64748b">${e(L.pag)} <span data-style="mso-field-code:' PAGE '"></span> ${e(L.de)} <span data-style="mso-field-code:' NUMPAGES '"></span></p></div>`;
@@ -5666,7 +5668,7 @@ function renderExtras(){
       <p class="muted small">Personaliza el informe que se descarga en Word (.doc). Se guarda en este navegador.</p>
       <div class="grid-auto">
         <label class="field"><span>Nombre de la entidad</span><input id="xtEnt" value="${e_(tpl.entidad)}" placeholder="Ej.: nombre de tu institución"></label>
-        <label class="field"><span>Idioma del informe</span><select id="xtIdioma"><option value="es" ${tpl.idioma==="es"?"selected":""}>Español</option><option value="en" ${tpl.idioma==="en"?"selected":""}>English</option></select></label>
+        <div class="field"><span>Idioma del informe</span><p class="muted small">Sigue el idioma de la interfaz (selector de idioma arriba). Así el informe, el PDF y el CSV quedan en el mismo idioma que la página.</p></div>
         <label class="field"><span>Logo (opcional, máx. 300 KB)</span><input id="xtLogo" type="file" accept="image/png,image/jpeg,image/svg+xml"></label>
       </div>
       <div class="row start" data-style="margin-top:8px">${Object.entries(TPL_SEC).map(([k,l]) => `<label class="row start small"><input type="checkbox" data-xs="${k}" ${tpl.secciones[k]?'checked':''}> ${l}</label>`).join('')}</div>
@@ -5706,7 +5708,110 @@ function confianzaDe(f){
   if (['Fuerza bruta', 'Escalamiento', 'Comandos y procesos'].includes(f.cat) && f.evidenceTotal) return 'Directa';
   return 'Media';
 }
+/* ---------- Narrativa, decisiones, plan y resumen: un solo código para los dos idiomas (textos en js/i18n-catalog.js) ---------- */
+const langOf = (lang) => (lang === 'en' || lang === 'es' ? lang : (isUiEn() ? 'en' : 'es'));
+const sevTxt = (lang, s) => (langOf(lang) === 'en' ? (I18N.en.sevs[s] || s) : s);
+function decide(inc, lang) {
+  const L = langOf(lang), tac = new Set(inc.findings.map((f) => f.tactic));
+  if (inc.sev === 'Crítico') return { nivel: tk('decide.crit.nivel', null, L), accion: tk('decide.crit.accion', null, L), confianza: tk(inc.hasSuccess ? 'conf.alta' : 'conf.media', null, L) };
+  if (tac.has('Lateral Movement')) return { nivel: tk('decide.lat.nivel', null, L), accion: tk('decide.lat.accion', null, L), confianza: tk('conf.media', null, L) };
+  if (inc.sev === 'Alto') return { nivel: tk('decide.alto.nivel', null, L), accion: tk('decide.alto.accion', null, L), confianza: tk('conf.media', null, L) };
+  return { nivel: tk('decide.bajo.nivel', null, L), accion: tk('decide.bajo.accion', null, L), confianza: tk('conf.baja', null, L) };
+}
+function narrativa(inc, lang) {
+  const L = langOf(lang);
+  const rango = inc.t0 && inc.t1 ? tk('narr.range', { from: fmt(inc.t0), to: fmt(inc.t1) }, L) : tk('narr.nodates', null, L);
+  const ext = inc.ips.filter((ip) => !isPrivate(ip)), int = inc.ips.filter((ip) => isPrivate(ip));
+  const origen = ext.length ? tk('narr.ext', { ips: ext.slice(0, 3).join(', ') }, L) : int.length ? tk('narr.int', { ips: int.slice(0, 3).join(', ') }, L) : tk('narr.noorigin', null, L);
+  const users = inc.users.length ? inc.users.slice(0, 4).join(', ') : tk('narr.users_none', null, L);
+  const hosts = inc.hosts.slice(0, 5).join(', ') || tk('narr.hosts_none', null, L);
+  let t = tk(L === 'en' ? 'narr.en.main' : 'narr.es.main', { range: rango, findings: inc.findings.length, events: inc.eventCount, users, origin: origen, hosts }, L);
+  t += tk('narr.seq', { seq: inc.tactics.join(' → ') || tk('narr.tac_none', null, L) }, L);
+  t += tk(inc.hasSuccess ? 'narr.success' : 'narr.nosuccess', null, L);
+  return t;
+}
+function remediacion(inc, lang) {
+  const L = langOf(lang), PL = L === 'en' ? PLAN_EN : PLAN;
+  const cats = uniq(inc.findings.map((f) => f.cat));
+  const pl = (c) => PL[c] || {};
+  return {
+    contener: uniq([decide(inc, L).accion, ...(inc.hasSuccess ? [tk('rem.revoke', null, L)] : []), ...cats.map((c) => pl(c).c).filter(Boolean)]),
+    investigar: uniq([...cats.map((c) => pl(c).i).filter(Boolean), ...inc.findings.map((f) => (L === 'en' ? findingEn(f).accion : f.accion)).filter(Boolean)]),
+    prevenir: uniq([...cats.map((c) => pl(c).r).filter(Boolean), tk('rem.preserve', null, L)])
+  };
+}
+function planFases(inc, lang) {
+  const L = langOf(lang), r = remediacion(inc, L);
+  return [
+    [tk('phase.contain', null, L), r.contener],
+    [tk('phase.evidence', null, L), [tk('ph.ev1', null, L), tk('ph.ev2', null, L)].concat(inc.hasSuccess ? [tk('ph.ev3', null, L)] : [])],
+    [tk('phase.invest', null, L), r.investigar],
+    [tk('phase.recover', null, L), [tk('ph.rec1', null, L), tk('ph.rec2', null, L)]],
+    [tk('phase.prevent', null, L), r.prevenir.concat([tk('ph.doc', null, L)])]
+  ];
+}
+/* Reglas de título: patrón del título de detección → clave del catálogo. */
+const TITLE_RULES = [
+  [/^Ráfaga de fallos desde/i, 'rafaga_ip'], [/^Ráfaga de fallos contra/i, 'rafaga_cuenta'], [/^Posible password spray/i, 'spray'],
+  [/^Origen .* usado por/i, 'origen'], [/^Inicios fuera de horario/i, 'horario'], [/^Cambios de privilegios/i, 'privilegios'],
+  [/^Usuario .* con sesiones/i, 'usuario'], [/^IP con actividad repetida/i, 'ip_repetida'], [/^Picos de actividad fuera de horario/i, 'picos'],
+  [/^Volumen anómalo de eventos/i, 'volumen']
+];
+function plainIncidentTitle(inc, lang) {
+  const L = langOf(lang), t = (inc && inc.title) || '';
+  const hit = TITLE_RULES.find(([rx]) => rx.test(t));
+  if (hit) return tk('title.' + hit[1], null, L);
+  if (L === 'en') return (inc && inc.findings && inc.findings[0] && CAT_EN[inc.findings[0].cat]) || tk('title.fallback', null, L);
+  return t;
+}
+function execSummaryText(lang) {
+  const L = langOf(lang), top = INCIDENTS[0];
+  const abiertos = INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length;
+  const risk = sevTxt(L, generalRisk().general).toLowerCase();
+  if (!top) return tk('sum.none', { events: fmtN(EVT.length), risk }, L);
+  const when = top.t0 ? tk('sum.when_range', { from: fmt(top.t0), to: fmt(top.t1) }, L) : tk('sum.when_period', null, L);
+  const title = L === 'en' ? incidentTitleEn(top) : plainIncidentTitle(top, 'es');
+  if (L === 'en') return tk('sum.en', { events: fmtN(EVT.length), incidents: INCIDENTS.length, open: abiertos, title, when, risk }, L);
+  return tk('sum.es', {
+    events: fmtN(EVT.length), cases: plural(INCIDENTS.length, 'caso', 'casos'), open: abiertos, title, when,
+    users: top.users.slice(0, 4).join(', ') || tk('sum.noacc', null, L),
+    hosts: top.hosts.slice(0, 4).join(', ') || tk('sum.nohost', null, L),
+    access: tk(top.hasSuccess ? 'sum.acc_yes' : 'sum.acc_no', null, L),
+    sev: top.sev.toLowerCase()
+  }, L);
+}
+function plainNarrative(inc, lang) {
+  const L = langOf(lang);
+  if (!inc) return tk('pn.none', null, L);
+  if (L === 'en') return narrativa(inc, 'en');
+  const when = inc.t0 ? tk('pn.range', { from: fmt(inc.t0), to: fmt(inc.t1) }, L) : tk('pn.period', null, L);
+  const ordered = inc.tactics.slice().sort((a, b) => (TAC_ORDER[a] ?? 99) - (TAC_ORDER[b] ?? 99));
+  const chain = ordered.map((t) => tacPlain(t)).join(' → ') || tk('pn.nochain', null, L);
+  return `${when} se registraron ${plural(inc.findings.length, 'señal', 'señales')} y ${plural(inc.eventCount, 'evento', 'eventos')}. La secuencia observada fue: ${chain}. ${tk(inc.hasSuccess ? 'pn.success' : 'pn.nosuccess', null, L)}`;
+}
+function execBullets(lang) {
+  const L = langOf(lang), top = INCIDENTS[0];
+  if (!top) return [[tk('eb.result', null, L), tk('eb.none', null, L)]];
+  const d = decide(top, L);
+  const notidAcc = tk('eb.notid_acc', null, L), notidHost = tk('eb.notid_host', null, L);
+  return [
+    [tk('eb.what', null, L), `${plainIncidentTitle(top, L)}. ${plainNarrative(top, L)}`],
+    [tk('eb.who', null, L), `${tk('eb.accounts', null, L)}: ${top.users.slice(0, 6).join(', ') || notidAcc}. ${tk('eb.hosts', null, L)}: ${top.hosts.slice(0, 6).join(', ') || notidHost}.`],
+    [tk('eb.access_q', null, L), tk(top.hasSuccess ? 'eb.access_yes' : 'eb.access_no', null, L)],
+    [tk('eb.first', null, L), `${d.nivel}. ${d.accion}`]
+  ];
+}
+/* Envoltorios para el código que aún pide la versión en inglés por nombre. */
+const decideEn = (inc) => decide(inc, 'en');
+const narrativaEn = (inc) => narrativa(inc, 'en');
+const remediacionEn = (inc) => remediacion(inc, 'en');
+const planFasesEn = (inc) => planFases(inc, 'en');
+const execSummaryTextEn = () => execSummaryText('en');
+const plainIncidentTitleEn = (inc) => plainIncidentTitle(inc, 'en');
+const execBulletsEn = () => execBullets('en');
+
 function explicacionSimple(f){
+  if (isUiEn()) return explicacionSimpleEn(f);
   const ip = (f.ips && f.ips[0]) || 'un origen';
   const map = {
     'Fuerza bruta': `Alguien intentó entrar muchas veces con contraseñas incorrectas desde ${ip}. Si alguno de esos intentos funcionó, la cuenta podría estar comprometida.`,
@@ -5799,7 +5904,6 @@ function bindExtras(box){
     else if (t.id === 'xrMode') xDraft.mode = t.value;
     else if (t.dataset.xc !== undefined && t.dataset.xf) { const c = xDraft.conds[+t.dataset.xc]; if (c) { c[t.dataset.xf] = t.value; if (t.dataset.xf === 'field') renderExtras(); } }
     else if (t.id === 'xtEnt') tplSet({ entidad: t.value.trim() });
-    else if (t.id === 'xtIdioma') { tplSet({ idioma: t.value }); }
     else if (t.dataset.xs) { const s = tplGet().secciones; s[t.dataset.xs] = t.checked; tplSet({ secciones: s }); }
     else if (t.id === 'xtLogo') {
       const f = t.files[0]; if (!f) return;
@@ -6145,57 +6249,22 @@ function explicacionSimpleEn(f){
   const fn = EXPL_EN[f.cat];
   return fn ? fn(ip, f) : 'Requires review.';
 }
-function decideEn(inc){
-  const tac = new Set(inc.findings.map((f) => f.tactic));
-  if (inc.sev === 'Crítico') return { nivel:'Escalate to incident response', accion:'Isolate the affected hosts, disable compromised accounts, preserve evidence and reset credentials.', confianza: inc.hasSuccess ? 'High' : 'Medium' };
-  if (tac.has('Lateral Movement')) return { nivel:'Contain', accion:'Restrict the accounts used to move and validate sessions on sensitive hosts.', confianza:'Medium' };
-  if (inc.sev === 'Alto') return { nivel:'Investigate with priority', accion:'Validate with the asset owner and review subsequent activity.', confianza:'Medium' };
-  return { nivel:'Monitor and validate', accion:'Confirm the activity is legitimate and document it if it is a false positive.', confianza:'Low' };
-}
 function incidentTitleEn(inc){
   const top = inc.findings && inc.findings[0];
   const what = top ? (CAT_EN[top.cat] || 'security activity') : 'security activity';
   return `Incident: ${what.charAt(0).toUpperCase() + what.slice(1)}`;
 }
-function narrativaEn(inc){
-  const rango = inc.t0 && inc.t1 ? `Between ${fmt(inc.t0)} and ${fmt(inc.t1)}` : 'With no valid dates';
-  const ext = inc.ips.filter((ip) => !isPrivate(ip)), int = inc.ips.filter((ip) => isPrivate(ip));
-  const origen = ext.length ? `from outside the network (${ext.slice(0,3).join(', ')})` : int.length ? `from inside the network (${int.slice(0,3).join(', ')})` : 'with no identified source';
-  let t = `${rango}, ${inc.findings.length} finding(s) were recorded involving ${inc.users.length ? inc.users.slice(0,4).join(', ') : 'unidentified accounts'} ${origen}, with activity on ${inc.hosts.slice(0,5).join(', ') || 'unidentified hosts'}. `;
-  t += `The observed sequence was: ${inc.tactics.join(' → ') || 'no tactic assigned'}. `;
-  t += inc.hasSuccess
-    ? 'At least one successful sign-in was associated with failed attempts or suspicious activity, so the access must be treated as potentially compromised.'
-    : 'No successful access was linked to this incident in the records; the evidence suggests suspicious activity that must be confirmed.';
-  return t;
-}
-function remediacionEn(inc){
-  const cats = uniq(inc.findings.map((f) => f.cat));
-  const pl = (c) => PLAN_EN[c] || {};
-  return {
-    contener: uniq([decideEn(inc).accion, ...(inc.hasSuccess ? ['Revoke active sessions and reset the credentials of the implicated accounts.'] : []), ...cats.map((c) => pl(c).c).filter(Boolean)]),
-    investigar: uniq([...cats.map((c) => pl(c).i).filter(Boolean)]),
-    prevenir: uniq([...cats.map((c) => pl(c).r).filter(Boolean), 'Preserve the original logs as evidence before any change.'])
-  };
-}
-function planFasesEn(inc){
-  const r = remediacionEn(inc);
-  return [
-    ['Containment', r.contener],
-    ['Evidence preservation', ['Keep the original logs unmodified.', 'Record the SHA-256 hash of the file and who received it.'].concat(inc.hasSuccess ? ['Capture volatile memory from compromised hosts before shutdown, if the process requires it.'] : [])],
-    ['Investigation', r.investigar],
-    ['Recovery', ['Restore affected systems from a backup taken before the incident, once the entry vector is closed.', 'Verify the integrity of restored systems before returning them to production.']],
-    ['Prevention and documentation', r.prevenir.concat(['Document the timeline, the tools used and the lessons learned.'])]
-  ];
-}
-function execSummaryTextEn(){
-  const top = INCIDENTS[0];
-  const abiertos = INCIDENTS.filter((i) => estadoInc(i) === 'Abierto').length;
-  if (!top) return `${fmtN(EVT.length)} events were analyzed and no incidents were formed with the current rules. Overall risk is ${tr(generalRisk().general).toLowerCase()}.`;
-  const when = top.t0 ? `between ${fmt(top.t0)} and ${fmt(top.t1)}` : 'in the analyzed period';
-  return `${fmtN(EVT.length)} events were analyzed. ${INCIDENTS.length} incident(s) were identified, ${abiertos} still open. The highest-priority incident is ${incidentTitleEn(top)}, observed ${when}. Overall risk is ${tr(generalRisk().general).toLowerCase()}.`;
-}
 
 /* ---------- v22: títulos y descripciones de hallazgos en inglés (se generan desde los datos, sin tocar la detección) ---------- */
+// Fila del CSV de hallazgos: con la interfaz en inglés, criticidad, categoría, título y estado salen en inglés.
+function csvFindingRow(f) {
+  const en = isUiEn();
+  const sev = en ? ((I18N.en.sevs || {})[f.sev] || f.sev) : f.sev;
+  const cat = en ? (CAT_EN[f.cat] || f.cat) : f.cat;
+  const title = en ? findingEn(f).title : f.title;
+  const estado = en ? tr(estadoFinding(f.key)) : estadoFinding(f.key);
+  return [f.id, sev, cat, title, f.mitre.join(' '), f.evidenceTotal, estado, (TRI[f.key] || {}).nota || ''];
+}
 function findingEn(f){
   const n = f.evidenceTotal || 0, ip = (f.ips && f.ips[0]) || 'unknown source', users = (f.users || []).slice(0, 4).join(', ') || 'unidentified accounts', hosts = (f.hosts || []).slice(0, 4).join(', ') || 'unidentified hosts';
   const T = {
@@ -6220,8 +6289,8 @@ function findingEn(f){
     'Cambio de contraseña fuera de horario': { title: 'Password changes outside business hours', desc: `${n} password change(s) or reset(s) outside business hours.`, just: 'A password change out of hours may be urgent maintenance or an attacker taking over an account. It must be validated against the support process.', acc: 'Verify with the help desk that the change was requested by the user or authorized support.' }
   };
   const t = T[f.cat];
-  if (!t) return { title: f.title, desc: f.desc, justification: f.justification, accion: f.accion };
-  return { title: t.title, desc: t.desc, justification: t.just, accion: t.acc };
+  if (!t) return { title: trC(f.title), desc: trC(f.desc), justification: trC(f.justification), accion: trC(f.accion) };
+  return { title: t.title, desc: t.desc, justification: t.just, accion: trC(t.acc) };
 }
 
 /* ---------- v27: línea base medida en horas (mínimo 3 horas y 3 inicios de sesión) ---------- */
@@ -6321,7 +6390,7 @@ function tiemposResumen(lang){
     const durs = cerrados.map((f) => new Date(TRI[f.key].cerrado) - new Date(TRI[f.key].detectado));
     const prom = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null;
     const vencidos = FINDINGS.filter((f) => f.sev === sev && !CERRADOS.includes(estadoFinding(f.key)) && TRI[f.key] && TRI[f.key].detectado && (Date.now() - new Date(TRI[f.key].detectado)) > plazosH()[sev] * 3600000).length;
-    return `<tr><td>${sev}</td><td>${plazosH()[sev]} h</td><td>${cerrados.length}</td><td>${prom != null ? fmtDur(prom) : '—'}</td><td>${vencidos}</td></tr>`;
+    return `<tr><td>${EN ? I18N.en.sevs[sev] : sev}</td><td>${plazosH()[sev]} h</td><td>${cerrados.length}</td><td>${prom != null ? fmtDur(prom) : '—'}</td><td>${vencidos}</td></tr>`;
   }).join('');
   const cab = EN ? ['Severity', 'Target', 'Closed', 'Average time to close', 'Overdue now'] : ['Criticidad', 'Plazo', 'Cerrados', 'Tiempo promedio de cierre', 'Vencidos ahora'];
   return `<table border="1" cellspacing="0" cellpadding="4"><tr>${cab.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${filas}</table>`;
@@ -6470,20 +6539,6 @@ window.socRerender = function () {
 
 /* ---------- informe en inglés: textos generados (se usan solo con el idioma English) ---------- */
 const SEV_EN = { 'Crítico': 'critical', 'Alto': 'high', 'Medio': 'medium', 'Bajo': 'low' };
-function plainIncidentTitleEn(inc) {
-  const t = (inc && inc.title) || '';
-  if (/^Ráfaga de fallos desde/i.test(t)) return 'Repeated sign-in attempts from one IP';
-  if (/^Ráfaga de fallos contra/i.test(t)) return 'Repeated sign-in attempts against one account';
-  if (/^Posible password spray/i.test(t)) return 'Password spraying from one source';
-  if (/^Origen .* usado por/i.test(t)) return 'One source used by several accounts';
-  if (/^Inicios fuera de horario/i.test(t)) return 'Sign-ins outside business hours';
-  if (/^Cambios de privilegios/i.test(t)) return 'Privilege changes to review';
-  if (/^Usuario .* con sesiones/i.test(t)) return 'One account with sessions on several hosts';
-  if (/^IP con actividad repetida/i.test(t)) return 'Repeated activity from one IP';
-  if (/^Picos de actividad fuera de horario/i.test(t)) return 'Activity concentrated outside business hours';
-  if (/^Volumen anómalo de eventos/i.test(t)) return 'Unusual activity volume';
-  return (CAT_EN && inc && inc.findings && inc.findings[0] && CAT_EN[inc.findings[0].cat]) || 'Security activity';
-}
 function riskReasonsEn(inc) {
   const r = [];
   if (inc.hasSuccess) r.push('at least one successful sign-in was observed');
@@ -6498,17 +6553,6 @@ function riskSentence(top) {
     return `The risk is ${SEV_EN[top.sev] || top.sev.toLowerCase()} because ${esc(reasons)}.`;
   }
   return `El riesgo es ${top.sev.toLowerCase()} porque ${esc(riskReasons(top).join(', ') || 'la combinación de señales así lo indica')}.`;
-}
-function execBulletsEn() {
-  const top = INCIDENTS[0];
-  if (!top) return [['Result', 'No incidents were formed with the current rules.']];
-  const d = decideEn(top);
-  return [
-    ['What happened', `${plainIncidentTitleEn(top)}. ${narrativaEn(top)}`],
-    ['Who is affected', `Accounts: ${top.users.slice(0, 6).join(', ') || 'not identified'}. Hosts: ${top.hosts.slice(0, 6).join(', ') || 'not identified'}.`],
-    ['Was there access?', top.hasSuccess ? 'Yes, there is evidence of at least one successful sign-in. Revoke sessions and reset the credentials.' : 'No successful access was confirmed in the logs; validate with the user and the asset owner.'],
-    ['What to do first', `${d.nivel}. ${d.accion}`]
-  ];
 }
 function fasesEstadoEn() {
   const abiertoCritico = INCIDENTS.some((i) => ['Crítico', 'Alto'].includes(i.sev) && estadoInc(i) === 'Abierto');

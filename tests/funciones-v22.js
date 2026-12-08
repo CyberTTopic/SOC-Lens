@@ -18,7 +18,7 @@ const w=dom.window; const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const check=(n,ok,x='')=>results.push((ok?'PASS ':'FAIL ')+n+(x?' — '+x:''));
 (async()=>{
   await wait(300); await w.loadDemo(); await wait(600);
-  w.tplSet({ idioma:'en' });
+  w.document.documentElement.lang='en';
   const en = w.buildWordHtml();
   const hoja = w.hojaDirectivosHtml();
   const bad = ['Intentos fallidos','Ráfaga','cuentas afectadas','Qué pasó','Qué hacer','Quién decide','Hallazgos principales','Por qué esta criticidad','fallidos desde'];
@@ -27,7 +27,7 @@ const check=(n,ok,x='')=>results.push((ok?'PASS ':'FAIL ')+n+(x?' — '+x:''));
   check('los títulos de hallazgos salen en inglés', /Failed sign-ins from|Periodic activity from|Privilege or group|Sessions across several hosts|Password changes outside|Service account used|Security audit log/.test(en));
   check('el hallazgo principal de la hoja sale en inglés', /Failed sign-ins from|Sessions across|Privilege|Periodic|Password|Service account|Activity|Abnormal|Security audit|Repeated|Matched|Custom/.test(hoja));
   check('no aparece el aviso de contenido en español', !en.includes('generated in Spanish'));
-  w.tplSet({ idioma:'es' });
+  w.document.documentElement.lang='es';
   const es = w.buildWordHtml();
   check('en español los hallazgos siguen con su texto original', es.includes('Intentos fallidos desde') || es.includes('Ráfaga') || es.includes('fallidos'));
   console.log(results.join('\n'));

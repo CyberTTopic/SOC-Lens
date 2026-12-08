@@ -2,6 +2,21 @@
 
 Base: the original v5.0 single-file app (SHA-256 7384627d575516813e0982162abe63161c6230f57746f59bc65a61c07062f7cf).
 
+## Round 30 · one language for the whole page (2026-12-08)
+
+- Reports (Word, PDF, Markdown, management sheet, CSV) follow the interface language. The old "Idioma del informe" selector is removed because it could keep the report in Spanish while the page was in English.
+- Word export: finding titles and actions in English, rule-based recommendations translated through the shared dictionary, IoC labels, severity names in the response-time table, incident titles in the Markdown report, and entity fallback text.
+- AI assistant: English system prompt for external providers and an English offline answer set (`localAnswerEn`) for containment, false positives, missing evidence, IoCs, MITRE, a specific finding (H-xx), and the executive summary. Raw log details are translated with the shared dictionary.
+- The noscript message is bilingual. The search placeholder keeps the Spanish query syntax (`sev:critico`, `cat:fuerza`) because the parser matches those values.
+- Firewall tab: new analyzer for firewall logs (file or pasted text; key=value syslog/FortiGate/iptables and CSV with a header). Detections: configuration changes (EV10), large outbound transfers (EV07, EV08), DNS to external resolvers (EV07), repeated allowed connections (EV06, EV12), non-standard ports (EV03, EV04), sweeps and repeated denials. Results use the shared result block with history and JSON export. Tests in `tests/herramientas.js`.
+- Firewall analysis: optional list of legitimate IPs or CIDR ranges (for example, a public resolver). Matching sources and destinations are excluded from the sweep, DNS, outbound, repeated-connection and non-standard-port checks; the result shows how many records were excluded. Saved in this browser only. Tests in `tests/herramientas.js`.
+- Keyed catalog (`js/i18n-catalog.js`, `tk(clave, variables, idioma)`): the narrative, decision, plan, summary, title and "what to do first" texts now live once per key, with Spanish and English side by side. One implementation per concept takes the language as a parameter (`decide`, `narrativa`, `remediacion`, `planFases`, `plainIncidentTitle`, `execSummaryText`, `plainNarrative`, `execBullets`). The `…En` names remain as wrappers, so the callers did not change. A missing key returns the key itself and is recorded, never a silent Spanish fallback.
+- New `tests/i18n-catalogo.js`: every key has both languages, every `tk('…')` in `app.js` exists in the catalog, and the title keys used by the detection rules are present.
+- Translation guard (`js/i18n.js`): texts with Spanish words that have no English entry are recorded in `window.SOC_I18N_MISSING`, and printed to the console with `?i18n=1`.
+- Visible leftovers fixed: MITRE rule titles, coverage labels, file-field labels, rule counts, analysis-ready message, demo source line, and the incident title and summary in the Report and detail views (English branches added to `plainIncidentTitle`, `execSummaryText` and `explicacionSimple`).
+- New `tests/i18n-guardia.js` (in the suite): switches to English, visits every tab, and fails if any Spanish text is visible in the DOM or in placeholders, titles or aria-labels.
+- Tests: JSDOM suites switch the language through `documentElement.lang`. New `tests/funciones-v30.js` covers English and Spanish output for the report, CSV, Markdown and assistant.
+
 ## Security
 
 - Manual review of the HTML insertion points: detail, incident and asset modals, graph and attack panel. Severity values in class attributes and the incident id in the detail panel are now escaped; external links encode their value.
@@ -204,3 +219,20 @@ Base: the original v5.0 single-file app (SHA-256 7384627d575516813e0982162abe631
 - Command sandbox (static, nothing is executed): explains Linux, macOS and Windows commands with MITRE ATT&CK IDs, decodes encoded PowerShell (-EncodedCommand) and base64 pipelines, lists what to check in logs and mitigations, and shows a simulated effect per step.
 - Firewall gaps: 12 evasion techniques seen from detection, with the telemetry each one needs, where it usually fails and the controls that reduce it. Coverage is computed from the telemetry marked by the user (saved only in this browser). It contains no steps to carry out evasion.
 - Remaining Spanish text in the English view removed; new strings are translated.
+
+## Round 11: sandbox rules, tests and polish (2026-12-08)
+
+- Sandbox: four new rules (systemd services, WMI event subscriptions, Windows services created with binPath, Credential Manager listing, SAM/SYSTEM/SECURITY hive copies). Total: 32 rules across Linux, macOS and Windows.
+- Tests: new tests/herramientas.js (link, email, file and command analysis, decoding, catalog integrity). Registered in tests/run-all.js.
+- Accessibility: results of the analyzer and sandbox are announced to screen readers (aria-live).
+- Layout checked at phone width (390 px): no horizontal scroll.
+
+## Round 12: analyzer hardening, export and history (2026-12-08)
+
+- Mail analyzer: reads MIME properly (multipart nested, base64, quoted-printable, RFC 2047 encoded headers and names). Links and attachments inside encoded parts are now found. Fixes false positives from raw quoted-printable (e.g. a fake "3D" attachment and a Google Fonts link flagged as suspicious).
+- Brand look-alike check accepts the official domains of each brand (e.g. googleapis.com for Google). Return-Path mismatches from known bulk-mail services no longer add risk.
+- File analyzer: reads in blocks (8 MB in about 60 ms); ZIP is read through its central directory; compressed ZIP entries and PDF FlateDecode streams are decompressed (DecompressionStream) and scanned; warns when the browser cannot decompress.
+- Export: analyzer and sandbox results download as JSON.
+- Local history of the last 20 analyses (names, scores and dates only; no file contents). Example phishing email with one click.
+- Tests: MIME, ZIP and PDF cases added to tests/herramientas.js.
+- Contrast checked against WCAG AA for the main text and risk colors in both themes (all pass; the secondary gray on the alternate panel in light mode is at 4.55).

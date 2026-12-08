@@ -18,7 +18,7 @@ const w=dom.window; const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const check=(n,ok,x='')=>results.push((ok?'PASS ':'FAIL ')+n+(x?' — '+x:''));
 (async()=>{
   await wait(300); await w.loadDemo(); await wait(600);
-  w.tplSet({ idioma:'en' });
+  w.document.documentElement.lang='en';
   const en = w.buildWordHtml();
   const hoja = w.hojaDirectivosHtml();
   check('resumen ejecutivo en inglés', en.includes('events were analyzed') && !en.includes('eventos fueron analizados'));
@@ -29,7 +29,7 @@ const check=(n,ok,x='')=>results.push((ok?'PASS ':'FAIL ')+n+(x?' — '+x:''));
   check('títulos de incidente en inglés', en.includes('Incident: '));
   check('la hoja en inglés usa el resumen en inglés', hoja.includes('events were analyzed') && hoja.includes('What to do now') && hoja.includes('Who decides'));
   check('la hoja en inglés no contiene encabezados en español', !/Qué hacer ahora|Quién decide|Hallazgos principales/.test(hoja));
-  w.tplSet({ idioma:'es' });
+  w.document.documentElement.lang='es';
   const es = w.buildWordHtml();
   check('en español el informe sigue igual (resumen en español)', es.includes('eventos') && es.includes('1. Resumen ejecutivo') && es.includes('Contención'));
   check('en español la recomendación original sigue en español', es.includes('Forzar cambio de contraseña'));

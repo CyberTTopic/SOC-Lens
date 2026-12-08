@@ -37,6 +37,23 @@ Crea una etiqueta con el formato `v1.0.0`. El flujo de GitHub Actions ejecuta la
 
 Verificar las reglas: `node tools/attack/check-rules.mjs`. Regenerar consultas: `node tools/attack/generate-queries.mjs`. Regenerar mitigaciones: `python3 tools/mitigations/build-mitigations.py <d3fend> <car> <oscal>`, con los tres repositorios clonados.
 
+## Herramientas (analizador previo, sandbox y brechas de firewall)
+
+Tres pestañas no necesitan datos cargados. Todo se procesa en el navegador; nada se envía a ningún servicio.
+
+- **Analizador previo.** Revisa enlaces, correos (con partes MIME, base64, quoted-printable y encabezados codificados) y archivos (tipo real frente a extensión, macros, ejecutables dentro de ZIP y contenido comprimido de ZIP y PDF). Calcula el SHA-256 del archivo. Se puede exportar el resultado como JSON y queda un historial local (solo nombres, puntajes y fechas).
+- **Sandbox de comandos.** Descompone comandos y scripts de Linux, macOS y Windows con reglas basadas en patrones, con técnica de MITRE ATT&CK, qué revisar y mitigación. Decodifica PowerShell con `-EncodedCommand` y `base64` hacia una shell. **No ejecuta nada.** La traza es una explicación basada en reglas.
+- **Brechas de firewall.** Técnicas de evasión vistas desde la detección, con la telemetría que cada una necesita. La cobertura se calcula con las fuentes que marque el usuario (se guarda solo en su navegador). No contiene pasos para ejecutar evasiones.
+  Además, la pestaña analiza **logs de firewall** (archivo o texto pegado, formatos clave=valor de syslog/FortiGate/iptables o CSV con cabecera). Detecta cambios de configuración, salida grande de datos, DNS a resolutores externos, conexiones repetitivas, puertos no estándar, barridos y denegaciones repetidas, y relaciona cada hallazgo con su brecha. Puedes indicar IPs o rangos CIDR legítimos (por ejemplo, tu resolutor público) para que no generen alertas; la lista se guarda solo en el navegador. Es detección por reglas simples sobre registros: no reemplaza un SIEM, no ve tráfico cifrado y no confirma un ataque.
+
+Límites conocidos:
+- Las reglas son patrones: un comando o correo sin coincidencias no es garantía de seguridad.
+- La descompresión usa `DecompressionStream` del navegador. En navegadores sin esa API, el contenido comprimido de ZIP y PDF no se revisa y el resultado lo indica.
+- El análisis de correos no verifica firmas criptográficas: confía en los resultados de SPF, DKIM y DMARC que anote el servidor receptor.
+- Los textos de la interfaz en inglés se generan con el mismo sistema de traducción que el resto de la app.
+
+Pruebas: `node tests/herramientas.js index.html`.
+
 ## Limitaciones
 
 - Los hallazgos son indicadores que deben validarse contra los registros originales.

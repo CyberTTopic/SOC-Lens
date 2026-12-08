@@ -43,7 +43,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   // Informe con tiempos de respuesta
   const doc = w.buildWordHtml();
   check('el informe incluye la tabla de tiempos de respuesta', /Tiempos de respuesta/.test(doc) && /Tiempo promedio de cierre/.test(doc));
-  w.tplSet({ idioma: 'en' });
+  w.document.documentElement.lang='en';
   check('el informe en inglés también incluye tiempos de respuesta', /Response times/.test(w.buildWordHtml()) && /Average time to close/.test(w.buildWordHtml()));
   console.log(results.join('\n'));
   process.exit(0);

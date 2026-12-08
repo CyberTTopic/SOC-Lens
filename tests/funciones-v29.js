@@ -20,11 +20,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check('la gráfica de eventos por día muestra fechas', /Eventos por día \(últimos 30 días\)/.test(hoja) && /aria-label="Eventos por día: \d{2}-\d{2} \d+/.test(hoja));
   const texto = hoja.replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   check('la hoja sigue cabiendo en una página (≤ 450 palabras)', texto.split(' ').length <= 450, texto.split(' ').length + ' palabras');
-  w.tplSet({ idioma: 'en' });
+  w.document.documentElement.lang='en';
   const en = w.hojaDirectivosHtml();
   check('la hoja en inglés tiene gráficas en inglés', /Findings by severity/.test(en) && /Events per day \(last 30 days\)/.test(en) && /aria-label="Findings by severity: Critical/.test(en));
   // Sin datos: no debe romperse
-  w.tplSet({ idioma: 'es' });
+  w.document.documentElement.lang='es';
   w.eval('FINDINGS = []; TIMED = []');
   let vacia = '';
   try { vacia = w.hojaDirectivosHtml(); } catch (e) { vacia = 'ERROR ' + e.message; }

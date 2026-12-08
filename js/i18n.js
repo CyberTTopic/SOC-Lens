@@ -588,6 +588,18 @@
     try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* almacenamiento bloqueado: se ignora */ }
   }
 
+  /* Guardia: textos en español que salen con la interfaz en inglés y no tienen traducción.
+     Se registran en window.SOC_I18N_MISSING (Set) y, en modo depuración (?i18n=1), aparecen en consola. */
+  var SPANISH_RX = /[áéíóúñ¿¡]|\b(el|los|las|para|con|sin|que|una|por|según|hallazgos?|usuarios?|equipos?|incidentes?|cuentas?|resumen|informe|nivel|acciones?|evidencia|riesgo|archivos?|servicios?|registros?|hay|mostrar|carga|cargar|filas|datos|aún|marcan|analizando|normalizando|correlacionando|agrupando)\b/i;
+  window.SOC_I18N_MISSING = window.SOC_I18N_MISSING || new Set();
+  var DEBUG_I18N = /[?&]i18n=1\b/.test(location.search);
+  function reportMissing(text) {
+    if (!SPANISH_RX.test(text)) return;
+    if (window.SOC_I18N_MISSING.has(text)) return;
+    window.SOC_I18N_MISSING.add(text);
+    if (DEBUG_I18N && window.console) console.warn('[i18n] sin traducción al inglés:', text);
+  }
+
   function translateText(node) {
     var raw = node.nodeValue;
     if (raw == null) return;
@@ -602,7 +614,7 @@
     if (lang === 'en') {
       var en = DICT[trimmed];
       if (en === undefined) en = patternEn(trimmed);
-      if (en === undefined || en === null) return;
+      if (en === undefined || en === null) { reportMissing(trimmed); return; }
       if (!originals.has(node)) originals.set(node, trimmed);
       var next = raw.replace(trimmed, en);
       if (next !== raw) node.nodeValue = next;
@@ -622,7 +634,7 @@
       if (lang === 'en') {
         var en = DICT[val.trim()];
         if (en === undefined) en = patternEn(val.trim());
-        if (en === undefined || en === null) return;
+        if (en === undefined || en === null) { reportMissing(val.trim()); return; }
         if (saved[name] === undefined) saved[name] = val;
         el.setAttribute(name, en);
       } else if (saved[name] !== undefined) {
