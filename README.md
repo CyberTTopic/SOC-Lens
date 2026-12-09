@@ -64,3 +64,7 @@ Pruebas: `node tests/herramientas.js index.html`.
 ## Licencia
 
 Pendiente de definir.
+
+## Verificación y métricas
+
+El método de los analizadores (enlaces, correos, archivos, sandbox y firewall), sus umbrales y sus límites está en [METODOLOGIA.md](METODOLOGIA.md). Las métricas del corpus de validación están en [tests/corpus/METRICAS.md](tests/corpus/METRICAS.md) y se reproducen con `node tests/corpus-metricas.js`.

@@ -2,6 +2,39 @@
 
 Base: the original v5.0 single-file app (SHA-256 7384627d575516813e0982162abe63161c6230f57746f59bc65a61c07062f7cf).
 
+## Round 40 · visual polish and domain/IP analyzer (2026-12-09)
+
+- New analyzer: "Domain or IP" tab (`analizarDominio`). Covers public and private IPs, IPv6, punycode, non-Latin names, excess subdomains, hyphen patterns, risky extensions, dynamic DNS and tunnels, free hosting, shorteners, machine-looking names and the brand rule. Checked in Chrome, Spanish and English.
+- Corpora: `casos-tranco-dominios.json` (benign), `casos-ip-benignas.json` (4 public DNS resolvers, minimal sample). MISP-derived URL, domain and IP corpora live in `tests/corpus/local/`, which is git-ignored and not published.
+- Result: MISP indicators detected 25% (URL 26%, domain/IP 24%). Public DNS resolvers alert under the public-IP rule, which drops total precision to 83%. The `corpus.js` floor fails until the rule or the floor is decided.
+- Visual: spacing on the home hero, card borders and hover states, row striping, first-column nowrap, focus and button sizes. Layered at the end of `css/soclens.css`; no behavior changes.
+
+## Round 38 · Tranco benign set and a registrable-domain fix (2026-12-09)
+
+- `tests/corpus/casos-tranco.json`: top 1,000 domains from the Tranco list supplied by the user, labeled benign by popularity. Reported separately from precision and recall.
+- Result: 26 of 1,000 popular domains alert, all from the brand-substring rule (e.g. googlevideo.com, amazon-adsystem.com). Recorded as a measured limitation, not tuned away.
+- Fix: second-level country suffixes (amazon.co.uk, com.br, ...) were reduced to the wrong registrable domain. Corrected; the Tranco false-positive count went from 33 to 26.
+- `tests/corpus.js` now also checks that Tranco false positives stay at or below 5%.
+
+## Round 37 · more corpora and honest limits (2026-12-09)
+
+- Command corpus (`tests/corpus/casos-comandos.json`, 20 cases): malicious patterns written from MITRE technique IDs with example domains and no payload, plus benign admin commands from man pages and Microsoft Learn. Written by the project, so not independent.
+- Synthetic firewall corpus generated deterministically (`tests/corpus/generar-firewall.js`, 13 cases), including threshold boundary cases.
+- `tests/corpus-metricas.js` reads all three corpora and groups metrics by module and origin.
+- Found a false positive (`ipconfig /all`) and two design gaps (a sweep of 22 destinations and 120 denials both score under the threshold). Left as they are and documented.
+- Evaluated and discarded MeAJOR (no license, no class counts, no download link).
+- Tranco, MISP OSINT and govdocs1 could not be downloaded from the work session.
+
+## Round 36 · verification method, corpus and metrics (2026-12-08)
+
+- `METODOLOGIA.md`: what each analyzer checks, the rules and points, the alert threshold (score >= 20), what is not covered, and how to reproduce the metrics.
+- Labeled validation corpus (`tests/corpus/casos.json`, 25 cases across URL, mail, file, sandbox and firewall). Labels were fixed before running the analyzers, but written by the project itself, so the metrics measure internal consistency only.
+- `tests/corpus-metricas.js` prints precision, recall and accuracy per module and writes `tests/corpus/METRICAS.md`, including the known misses (MAIL-03, FW-05), which are left failing on purpose.
+- New sandbox rule L14: recursive deletion of system directories. It was added after the CMD-03 case failed, so the sandbox figure is not independent.
+- Every result shows the rule-engine and corpus version; the JSON export includes a `motor` field.
+- `tests/corpus.js` runs in the suite as a regression floor (precision >= 95%, recall >= 80%).
+- SRI check: the three vendor files match the sha384 values pinned in `js/libs.js`.
+
 ## Round 30 · one language for the whole page (2026-12-08)
 
 - Reports (Word, PDF, Markdown, management sheet, CSV) follow the interface language. The old "Idioma del informe" selector is removed because it could keep the report in Spanish while the page was in English.
