@@ -1,0 +1,7007 @@
+{
+ "version_corpus": "1.0-tranco-top1000-dominio",
+ "fuente": "Mismos 1.000 dominios de Tranco que casos-tranco.json, evaluados como nombre de dominio (sin URL).",
+ "nota": "Etiqueta benigna por popularidad, como en casos-tranco.json.",
+ "casos": [
+  {
+   "id": "TRD-0001",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google.com",
+   "nota": "Tranco, puesto 1"
+  },
+  {
+   "id": "TRD-0002",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudflare.com",
+   "nota": "Tranco, puesto 2"
+  },
+  {
+   "id": "TRD-0003",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazonaws.com",
+   "nota": "Tranco, puesto 3"
+  },
+  {
+   "id": "TRD-0004",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "facebook.com",
+   "nota": "Tranco, puesto 4"
+  },
+  {
+   "id": "TRD-0005",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ezviz7.com",
+   "nota": "Tranco, puesto 5"
+  },
+  {
+   "id": "TRD-0006",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fbcdn.net",
+   "nota": "Tranco, puesto 6"
+  },
+  {
+   "id": "TRD-0007",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gstatic.com",
+   "nota": "Tranco, puesto 7"
+  },
+  {
+   "id": "TRD-0008",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googleapis.com",
+   "nota": "Tranco, puesto 8"
+  },
+  {
+   "id": "TRD-0009",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "microsoft.com",
+   "nota": "Tranco, puesto 9"
+  },
+  {
+   "id": "TRD-0010",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "youtube.com",
+   "nota": "Tranco, puesto 10"
+  },
+  {
+   "id": "TRD-0011",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akamai.net",
+   "nota": "Tranco, puesto 11"
+  },
+  {
+   "id": "TRD-0012",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "apple.com",
+   "nota": "Tranco, puesto 12"
+  },
+  {
+   "id": "TRD-0013",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "instagram.com",
+   "nota": "Tranco, puesto 13"
+  },
+  {
+   "id": "TRD-0014",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hicloudcam.com",
+   "nota": "Tranco, puesto 14"
+  },
+  {
+   "id": "TRD-0015",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akamaiedge.net",
+   "nota": "Tranco, puesto 15"
+  },
+  {
+   "id": "TRD-0016",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "linkedin.com",
+   "nota": "Tranco, puesto 16"
+  },
+  {
+   "id": "TRD-0017",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "azure.com",
+   "nota": "Tranco, puesto 17"
+  },
+  {
+   "id": "TRD-0018",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "twitter.com",
+   "nota": "Tranco, puesto 18"
+  },
+  {
+   "id": "TRD-0019",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "centinel-analytica.com",
+   "nota": "Tranco, puesto 19"
+  },
+  {
+   "id": "TRD-0020",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "appsflyersdk.com",
+   "nota": "Tranco, puesto 20"
+  },
+  {
+   "id": "TRD-0021",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akadns.net",
+   "nota": "Tranco, puesto 21"
+  },
+  {
+   "id": "TRD-0022",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mail.ru",
+   "nota": "Tranco, puesto 22"
+  },
+  {
+   "id": "TRD-0023",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googlevideo.com",
+   "nota": "Tranco, puesto 23"
+  },
+  {
+   "id": "TRD-0024",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googletagmanager.com",
+   "nota": "Tranco, puesto 24"
+  },
+  {
+   "id": "TRD-0025",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudfront.net",
+   "nota": "Tranco, puesto 25"
+  },
+  {
+   "id": "TRD-0026",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gwfb.net",
+   "nota": "Tranco, puesto 26"
+  },
+  {
+   "id": "TRD-0027",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "domaincontrol.com",
+   "nota": "Tranco, puesto 27"
+  },
+  {
+   "id": "TRD-0028",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.com",
+   "nota": "Tranco, puesto 28"
+  },
+  {
+   "id": "TRD-0029",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "office.com",
+   "nota": "Tranco, puesto 29"
+  },
+  {
+   "id": "TRD-0030",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sharepoint.com",
+   "nota": "Tranco, puesto 30"
+  },
+  {
+   "id": "TRD-0031",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "triplinkintl.com",
+   "nota": "Tranco, puesto 31"
+  },
+  {
+   "id": "TRD-0032",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aaplimg.com",
+   "nota": "Tranco, puesto 32"
+  },
+  {
+   "id": "TRD-0033",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "live.com",
+   "nota": "Tranco, puesto 33"
+  },
+  {
+   "id": "TRD-0034",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "github.com",
+   "nota": "Tranco, puesto 34"
+  },
+  {
+   "id": "TRD-0035",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dzen.ru",
+   "nota": "Tranco, puesto 35"
+  },
+  {
+   "id": "TRD-0036",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gtld-servers.net",
+   "nota": "Tranco, puesto 36"
+  },
+  {
+   "id": "TRD-0037",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloud.microsoft",
+   "nota": "Tranco, puesto 37"
+  },
+  {
+   "id": "TRD-0038",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "trafficmanager.net",
+   "nota": "Tranco, puesto 38"
+  },
+  {
+   "id": "TRD-0039",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wikipedia.org",
+   "nota": "Tranco, puesto 39"
+  },
+  {
+   "id": "TRD-0040",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "netflix.com",
+   "nota": "Tranco, puesto 40"
+  },
+  {
+   "id": "TRD-0041",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "office.net",
+   "nota": "Tranco, puesto 41"
+  },
+  {
+   "id": "TRD-0042",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fastly.net",
+   "nota": "Tranco, puesto 42"
+  },
+  {
+   "id": "TRD-0043",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "apple-dns.net",
+   "nota": "Tranco, puesto 43"
+  },
+  {
+   "id": "TRD-0044",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "whatsapp.net",
+   "nota": "Tranco, puesto 44"
+  },
+  {
+   "id": "TRD-0045",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bing.com",
+   "nota": "Tranco, puesto 45"
+  },
+  {
+   "id": "TRD-0046",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "x.com",
+   "nota": "Tranco, puesto 46"
+  },
+  {
+   "id": "TRD-0047",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pv-cdn.net",
+   "nota": "Tranco, puesto 47"
+  },
+  {
+   "id": "TRD-0048",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "doubleclick.net",
+   "nota": "Tranco, puesto 48"
+  },
+  {
+   "id": "TRD-0049",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googleusercontent.com",
+   "nota": "Tranco, puesto 49"
+  },
+  {
+   "id": "TRD-0050",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "youtu.be",
+   "nota": "Tranco, puesto 50"
+  },
+  {
+   "id": "TRD-0051",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "windows.net",
+   "nota": "Tranco, puesto 51"
+  },
+  {
+   "id": "TRD-0052",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googlesyndication.com",
+   "nota": "Tranco, puesto 52"
+  },
+  {
+   "id": "TRD-0053",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pinterest.com",
+   "nota": "Tranco, puesto 53"
+  },
+  {
+   "id": "TRD-0054",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "h264.io",
+   "nota": "Tranco, puesto 54"
+  },
+  {
+   "id": "TRD-0055",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudflare.net",
+   "nota": "Tranco, puesto 55"
+  },
+  {
+   "id": "TRD-0056",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "zoom.us",
+   "nota": "Tranco, puesto 56"
+  },
+  {
+   "id": "TRD-0057",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "goo.gl",
+   "nota": "Tranco, puesto 57"
+  },
+  {
+   "id": "TRD-0058",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "icloud.com",
+   "nota": "Tranco, puesto 58"
+  },
+  {
+   "id": "TRD-0059",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wordpress.org",
+   "nota": "Tranco, puesto 59"
+  },
+  {
+   "id": "TRD-0060",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adobe.com",
+   "nota": "Tranco, puesto 60"
+  },
+  {
+   "id": "TRD-0061",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "whatsapp.com",
+   "nota": "Tranco, puesto 61"
+  },
+  {
+   "id": "TRD-0062",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wa.me",
+   "nota": "Tranco, puesto 62"
+  },
+  {
+   "id": "TRD-0063",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktok.com",
+   "nota": "Tranco, puesto 63"
+  },
+  {
+   "id": "TRD-0064",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "microsoftonline.com",
+   "nota": "Tranco, puesto 64"
+  },
+  {
+   "id": "TRD-0065",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "skype.com",
+   "nota": "Tranco, puesto 65"
+  },
+  {
+   "id": "TRD-0066",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gvt1.com",
+   "nota": "Tranco, puesto 66"
+  },
+  {
+   "id": "TRD-0067",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gandi.net",
+   "nota": "Tranco, puesto 67"
+  },
+  {
+   "id": "TRD-0068",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "windowsupdate.com",
+   "nota": "Tranco, puesto 68"
+  },
+  {
+   "id": "TRD-0069",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googledomains.com",
+   "nota": "Tranco, puesto 69"
+  },
+  {
+   "id": "TRD-0070",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "myfritz.net",
+   "nota": "Tranco, puesto 70"
+  },
+  {
+   "id": "TRD-0071",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yahoo.com",
+   "nota": "Tranco, puesto 71"
+  },
+  {
+   "id": "TRD-0072",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "digicert.com",
+   "nota": "Tranco, puesto 72"
+  },
+  {
+   "id": "TRD-0073",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "a2z.com",
+   "nota": "Tranco, puesto 73"
+  },
+  {
+   "id": "TRD-0074",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokcdn.com",
+   "nota": "Tranco, puesto 74"
+  },
+  {
+   "id": "TRD-0075",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lsrelayaccess.com",
+   "nota": "Tranco, puesto 75"
+  },
+  {
+   "id": "TRD-0076",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "edgekey.net",
+   "nota": "Tranco, puesto 76"
+  },
+  {
+   "id": "TRD-0077",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spotify.com",
+   "nota": "Tranco, puesto 77"
+  },
+  {
+   "id": "TRD-0078",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazonvideo.com",
+   "nota": "Tranco, puesto 78"
+  },
+  {
+   "id": "TRD-0079",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "opera.com",
+   "nota": "Tranco, puesto 79"
+  },
+  {
+   "id": "TRD-0080",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "b-cdn.net",
+   "nota": "Tranco, puesto 80"
+  },
+  {
+   "id": "TRD-0081",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "roblox.com",
+   "nota": "Tranco, puesto 81"
+  },
+  {
+   "id": "TRD-0082",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vimeo.com",
+   "nota": "Tranco, puesto 82"
+  },
+  {
+   "id": "TRD-0083",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aws.dev",
+   "nota": "Tranco, puesto 83"
+  },
+  {
+   "id": "TRD-0084",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "epicgames.com",
+   "nota": "Tranco, puesto 84"
+  },
+  {
+   "id": "TRD-0085",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "baidu.com",
+   "nota": "Tranco, puesto 85"
+  },
+  {
+   "id": "TRD-0086",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ntp.org",
+   "nota": "Tranco, puesto 86"
+  },
+  {
+   "id": "TRD-0087",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "qq.com",
+   "nota": "Tranco, puesto 87"
+  },
+  {
+   "id": "TRD-0088",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokv.com",
+   "nota": "Tranco, puesto 88"
+  },
+  {
+   "id": "TRD-0089",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "3gppnetwork.org",
+   "nota": "Tranco, puesto 89"
+  },
+  {
+   "id": "TRD-0090",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "w2rt6byl5nf1opmc-a.com",
+   "nota": "Tranco, puesto 90"
+  },
+  {
+   "id": "TRD-0091",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "workers.dev",
+   "nota": "Tranco, puesto 91"
+  },
+  {
+   "id": "TRD-0092",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdninstagram.com",
+   "nota": "Tranco, puesto 92"
+  },
+  {
+   "id": "TRD-0093",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nginx.org",
+   "nota": "Tranco, puesto 93"
+  },
+  {
+   "id": "TRD-0094",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mozilla.org",
+   "nota": "Tranco, puesto 94"
+  },
+  {
+   "id": "TRD-0095",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdn77.org",
+   "nota": "Tranco, puesto 95"
+  },
+  {
+   "id": "TRD-0096",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "intuit.com",
+   "nota": "Tranco, puesto 96"
+  },
+  {
+   "id": "TRD-0097",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "f5.com",
+   "nota": "Tranco, puesto 97"
+  },
+  {
+   "id": "TRD-0098",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "blogspot.com",
+   "nota": "Tranco, puesto 98"
+  },
+  {
+   "id": "TRD-0099",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dotaplabs.net",
+   "nota": "Tranco, puesto 99"
+  },
+  {
+   "id": "TRD-0100",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "t.me",
+   "nota": "Tranco, puesto 100"
+  },
+  {
+   "id": "TRD-0101",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wordpress.com",
+   "nota": "Tranco, puesto 101"
+  },
+  {
+   "id": "TRD-0102",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nginx.com",
+   "nota": "Tranco, puesto 102"
+  },
+  {
+   "id": "TRD-0103",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "edgesuite.net",
+   "nota": "Tranco, puesto 103"
+  },
+  {
+   "id": "TRD-0104",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yandex.ru",
+   "nota": "Tranco, puesto 104"
+  },
+  {
+   "id": "TRD-0105",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "msn.com",
+   "nota": "Tranco, puesto 105"
+  },
+  {
+   "id": "TRD-0106",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sentry.io",
+   "nota": "Tranco, puesto 106"
+  },
+  {
+   "id": "TRD-0107",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "chatgpt.com",
+   "nota": "Tranco, puesto 107"
+  },
+  {
+   "id": "TRD-0108",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "2mdn.net",
+   "nota": "Tranco, puesto 108"
+  },
+  {
+   "id": "TRD-0109",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "europa.eu",
+   "nota": "Tranco, puesto 109"
+  },
+  {
+   "id": "TRD-0110",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ui.com",
+   "nota": "Tranco, puesto 110"
+  },
+  {
+   "id": "TRD-0111",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "root-servers.net",
+   "nota": "Tranco, puesto 111"
+  },
+  {
+   "id": "TRD-0112",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "supertms.com",
+   "nota": "Tranco, puesto 112"
+  },
+  {
+   "id": "TRD-0113",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "t-online.de",
+   "nota": "Tranco, puesto 113"
+  },
+  {
+   "id": "TRD-0114",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "azurefd.net",
+   "nota": "Tranco, puesto 114"
+  },
+  {
+   "id": "TRD-0115",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gvt2.com",
+   "nota": "Tranco, puesto 115"
+  },
+  {
+   "id": "TRD-0116",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "reddit.com",
+   "nota": "Tranco, puesto 116"
+  },
+  {
+   "id": "TRD-0117",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aliyuncs.com",
+   "nota": "Tranco, puesto 117"
+  },
+  {
+   "id": "TRD-0118",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bit.ly",
+   "nota": "Tranco, puesto 118"
+  },
+  {
+   "id": "TRD-0119",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akam.net",
+   "nota": "Tranco, puesto 119"
+  },
+  {
+   "id": "TRD-0120",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "astrumu.io",
+   "nota": "Tranco, puesto 120"
+  },
+  {
+   "id": "TRD-0121",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "virginm.net",
+   "nota": "Tranco, puesto 121"
+  },
+  {
+   "id": "TRD-0122",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.dev",
+   "nota": "Tranco, puesto 122"
+  },
+  {
+   "id": "TRD-0123",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fastly-edge.com",
+   "nota": "Tranco, puesto 123"
+  },
+  {
+   "id": "TRD-0124",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "webex.com",
+   "nota": "Tranco, puesto 124"
+  },
+  {
+   "id": "TRD-0125",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "openai.com",
+   "nota": "Tranco, puesto 125"
+  },
+  {
+   "id": "TRD-0126",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "samsung.com",
+   "nota": "Tranco, puesto 126"
+  },
+  {
+   "id": "TRD-0127",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yandex.net",
+   "nota": "Tranco, puesto 127"
+  },
+  {
+   "id": "TRD-0128",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "github.io",
+   "nota": "Tranco, puesto 128"
+  },
+  {
+   "id": "TRD-0129",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nih.gov",
+   "nota": "Tranco, puesto 129"
+  },
+  {
+   "id": "TRD-0130",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adobe.io",
+   "nota": "Tranco, puesto 130"
+  },
+  {
+   "id": "TRD-0131",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dropbox.com",
+   "nota": "Tranco, puesto 131"
+  },
+  {
+   "id": "TRD-0132",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lencr.org",
+   "nota": "Tranco, puesto 132"
+  },
+  {
+   "id": "TRD-0133",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "android.com",
+   "nota": "Tranco, puesto 133"
+  },
+  {
+   "id": "TRD-0134",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "office365.com",
+   "nota": "Tranco, puesto 134"
+  },
+  {
+   "id": "TRD-0135",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spo-msedge.net",
+   "nota": "Tranco, puesto 135"
+  },
+  {
+   "id": "TRD-0136",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "registrar-servers.com",
+   "nota": "Tranco, puesto 136"
+  },
+  {
+   "id": "TRD-0137",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ytimg.com",
+   "nota": "Tranco, puesto 137"
+  },
+  {
+   "id": "TRD-0138",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nflxso.net",
+   "nota": "Tranco, puesto 138"
+  },
+  {
+   "id": "TRD-0139",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "windows.com",
+   "nota": "Tranco, puesto 139"
+  },
+  {
+   "id": "TRD-0140",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "outlook.com",
+   "nota": "Tranco, puesto 140"
+  },
+  {
+   "id": "TRD-0141",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "duckdns.org",
+   "nota": "Tranco, puesto 141"
+  },
+  {
+   "id": "TRD-0142",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "apache.org",
+   "nota": "Tranco, puesto 142"
+  },
+  {
+   "id": "TRD-0143",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dns-parking.com",
+   "nota": "Tranco, puesto 143"
+  },
+  {
+   "id": "TRD-0144",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "static.microsoft",
+   "nota": "Tranco, puesto 144"
+  },
+  {
+   "id": "TRD-0145",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudflare-dns.com",
+   "nota": "Tranco, puesto 145"
+  },
+  {
+   "id": "TRD-0146",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nic.ru",
+   "nota": "Tranco, puesto 146"
+  },
+  {
+   "id": "TRD-0147",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tm-azurefd.net",
+   "nota": "Tranco, puesto 147"
+  },
+  {
+   "id": "TRD-0148",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "archive.org",
+   "nota": "Tranco, puesto 148"
+  },
+  {
+   "id": "TRD-0149",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akamaized.net",
+   "nota": "Tranco, puesto 149"
+  },
+  {
+   "id": "TRD-0150",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shopify.com",
+   "nota": "Tranco, puesto 150"
+  },
+  {
+   "id": "TRD-0151",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "azurewebsites.net",
+   "nota": "Tranco, puesto 151"
+  },
+  {
+   "id": "TRD-0152",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "forms.gle",
+   "nota": "Tranco, puesto 152"
+  },
+  {
+   "id": "TRD-0153",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "okcdn.ru",
+   "nota": "Tranco, puesto 153"
+  },
+  {
+   "id": "TRD-0154",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "trbcdn.net",
+   "nota": "Tranco, puesto 154"
+  },
+  {
+   "id": "TRD-0155",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "crashlytics.com",
+   "nota": "Tranco, puesto 155"
+  },
+  {
+   "id": "TRD-0156",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cnn.com",
+   "nota": "Tranco, puesto 156"
+  },
+  {
+   "id": "TRD-0157",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jomodns.com",
+   "nota": "Tranco, puesto 157"
+  },
+  {
+   "id": "TRD-0158",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tumblr.com",
+   "nota": "Tranco, puesto 158"
+  },
+  {
+   "id": "TRD-0159",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nytimes.com",
+   "nota": "Tranco, puesto 159"
+  },
+  {
+   "id": "TRD-0160",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ubuntu.com",
+   "nota": "Tranco, puesto 160"
+  },
+  {
+   "id": "TRD-0161",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "meraki.com",
+   "nota": "Tranco, puesto 161"
+  },
+  {
+   "id": "TRD-0162",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vk.com",
+   "nota": "Tranco, puesto 162"
+  },
+  {
+   "id": "TRD-0163",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "discord.gg",
+   "nota": "Tranco, puesto 163"
+  },
+  {
+   "id": "TRD-0164",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "telegram.org",
+   "nota": "Tranco, puesto 164"
+  },
+  {
+   "id": "TRD-0165",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "creativecommons.org",
+   "nota": "Tranco, puesto 165"
+  },
+  {
+   "id": "TRD-0166",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "forter.com",
+   "nota": "Tranco, puesto 166"
+  },
+  {
+   "id": "TRD-0167",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ipify.org",
+   "nota": "Tranco, puesto 167"
+  },
+  {
+   "id": "TRD-0168",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tbcache.com",
+   "nota": "Tranco, puesto 168"
+  },
+  {
+   "id": "TRD-0169",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gravatar.com",
+   "nota": "Tranco, puesto 169"
+  },
+  {
+   "id": "TRD-0170",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "samsungcloud.com",
+   "nota": "Tranco, puesto 170"
+  },
+  {
+   "id": "TRD-0171",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mybluehost.me",
+   "nota": "Tranco, puesto 171"
+  },
+  {
+   "id": "TRD-0172",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pages.dev",
+   "nota": "Tranco, puesto 172"
+  },
+  {
+   "id": "TRD-0173",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "w3.org",
+   "nota": "Tranco, puesto 173"
+  },
+  {
+   "id": "TRD-0174",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "paypal.com",
+   "nota": "Tranco, puesto 174"
+  },
+  {
+   "id": "TRD-0175",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon-adsystem.com",
+   "nota": "Tranco, puesto 175"
+  },
+  {
+   "id": "TRD-0176",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "firefox-portal-detection.com",
+   "nota": "Tranco, puesto 176"
+  },
+  {
+   "id": "TRD-0177",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "reg.ru",
+   "nota": "Tranco, puesto 177"
+  },
+  {
+   "id": "TRD-0178",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "discord.com",
+   "nota": "Tranco, puesto 178"
+  },
+  {
+   "id": "TRD-0179",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dnsowl.com",
+   "nota": "Tranco, puesto 179"
+  },
+  {
+   "id": "TRD-0180",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "telekom.net",
+   "nota": "Tranco, puesto 180"
+  },
+  {
+   "id": "TRD-0181",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ksyuncdn.com",
+   "nota": "Tranco, puesto 181"
+  },
+  {
+   "id": "TRD-0182",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "flickr.com",
+   "nota": "Tranco, puesto 182"
+  },
+  {
+   "id": "TRD-0183",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "snapchat.com",
+   "nota": "Tranco, puesto 183"
+  },
+  {
+   "id": "TRD-0184",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hcaptcha.com",
+   "nota": "Tranco, puesto 184"
+  },
+  {
+   "id": "TRD-0185",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "macromedia.com",
+   "nota": "Tranco, puesto 185"
+  },
+  {
+   "id": "TRD-0186",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "example.com",
+   "nota": "Tranco, puesto 186"
+  },
+  {
+   "id": "TRD-0187",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google-analytics.com",
+   "nota": "Tranco, puesto 187"
+  },
+  {
+   "id": "TRD-0188",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pki.goog",
+   "nota": "Tranco, puesto 188"
+  },
+  {
+   "id": "TRD-0189",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "quickconnect.to",
+   "nota": "Tranco, puesto 189"
+  },
+  {
+   "id": "TRD-0190",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "doi.org",
+   "nota": "Tranco, puesto 190"
+  },
+  {
+   "id": "TRD-0191",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mts.ru",
+   "nota": "Tranco, puesto 191"
+  },
+  {
+   "id": "TRD-0192",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ax-msedge.net",
+   "nota": "Tranco, puesto 192"
+  },
+  {
+   "id": "TRD-0193",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "youtube-nocookie.com",
+   "nota": "Tranco, puesto 193"
+  },
+  {
+   "id": "TRD-0194",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "archive.ph",
+   "nota": "Tranco, puesto 194"
+  },
+  {
+   "id": "TRD-0195",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "skyhigh.cloud",
+   "nota": "Tranco, puesto 195"
+  },
+  {
+   "id": "TRD-0196",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "omtrdc.net",
+   "nota": "Tranco, puesto 196"
+  },
+  {
+   "id": "TRD-0197",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nflximg.com",
+   "nota": "Tranco, puesto 197"
+  },
+  {
+   "id": "TRD-0198",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "theguardian.com",
+   "nota": "Tranco, puesto 198"
+  },
+  {
+   "id": "TRD-0199",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "soundcloud.com",
+   "nota": "Tranco, puesto 199"
+  },
+  {
+   "id": "TRD-0200",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "playstation.net",
+   "nota": "Tranco, puesto 200"
+  },
+  {
+   "id": "TRD-0201",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "awswaf.com",
+   "nota": "Tranco, puesto 201"
+  },
+  {
+   "id": "TRD-0202",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kaspersky.com",
+   "nota": "Tranco, puesto 202"
+  },
+  {
+   "id": "TRD-0203",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ebay.com",
+   "nota": "Tranco, puesto 203"
+  },
+  {
+   "id": "TRD-0204",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "medium.com",
+   "nota": "Tranco, puesto 204"
+  },
+  {
+   "id": "TRD-0205",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "scorecardresearch.com",
+   "nota": "Tranco, puesto 205"
+  },
+  {
+   "id": "TRD-0206",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "unity3d.com",
+   "nota": "Tranco, puesto 206"
+  },
+  {
+   "id": "TRD-0207",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "msedge.net",
+   "nota": "Tranco, puesto 207"
+  },
+  {
+   "id": "TRD-0208",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wikimedia.org",
+   "nota": "Tranco, puesto 208"
+  },
+  {
+   "id": "TRD-0209",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "archive.is",
+   "nota": "Tranco, puesto 209"
+  },
+  {
+   "id": "TRD-0210",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "manulife-sinochem.com",
+   "nota": "Tranco, puesto 210"
+  },
+  {
+   "id": "TRD-0211",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "roku.com",
+   "nota": "Tranco, puesto 211"
+  },
+  {
+   "id": "TRD-0212",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "app-measurement.com",
+   "nota": "Tranco, puesto 212"
+  },
+  {
+   "id": "TRD-0213",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ttdns2.com",
+   "nota": "Tranco, puesto 213"
+  },
+  {
+   "id": "TRD-0214",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vk.ru",
+   "nota": "Tranco, puesto 214"
+  },
+  {
+   "id": "TRD-0215",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "iiko.it",
+   "nota": "Tranco, puesto 215"
+  },
+  {
+   "id": "TRD-0216",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "publicnode.com",
+   "nota": "Tranco, puesto 216"
+  },
+  {
+   "id": "TRD-0217",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "azureedge.net",
+   "nota": "Tranco, puesto 217"
+  },
+  {
+   "id": "TRD-0218",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bbc.com",
+   "nota": "Tranco, puesto 218"
+  },
+  {
+   "id": "TRD-0219",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "godaddy.com",
+   "nota": "Tranco, puesto 219"
+  },
+  {
+   "id": "TRD-0220",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "crcdn.pro",
+   "nota": "Tranco, puesto 220"
+  },
+  {
+   "id": "TRD-0221",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "avcdn.net",
+   "nota": "Tranco, puesto 221"
+  },
+  {
+   "id": "TRD-0222",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "comcast.net",
+   "nota": "Tranco, puesto 222"
+  },
+  {
+   "id": "TRD-0223",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "withgoogle.com",
+   "nota": "Tranco, puesto 223"
+  },
+  {
+   "id": "TRD-0224",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sciencedirect.com",
+   "nota": "Tranco, puesto 224"
+  },
+  {
+   "id": "TRD-0225",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googletagservices.com",
+   "nota": "Tranco, puesto 225"
+  },
+  {
+   "id": "TRD-0226",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "oracle.com",
+   "nota": "Tranco, puesto 226"
+  },
+  {
+   "id": "TRD-0227",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nist.gov",
+   "nota": "Tranco, puesto 227"
+  },
+  {
+   "id": "TRD-0228",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "app-analytics-services.com",
+   "nota": "Tranco, puesto 228"
+  },
+  {
+   "id": "TRD-0229",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "forbes.com",
+   "nota": "Tranco, puesto 229"
+  },
+  {
+   "id": "TRD-0230",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "criteo.com",
+   "nota": "Tranco, puesto 230"
+  },
+  {
+   "id": "TRD-0231",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "stripe.com",
+   "nota": "Tranco, puesto 231"
+  },
+  {
+   "id": "TRD-0232",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "weather.com",
+   "nota": "Tranco, puesto 232"
+  },
+  {
+   "id": "TRD-0233",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "namecheap.com",
+   "nota": "Tranco, puesto 233"
+  },
+  {
+   "id": "TRD-0234",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wsdvs.com",
+   "nota": "Tranco, puesto 234"
+  },
+  {
+   "id": "TRD-0235",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mit.edu",
+   "nota": "Tranco, puesto 235"
+  },
+  {
+   "id": "TRD-0236",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hichina.com",
+   "nota": "Tranco, puesto 236"
+  },
+  {
+   "id": "TRD-0237",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xiaomi.com",
+   "nota": "Tranco, puesto 237"
+  },
+  {
+   "id": "TRD-0238",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "twitch.tv",
+   "nota": "Tranco, puesto 238"
+  },
+  {
+   "id": "TRD-0239",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cisco.com",
+   "nota": "Tranco, puesto 239"
+  },
+  {
+   "id": "TRD-0240",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mtgglobals.com",
+   "nota": "Tranco, puesto 240"
+  },
+  {
+   "id": "TRD-0241",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdngslb.com",
+   "nota": "Tranco, puesto 241"
+  },
+  {
+   "id": "TRD-0242",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "brave.com",
+   "nota": "Tranco, puesto 242"
+  },
+  {
+   "id": "TRD-0243",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adtrafficquality.google",
+   "nota": "Tranco, puesto 243"
+  },
+  {
+   "id": "TRD-0244",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xcal.tv",
+   "nota": "Tranco, puesto 244"
+  },
+  {
+   "id": "TRD-0245",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amplitude.com",
+   "nota": "Tranco, puesto 245"
+  },
+  {
+   "id": "TRD-0246",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bbc.co.uk",
+   "nota": "Tranco, puesto 246"
+  },
+  {
+   "id": "TRD-0247",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akamaihd.net",
+   "nota": "Tranco, puesto 247"
+  },
+  {
+   "id": "TRD-0248",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shopifysvc.com",
+   "nota": "Tranco, puesto 248"
+  },
+  {
+   "id": "TRD-0249",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "researchgate.net",
+   "nota": "Tranco, puesto 249"
+  },
+  {
+   "id": "TRD-0250",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "applovin.com",
+   "nota": "Tranco, puesto 250"
+  },
+  {
+   "id": "TRD-0251",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "demdex.net",
+   "nota": "Tranco, puesto 251"
+  },
+  {
+   "id": "TRD-0252",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "netcraze.io",
+   "nota": "Tranco, puesto 252"
+  },
+  {
+   "id": "TRD-0253",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googleblog.com",
+   "nota": "Tranco, puesto 253"
+  },
+  {
+   "id": "TRD-0254",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sourceforge.net",
+   "nota": "Tranco, puesto 254"
+  },
+  {
+   "id": "TRD-0255",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shifen.com",
+   "nota": "Tranco, puesto 255"
+  },
+  {
+   "id": "TRD-0256",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ttvnw.net",
+   "nota": "Tranco, puesto 256"
+  },
+  {
+   "id": "TRD-0257",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rbxcdn.com",
+   "nota": "Tranco, puesto 257"
+  },
+  {
+   "id": "TRD-0258",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "t.co",
+   "nota": "Tranco, puesto 258"
+  },
+  {
+   "id": "TRD-0259",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bytefcdn-oversea.com",
+   "nota": "Tranco, puesto 259"
+  },
+  {
+   "id": "TRD-0260",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spov-msedge.net",
+   "nota": "Tranco, puesto 260"
+  },
+  {
+   "id": "TRD-0261",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sfx.ms",
+   "nota": "Tranco, puesto 261"
+  },
+  {
+   "id": "TRD-0262",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "canva.com",
+   "nota": "Tranco, puesto 262"
+  },
+  {
+   "id": "TRD-0263",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "msftconnecttest.com",
+   "nota": "Tranco, puesto 263"
+  },
+  {
+   "id": "TRD-0264",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aliyuncsslbintl.com",
+   "nota": "Tranco, puesto 264"
+  },
+  {
+   "id": "TRD-0265",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yandexcloud.net",
+   "nota": "Tranco, puesto 265"
+  },
+  {
+   "id": "TRD-0266",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dnsmadeeasy.com",
+   "nota": "Tranco, puesto 266"
+  },
+  {
+   "id": "TRD-0267",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "who.int",
+   "nota": "Tranco, puesto 267"
+  },
+  {
+   "id": "TRD-0268",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "onelink.me",
+   "nota": "Tranco, puesto 268"
+  },
+  {
+   "id": "TRD-0269",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "alibabadns.com",
+   "nota": "Tranco, puesto 269"
+  },
+  {
+   "id": "TRD-0270",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cpanel.net",
+   "nota": "Tranco, puesto 270"
+  },
+  {
+   "id": "TRD-0271",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "r2zb9by05ne1mdf3-a.com",
+   "nota": "Tranco, puesto 271"
+  },
+  {
+   "id": "TRD-0272",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ailawandorder.com",
+   "nota": "Tranco, puesto 272"
+  },
+  {
+   "id": "TRD-0273",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hubspot.com",
+   "nota": "Tranco, puesto 273"
+  },
+  {
+   "id": "TRD-0274",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdn-apple.com",
+   "nota": "Tranco, puesto 274"
+  },
+  {
+   "id": "TRD-0275",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "imdb.com",
+   "nota": "Tranco, puesto 275"
+  },
+  {
+   "id": "TRD-0276",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "linktr.ee",
+   "nota": "Tranco, puesto 276"
+  },
+  {
+   "id": "TRD-0277",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "telecid.ru",
+   "nota": "Tranco, puesto 277"
+  },
+  {
+   "id": "TRD-0278",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wixsite.com",
+   "nota": "Tranco, puesto 278"
+  },
+  {
+   "id": "TRD-0279",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "alidns.com",
+   "nota": "Tranco, puesto 279"
+  },
+  {
+   "id": "TRD-0280",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "datadoghq.com",
+   "nota": "Tranco, puesto 280"
+  },
+  {
+   "id": "TRD-0281",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "zendesk.com",
+   "nota": "Tranco, puesto 281"
+  },
+  {
+   "id": "TRD-0282",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "online-metrix.net",
+   "nota": "Tranco, puesto 282"
+  },
+  {
+   "id": "TRD-0283",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mobile.de",
+   "nota": "Tranco, puesto 283"
+  },
+  {
+   "id": "TRD-0284",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "salesforce.com",
+   "nota": "Tranco, puesto 284"
+  },
+  {
+   "id": "TRD-0285",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ibm.com",
+   "nota": "Tranco, puesto 285"
+  },
+  {
+   "id": "TRD-0286",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nflxvideo.net",
+   "nota": "Tranco, puesto 286"
+  },
+  {
+   "id": "TRD-0287",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ip-api.com",
+   "nota": "Tranco, puesto 287"
+  },
+  {
+   "id": "TRD-0288",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "slack.com",
+   "nota": "Tranco, puesto 288"
+  },
+  {
+   "id": "TRD-0289",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googleadservices.com",
+   "nota": "Tranco, puesto 289"
+  },
+  {
+   "id": "TRD-0290",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "anthropic.com",
+   "nota": "Tranco, puesto 290"
+  },
+  {
+   "id": "TRD-0291",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "chatgpt.site",
+   "nota": "Tranco, puesto 291"
+  },
+  {
+   "id": "TRD-0292",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nature.com",
+   "nota": "Tranco, puesto 292"
+  },
+  {
+   "id": "TRD-0293",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "reuters.com",
+   "nota": "Tranco, puesto 293"
+  },
+  {
+   "id": "TRD-0294",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hp.com",
+   "nota": "Tranco, puesto 294"
+  },
+  {
+   "id": "TRD-0295",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ozon.ru",
+   "nota": "Tranco, puesto 295"
+  },
+  {
+   "id": "TRD-0296",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "www.gov.uk",
+   "nota": "Tranco, puesto 296"
+  },
+  {
+   "id": "TRD-0297",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "myshopify.com",
+   "nota": "Tranco, puesto 297"
+  },
+  {
+   "id": "TRD-0298",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yccdn.ru",
+   "nota": "Tranco, puesto 298"
+  },
+  {
+   "id": "TRD-0299",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "steampowered.com",
+   "nota": "Tranco, puesto 299"
+  },
+  {
+   "id": "TRD-0300",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wac-msedge.net",
+   "nota": "Tranco, puesto 300"
+  },
+  {
+   "id": "TRD-0301",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokcdn-us.com",
+   "nota": "Tranco, puesto 301"
+  },
+  {
+   "id": "TRD-0302",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "avast.com",
+   "nota": "Tranco, puesto 302"
+  },
+  {
+   "id": "TRD-0303",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "telegram.me",
+   "nota": "Tranco, puesto 303"
+  },
+  {
+   "id": "TRD-0304",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ggpht.com",
+   "nota": "Tranco, puesto 304"
+  },
+  {
+   "id": "TRD-0305",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "launchdarkly.com",
+   "nota": "Tranco, puesto 305"
+  },
+  {
+   "id": "TRD-0306",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "booking.com",
+   "nota": "Tranco, puesto 306"
+  },
+  {
+   "id": "TRD-0307",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jsdelivr.net",
+   "nota": "Tranco, puesto 307"
+  },
+  {
+   "id": "TRD-0308",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vercel-dns-016.com",
+   "nota": "Tranco, puesto 308"
+  },
+  {
+   "id": "TRD-0309",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "media-amazon.com",
+   "nota": "Tranco, puesto 309"
+  },
+  {
+   "id": "TRD-0310",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "springer.com",
+   "nota": "Tranco, puesto 310"
+  },
+  {
+   "id": "TRD-0311",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gamepass.com",
+   "nota": "Tranco, puesto 311"
+  },
+  {
+   "id": "TRD-0312",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tinyurl.com",
+   "nota": "Tranco, puesto 312"
+  },
+  {
+   "id": "TRD-0313",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "grammarly.com",
+   "nota": "Tranco, puesto 313"
+  },
+  {
+   "id": "TRD-0314",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wsj.com",
+   "nota": "Tranco, puesto 314"
+  },
+  {
+   "id": "TRD-0315",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "casalemedia.com",
+   "nota": "Tranco, puesto 315"
+  },
+  {
+   "id": "TRD-0316",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "miui.com",
+   "nota": "Tranco, puesto 316"
+  },
+  {
+   "id": "TRD-0317",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wiley.com",
+   "nota": "Tranco, puesto 317"
+  },
+  {
+   "id": "TRD-0318",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "launchpad.net",
+   "nota": "Tranco, puesto 318"
+  },
+  {
+   "id": "TRD-0319",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "imcmdb.net",
+   "nota": "Tranco, puesto 319"
+  },
+  {
+   "id": "TRD-0320",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vungle.com",
+   "nota": "Tranco, puesto 320"
+  },
+  {
+   "id": "TRD-0321",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudflareinsights.com",
+   "nota": "Tranco, puesto 321"
+  },
+  {
+   "id": "TRD-0322",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "heytapmobile.com",
+   "nota": "Tranco, puesto 322"
+  },
+  {
+   "id": "TRD-0323",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "msftncsi.com",
+   "nota": "Tranco, puesto 323"
+  },
+  {
+   "id": "TRD-0324",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "php.net",
+   "nota": "Tranco, puesto 324"
+  },
+  {
+   "id": "TRD-0325",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "douyincdn.com",
+   "nota": "Tranco, puesto 325"
+  },
+  {
+   "id": "TRD-0326",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "appsflyer.com",
+   "nota": "Tranco, puesto 326"
+  },
+  {
+   "id": "TRD-0327",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "debian.org",
+   "nota": "Tranco, puesto 327"
+  },
+  {
+   "id": "TRD-0328",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "byteoversea.net",
+   "nota": "Tranco, puesto 328"
+  },
+  {
+   "id": "TRD-0329",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vkuserphoto.ru",
+   "nota": "Tranco, puesto 329"
+  },
+  {
+   "id": "TRD-0330",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "alicdn.com",
+   "nota": "Tranco, puesto 330"
+  },
+  {
+   "id": "TRD-0331",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "trustpilot.com",
+   "nota": "Tranco, puesto 331"
+  },
+  {
+   "id": "TRD-0332",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.co.uk",
+   "nota": "Tranco, puesto 332"
+  },
+  {
+   "id": "TRD-0333",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "weibo.com",
+   "nota": "Tranco, puesto 333"
+  },
+  {
+   "id": "TRD-0334",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "espn.com",
+   "nota": "Tranco, puesto 334"
+  },
+  {
+   "id": "TRD-0335",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "name-services.com",
+   "nota": "Tranco, puesto 335"
+  },
+  {
+   "id": "TRD-0336",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rubiconproject.com",
+   "nota": "Tranco, puesto 336"
+  },
+  {
+   "id": "TRD-0337",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "harvard.edu",
+   "nota": "Tranco, puesto 337"
+  },
+  {
+   "id": "TRD-0338",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vedcdnlb.com",
+   "nota": "Tranco, puesto 338"
+  },
+  {
+   "id": "TRD-0339",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "paloaltonetworks.com",
+   "nota": "Tranco, puesto 339"
+  },
+  {
+   "id": "TRD-0340",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dynatrace.com",
+   "nota": "Tranco, puesto 340"
+  },
+  {
+   "id": "TRD-0341",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "volcfcdndvs.com",
+   "nota": "Tranco, puesto 341"
+  },
+  {
+   "id": "TRD-0342",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "myhuaweicloud.com",
+   "nota": "Tranco, puesto 342"
+  },
+  {
+   "id": "TRD-0343",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "autodesk.com",
+   "nota": "Tranco, puesto 343"
+  },
+  {
+   "id": "TRD-0344",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "on.aws",
+   "nota": "Tranco, puesto 344"
+  },
+  {
+   "id": "TRD-0345",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "clarity.ms",
+   "nota": "Tranco, puesto 345"
+  },
+  {
+   "id": "TRD-0346",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "okta.com",
+   "nota": "Tranco, puesto 346"
+  },
+  {
+   "id": "TRD-0347",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nvidia.com",
+   "nota": "Tranco, puesto 347"
+  },
+  {
+   "id": "TRD-0348",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "etsy.com",
+   "nota": "Tranco, puesto 348"
+  },
+  {
+   "id": "TRD-0349",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "smartadserver.com",
+   "nota": "Tranco, puesto 349"
+  },
+  {
+   "id": "TRD-0350",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pushy.io",
+   "nota": "Tranco, puesto 350"
+  },
+  {
+   "id": "TRD-0351",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "plex.direct",
+   "nota": "Tranco, puesto 351"
+  },
+  {
+   "id": "TRD-0352",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdc.gov",
+   "nota": "Tranco, puesto 352"
+  },
+  {
+   "id": "TRD-0353",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "grammarly.io",
+   "nota": "Tranco, puesto 353"
+  },
+  {
+   "id": "TRD-0354",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xboxlive.com",
+   "nota": "Tranco, puesto 354"
+  },
+  {
+   "id": "TRD-0355",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tradingview.com",
+   "nota": "Tranco, puesto 355"
+  },
+  {
+   "id": "TRD-0356",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "steamserver.net",
+   "nota": "Tranco, puesto 356"
+  },
+  {
+   "id": "TRD-0357",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "naver.com",
+   "nota": "Tranco, puesto 357"
+  },
+  {
+   "id": "TRD-0358",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ea.com",
+   "nota": "Tranco, puesto 358"
+  },
+  {
+   "id": "TRD-0359",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gnu.org",
+   "nota": "Tranco, puesto 359"
+  },
+  {
+   "id": "TRD-0360",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "branch.io",
+   "nota": "Tranco, puesto 360"
+  },
+  {
+   "id": "TRD-0361",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "afternic.com",
+   "nota": "Tranco, puesto 361"
+  },
+  {
+   "id": "TRD-0362",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bilibili.com",
+   "nota": "Tranco, puesto 362"
+  },
+  {
+   "id": "TRD-0363",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tp-link.com",
+   "nota": "Tranco, puesto 363"
+  },
+  {
+   "id": "TRD-0364",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ok.ru",
+   "nota": "Tranco, puesto 364"
+  },
+  {
+   "id": "TRD-0365",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "elasticbeanstalk.com",
+   "nota": "Tranco, puesto 365"
+  },
+  {
+   "id": "TRD-0366",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "netease.com",
+   "nota": "Tranco, puesto 366"
+  },
+  {
+   "id": "TRD-0367",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dotomi.com",
+   "nota": "Tranco, puesto 367"
+  },
+  {
+   "id": "TRD-0368",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dell.com",
+   "nota": "Tranco, puesto 368"
+  },
+  {
+   "id": "TRD-0369",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bsky.app",
+   "nota": "Tranco, puesto 369"
+  },
+  {
+   "id": "TRD-0370",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "un.org",
+   "nota": "Tranco, puesto 370"
+  },
+  {
+   "id": "TRD-0371",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "checkpoint.com",
+   "nota": "Tranco, puesto 371"
+  },
+  {
+   "id": "TRD-0372",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "awsglobalaccelerator.com",
+   "nota": "Tranco, puesto 372"
+  },
+  {
+   "id": "TRD-0373",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "twimg.com",
+   "nota": "Tranco, puesto 373"
+  },
+  {
+   "id": "TRD-0374",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cookiedatabase.org",
+   "nota": "Tranco, puesto 374"
+  },
+  {
+   "id": "TRD-0375",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "live-video.net",
+   "nota": "Tranco, puesto 375"
+  },
+  {
+   "id": "TRD-0376",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aliyun.com",
+   "nota": "Tranco, puesto 376"
+  },
+  {
+   "id": "TRD-0377",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdnbuild.net",
+   "nota": "Tranco, puesto 377"
+  },
+  {
+   "id": "TRD-0378",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "browser-intake-datadoghq.com",
+   "nota": "Tranco, puesto 378"
+  },
+  {
+   "id": "TRD-0379",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google.cn",
+   "nota": "Tranco, puesto 379"
+  },
+  {
+   "id": "TRD-0380",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "allawnos.com",
+   "nota": "Tranco, puesto 380"
+  },
+  {
+   "id": "TRD-0381",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.de",
+   "nota": "Tranco, puesto 381"
+  },
+  {
+   "id": "TRD-0382",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "stanford.edu",
+   "nota": "Tranco, puesto 382"
+  },
+  {
+   "id": "TRD-0383",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wps.com",
+   "nota": "Tranco, puesto 383"
+  },
+  {
+   "id": "TRD-0384",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dns.google",
+   "nota": "Tranco, puesto 384"
+  },
+  {
+   "id": "TRD-0385",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nasa.gov",
+   "nota": "Tranco, puesto 385"
+  },
+  {
+   "id": "TRD-0386",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "weebly.com",
+   "nota": "Tranco, puesto 386"
+  },
+  {
+   "id": "TRD-0387",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "globo.com",
+   "nota": "Tranco, puesto 387"
+  },
+  {
+   "id": "TRD-0388",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "userapi.com",
+   "nota": "Tranco, puesto 388"
+  },
+  {
+   "id": "TRD-0389",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazontrust.com",
+   "nota": "Tranco, puesto 389"
+  },
+  {
+   "id": "TRD-0390",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "claude.ai",
+   "nota": "Tranco, puesto 390"
+  },
+  {
+   "id": "TRD-0391",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dashnxdomain.net",
+   "nota": "Tranco, puesto 391"
+  },
+  {
+   "id": "TRD-0392",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "worldnic.com",
+   "nota": "Tranco, puesto 392"
+  },
+  {
+   "id": "TRD-0393",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "plesk.com",
+   "nota": "Tranco, puesto 393"
+  },
+  {
+   "id": "TRD-0394",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spotifycdn.com",
+   "nota": "Tranco, puesto 394"
+  },
+  {
+   "id": "TRD-0395",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "issuu.com",
+   "nota": "Tranco, puesto 395"
+  },
+  {
+   "id": "TRD-0396",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adobe.net",
+   "nota": "Tranco, puesto 396"
+  },
+  {
+   "id": "TRD-0397",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "taobao.com",
+   "nota": "Tranco, puesto 397"
+  },
+  {
+   "id": "TRD-0398",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bloomberg.com",
+   "nota": "Tranco, puesto 398"
+  },
+  {
+   "id": "TRD-0399",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "arubanetworks.com",
+   "nota": "Tranco, puesto 399"
+  },
+  {
+   "id": "TRD-0400",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokv.us",
+   "nota": "Tranco, puesto 400"
+  },
+  {
+   "id": "TRD-0401",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "impervadns.net",
+   "nota": "Tranco, puesto 401"
+  },
+  {
+   "id": "TRD-0402",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "go.com",
+   "nota": "Tranco, puesto 402"
+  },
+  {
+   "id": "TRD-0403",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yandex.com",
+   "nota": "Tranco, puesto 403"
+  },
+  {
+   "id": "TRD-0404",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ibyteimg.com",
+   "nota": "Tranco, puesto 404"
+  },
+  {
+   "id": "TRD-0405",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adnxs.com",
+   "nota": "Tranco, puesto 405"
+  },
+  {
+   "id": "TRD-0406",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "samsungcloudsolution.com",
+   "nota": "Tranco, puesto 406"
+  },
+  {
+   "id": "TRD-0407",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "miit.gov.cn",
+   "nota": "Tranco, puesto 407"
+  },
+  {
+   "id": "TRD-0408",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "taboola.com",
+   "nota": "Tranco, puesto 408"
+  },
+  {
+   "id": "TRD-0409",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tencent-cloud.net",
+   "nota": "Tranco, puesto 409"
+  },
+  {
+   "id": "TRD-0410",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "washingtonpost.com",
+   "nota": "Tranco, puesto 410"
+  },
+  {
+   "id": "TRD-0411",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "scdn.co",
+   "nota": "Tranco, puesto 411"
+  },
+  {
+   "id": "TRD-0412",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bunnyinfra.net",
+   "nota": "Tranco, puesto 412"
+  },
+  {
+   "id": "TRD-0413",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adobedc.net",
+   "nota": "Tranco, puesto 413"
+  },
+  {
+   "id": "TRD-0414",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gitlab.com",
+   "nota": "Tranco, puesto 414"
+  },
+  {
+   "id": "TRD-0415",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "capcutapi.com",
+   "nota": "Tranco, puesto 415"
+  },
+  {
+   "id": "TRD-0416",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "alibaba.com",
+   "nota": "Tranco, puesto 416"
+  },
+  {
+   "id": "TRD-0417",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "myqcloud.com",
+   "nota": "Tranco, puesto 417"
+  },
+  {
+   "id": "TRD-0418",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "calendly.com",
+   "nota": "Tranco, puesto 418"
+  },
+  {
+   "id": "TRD-0419",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aliexpress.com",
+   "nota": "Tranco, puesto 419"
+  },
+  {
+   "id": "TRD-0420",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "unsplash.com",
+   "nota": "Tranco, puesto 420"
+  },
+  {
+   "id": "TRD-0421",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "openstreetmap.org",
+   "nota": "Tranco, puesto 421"
+  },
+  {
+   "id": "TRD-0422",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "163.com",
+   "nota": "Tranco, puesto 422"
+  },
+  {
+   "id": "TRD-0423",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "freilassing.ru",
+   "nota": "Tranco, puesto 423"
+  },
+  {
+   "id": "TRD-0424",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vercel-dns-017.com",
+   "nota": "Tranco, puesto 424"
+  },
+  {
+   "id": "TRD-0425",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bluehost.com",
+   "nota": "Tranco, puesto 425"
+  },
+  {
+   "id": "TRD-0426",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cursor.sh",
+   "nota": "Tranco, puesto 426"
+  },
+  {
+   "id": "TRD-0427",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "arxiv.org",
+   "nota": "Tranco, puesto 427"
+  },
+  {
+   "id": "TRD-0428",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "line.me",
+   "nota": "Tranco, puesto 428"
+  },
+  {
+   "id": "TRD-0429",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "steamcommunity.com",
+   "nota": "Tranco, puesto 429"
+  },
+  {
+   "id": "TRD-0430",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokcdn-eu.com",
+   "nota": "Tranco, puesto 430"
+  },
+  {
+   "id": "TRD-0431",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "namebrightdns.com",
+   "nota": "Tranco, puesto 431"
+  },
+  {
+   "id": "TRD-0432",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "substack.com",
+   "nota": "Tranco, puesto 432"
+  },
+  {
+   "id": "TRD-0433",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "expireddomains.com",
+   "nota": "Tranco, puesto 433"
+  },
+  {
+   "id": "TRD-0434",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "temu.com",
+   "nota": "Tranco, puesto 434"
+  },
+  {
+   "id": "TRD-0435",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spaceweb.pro",
+   "nota": "Tranco, puesto 435"
+  },
+  {
+   "id": "TRD-0436",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "opendns.com",
+   "nota": "Tranco, puesto 436"
+  },
+  {
+   "id": "TRD-0437",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nexthink.cloud",
+   "nota": "Tranco, puesto 437"
+  },
+  {
+   "id": "TRD-0438",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "beian.gov.cn",
+   "nota": "Tranco, puesto 438"
+  },
+  {
+   "id": "TRD-0439",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kwai-pro.com",
+   "nota": "Tranco, puesto 439"
+  },
+  {
+   "id": "TRD-0440",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gcdn.co",
+   "nota": "Tranco, puesto 440"
+  },
+  {
+   "id": "TRD-0441",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokv.eu",
+   "nota": "Tranco, puesto 441"
+  },
+  {
+   "id": "TRD-0442",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "max.com",
+   "nota": "Tranco, puesto 442"
+  },
+  {
+   "id": "TRD-0443",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "heytapdl.com",
+   "nota": "Tranco, puesto 443"
+  },
+  {
+   "id": "TRD-0444",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "charter.net",
+   "nota": "Tranco, puesto 444"
+  },
+  {
+   "id": "TRD-0445",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "firetvcaptiveportal.com",
+   "nota": "Tranco, puesto 445"
+  },
+  {
+   "id": "TRD-0446",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "run.app",
+   "nota": "Tranco, puesto 446"
+  },
+  {
+   "id": "TRD-0447",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mcafee.com",
+   "nota": "Tranco, puesto 447"
+  },
+  {
+   "id": "TRD-0448",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "teamviewer.com",
+   "nota": "Tranco, puesto 448"
+  },
+  {
+   "id": "TRD-0449",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "name.com",
+   "nota": "Tranco, puesto 449"
+  },
+  {
+   "id": "TRD-0450",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "duolingo.com",
+   "nota": "Tranco, puesto 450"
+  },
+  {
+   "id": "TRD-0451",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokpangle.us",
+   "nota": "Tranco, puesto 451"
+  },
+  {
+   "id": "TRD-0452",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nmrodam.com",
+   "nota": "Tranco, puesto 452"
+  },
+  {
+   "id": "TRD-0453",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mangosip.ru",
+   "nota": "Tranco, puesto 453"
+  },
+  {
+   "id": "TRD-0454",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dailymotion.com",
+   "nota": "Tranco, puesto 454"
+  },
+  {
+   "id": "TRD-0455",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ripn.net",
+   "nota": "Tranco, puesto 455"
+  },
+  {
+   "id": "TRD-0456",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "duckduckgo.com",
+   "nota": "Tranco, puesto 456"
+  },
+  {
+   "id": "TRD-0457",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "indeed.com",
+   "nota": "Tranco, puesto 457"
+  },
+  {
+   "id": "TRD-0458",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "statsigapi.net",
+   "nota": "Tranco, puesto 458"
+  },
+  {
+   "id": "TRD-0459",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "intel.com",
+   "nota": "Tranco, puesto 459"
+  },
+  {
+   "id": "TRD-0460",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "braze.com",
+   "nota": "Tranco, puesto 460"
+  },
+  {
+   "id": "TRD-0461",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "drom.ru",
+   "nota": "Tranco, puesto 461"
+  },
+  {
+   "id": "TRD-0462",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "eye4.cn",
+   "nota": "Tranco, puesto 462"
+  },
+  {
+   "id": "TRD-0463",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "chinamobile.com",
+   "nota": "Tranco, puesto 463"
+  },
+  {
+   "id": "TRD-0464",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aol.com",
+   "nota": "Tranco, puesto 464"
+  },
+  {
+   "id": "TRD-0465",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yahoo.co.jp",
+   "nota": "Tranco, puesto 465"
+  },
+  {
+   "id": "TRD-0466",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "g.page",
+   "nota": "Tranco, puesto 466"
+  },
+  {
+   "id": "TRD-0467",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "featureassets.org",
+   "nota": "Tranco, puesto 467"
+  },
+  {
+   "id": "TRD-0468",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "prodregistryv2.org",
+   "nota": "Tranco, puesto 468"
+  },
+  {
+   "id": "TRD-0469",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "trendmicro.com",
+   "nota": "Tranco, puesto 469"
+  },
+  {
+   "id": "TRD-0470",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adsafeprotected.com",
+   "nota": "Tranco, puesto 470"
+  },
+  {
+   "id": "TRD-0471",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hostgator.com",
+   "nota": "Tranco, puesto 471"
+  },
+  {
+   "id": "TRD-0472",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mi.com",
+   "nota": "Tranco, puesto 472"
+  },
+  {
+   "id": "TRD-0473",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sina.com.cn",
+   "nota": "Tranco, puesto 473"
+  },
+  {
+   "id": "TRD-0474",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "facebook.net",
+   "nota": "Tranco, puesto 474"
+  },
+  {
+   "id": "TRD-0475",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "speedtest.net",
+   "nota": "Tranco, puesto 475"
+  },
+  {
+   "id": "TRD-0476",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "visualstudio.com",
+   "nota": "Tranco, puesto 476"
+  },
+  {
+   "id": "TRD-0477",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pixabay.com",
+   "nota": "Tranco, puesto 477"
+  },
+  {
+   "id": "TRD-0478",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "huawei.com",
+   "nota": "Tranco, puesto 478"
+  },
+  {
+   "id": "TRD-0479",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ietf.org",
+   "nota": "Tranco, puesto 479"
+  },
+  {
+   "id": "TRD-0480",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "walmart.com",
+   "nota": "Tranco, puesto 480"
+  },
+  {
+   "id": "TRD-0481",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kwai.net",
+   "nota": "Tranco, puesto 481"
+  },
+  {
+   "id": "TRD-0482",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "githubusercontent.com",
+   "nota": "Tranco, puesto 482"
+  },
+  {
+   "id": "TRD-0483",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cnbc.com",
+   "nota": "Tranco, puesto 483"
+  },
+  {
+   "id": "TRD-0484",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dual-s-msedge.net",
+   "nota": "Tranco, puesto 484"
+  },
+  {
+   "id": "TRD-0485",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "selectel.ru",
+   "nota": "Tranco, puesto 485"
+  },
+  {
+   "id": "TRD-0486",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "footprintdns.com",
+   "nota": "Tranco, puesto 486"
+  },
+  {
+   "id": "TRD-0487",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "goodreads.com",
+   "nota": "Tranco, puesto 487"
+  },
+  {
+   "id": "TRD-0488",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tplinkcloud.com",
+   "nota": "Tranco, puesto 488"
+  },
+  {
+   "id": "TRD-0489",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "usercontent.goog",
+   "nota": "Tranco, puesto 489"
+  },
+  {
+   "id": "TRD-0490",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shein.com",
+   "nota": "Tranco, puesto 490"
+  },
+  {
+   "id": "TRD-0491",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "atlassian.net",
+   "nota": "Tranco, puesto 491"
+  },
+  {
+   "id": "TRD-0492",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "share.google",
+   "nota": "Tranco, puesto 492"
+  },
+  {
+   "id": "TRD-0493",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bx-msedge.net",
+   "nota": "Tranco, puesto 493"
+  },
+  {
+   "id": "TRD-0494",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "markmonitor.com",
+   "nota": "Tranco, puesto 494"
+  },
+  {
+   "id": "TRD-0495",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "oraclecloud.com",
+   "nota": "Tranco, puesto 495"
+  },
+  {
+   "id": "TRD-0496",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "scribd.com",
+   "nota": "Tranco, puesto 496"
+  },
+  {
+   "id": "TRD-0497",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.co.jp",
+   "nota": "Tranco, puesto 497"
+  },
+  {
+   "id": "TRD-0498",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dyndns.org",
+   "nota": "Tranco, puesto 498"
+  },
+  {
+   "id": "TRD-0499",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wbx2.com",
+   "nota": "Tranco, puesto 499"
+  },
+  {
+   "id": "TRD-0500",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "businessinsider.com",
+   "nota": "Tranco, puesto 500"
+  },
+  {
+   "id": "TRD-0501",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "azure-dns.com",
+   "nota": "Tranco, puesto 501"
+  },
+  {
+   "id": "TRD-0502",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gandi-ns.fr",
+   "nota": "Tranco, puesto 502"
+  },
+  {
+   "id": "TRD-0503",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "foxnews.com",
+   "nota": "Tranco, puesto 503"
+  },
+  {
+   "id": "TRD-0504",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "usgovcloudapi.net",
+   "nota": "Tranco, puesto 504"
+  },
+  {
+   "id": "TRD-0505",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shiabank.com",
+   "nota": "Tranco, puesto 505"
+  },
+  {
+   "id": "TRD-0506",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "quora.com",
+   "nota": "Tranco, puesto 506"
+  },
+  {
+   "id": "TRD-0507",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amagi.tv",
+   "nota": "Tranco, puesto 507"
+  },
+  {
+   "id": "TRD-0508",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dropcatch.com",
+   "nota": "Tranco, puesto 508"
+  },
+  {
+   "id": "TRD-0509",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "eventbrite.com",
+   "nota": "Tranco, puesto 509"
+  },
+  {
+   "id": "TRD-0510",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "force.com",
+   "nota": "Tranco, puesto 510"
+  },
+  {
+   "id": "TRD-0511",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "conviva.com",
+   "nota": "Tranco, puesto 511"
+  },
+  {
+   "id": "TRD-0512",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "npr.org",
+   "nota": "Tranco, puesto 512"
+  },
+  {
+   "id": "TRD-0513",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "indiatimes.com",
+   "nota": "Tranco, puesto 513"
+  },
+  {
+   "id": "TRD-0514",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shop.app",
+   "nota": "Tranco, puesto 514"
+  },
+  {
+   "id": "TRD-0515",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "klaviyo.com",
+   "nota": "Tranco, puesto 515"
+  },
+  {
+   "id": "TRD-0516",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wp.com",
+   "nota": "Tranco, puesto 516"
+  },
+  {
+   "id": "TRD-0517",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ddnss.de",
+   "nota": "Tranco, puesto 517"
+  },
+  {
+   "id": "TRD-0518",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "openx.net",
+   "nota": "Tranco, puesto 518"
+  },
+  {
+   "id": "TRD-0519",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "docker.com",
+   "nota": "Tranco, puesto 519"
+  },
+  {
+   "id": "TRD-0520",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "addtoany.com",
+   "nota": "Tranco, puesto 520"
+  },
+  {
+   "id": "TRD-0521",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google.com.hk",
+   "nota": "Tranco, puesto 521"
+  },
+  {
+   "id": "TRD-0522",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "statista.com",
+   "nota": "Tranco, puesto 522"
+  },
+  {
+   "id": "TRD-0523",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "list-manage.com",
+   "nota": "Tranco, puesto 523"
+  },
+  {
+   "id": "TRD-0524",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "blogger.com",
+   "nota": "Tranco, puesto 524"
+  },
+  {
+   "id": "TRD-0525",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pixiepuff.ru",
+   "nota": "Tranco, puesto 525"
+  },
+  {
+   "id": "TRD-0526",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google.de",
+   "nota": "Tranco, puesto 526"
+  },
+  {
+   "id": "TRD-0527",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "icloud-content.com",
+   "nota": "Tranco, puesto 527"
+  },
+  {
+   "id": "TRD-0528",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mzstatic.com",
+   "nota": "Tranco, puesto 528"
+  },
+  {
+   "id": "TRD-0529",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "trueconf.net",
+   "nota": "Tranco, puesto 529"
+  },
+  {
+   "id": "TRD-0530",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "immedia-semi.com",
+   "nota": "Tranco, puesto 530"
+  },
+  {
+   "id": "TRD-0531",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "inmobi.com",
+   "nota": "Tranco, puesto 531"
+  },
+  {
+   "id": "TRD-0532",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "capcut.com",
+   "nota": "Tranco, puesto 532"
+  },
+  {
+   "id": "TRD-0533",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "netangels.ru",
+   "nota": "Tranco, puesto 533"
+  },
+  {
+   "id": "TRD-0534",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cornell.edu",
+   "nota": "Tranco, puesto 534"
+  },
+  {
+   "id": "TRD-0535",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nease.net",
+   "nota": "Tranco, puesto 535"
+  },
+  {
+   "id": "TRD-0536",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kaspersky-labs.com",
+   "nota": "Tranco, puesto 536"
+  },
+  {
+   "id": "TRD-0537",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "crpt.ru",
+   "nota": "Tranco, puesto 537"
+  },
+  {
+   "id": "TRD-0538",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "firefox.com",
+   "nota": "Tranco, puesto 538"
+  },
+  {
+   "id": "TRD-0539",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mysql.com",
+   "nota": "Tranco, puesto 539"
+  },
+  {
+   "id": "TRD-0540",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "e2ro.com",
+   "nota": "Tranco, puesto 540"
+  },
+  {
+   "id": "TRD-0541",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sophos.com",
+   "nota": "Tranco, puesto 541"
+  },
+  {
+   "id": "TRD-0542",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mozilla.com",
+   "nota": "Tranco, puesto 542"
+  },
+  {
+   "id": "TRD-0543",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "icanhazip.com",
+   "nota": "Tranco, puesto 543"
+  },
+  {
+   "id": "TRD-0544",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "licdn.com",
+   "nota": "Tranco, puesto 544"
+  },
+  {
+   "id": "TRD-0545",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ezvizlife.com",
+   "nota": "Tranco, puesto 545"
+  },
+  {
+   "id": "TRD-0546",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adobedtm.com",
+   "nota": "Tranco, puesto 546"
+  },
+  {
+   "id": "TRD-0547",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "visa.cn",
+   "nota": "Tranco, puesto 547"
+  },
+  {
+   "id": "TRD-0548",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "qlivecdn.com",
+   "nota": "Tranco, puesto 548"
+  },
+  {
+   "id": "TRD-0549",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amzn.to",
+   "nota": "Tranco, puesto 549"
+  },
+  {
+   "id": "TRD-0550",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rocket-cdn.com",
+   "nota": "Tranco, puesto 550"
+  },
+  {
+   "id": "TRD-0551",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "threads.com",
+   "nota": "Tranco, puesto 551"
+  },
+  {
+   "id": "TRD-0552",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "3lift.com",
+   "nota": "Tranco, puesto 552"
+  },
+  {
+   "id": "TRD-0553",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nr-data.net",
+   "nota": "Tranco, puesto 553"
+  },
+  {
+   "id": "TRD-0554",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sc-gw.com",
+   "nota": "Tranco, puesto 554"
+  },
+  {
+   "id": "TRD-0555",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fast.com",
+   "nota": "Tranco, puesto 555"
+  },
+  {
+   "id": "TRD-0556",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wcdnga.com",
+   "nota": "Tranco, puesto 556"
+  },
+  {
+   "id": "TRD-0557",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bdydns.com",
+   "nota": "Tranco, puesto 557"
+  },
+  {
+   "id": "TRD-0558",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "eset.com",
+   "nota": "Tranco, puesto 558"
+  },
+  {
+   "id": "TRD-0559",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mega.co.nz",
+   "nota": "Tranco, puesto 559"
+  },
+  {
+   "id": "TRD-0560",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xiaomi.net",
+   "nota": "Tranco, puesto 560"
+  },
+  {
+   "id": "TRD-0561",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sohu.com",
+   "nota": "Tranco, puesto 561"
+  },
+  {
+   "id": "TRD-0562",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.co.za",
+   "nota": "Tranco, puesto 562"
+  },
+  {
+   "id": "TRD-0563",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dnspod.net",
+   "nota": "Tranco, puesto 563"
+  },
+  {
+   "id": "TRD-0564",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ca.gov",
+   "nota": "Tranco, puesto 564"
+  },
+  {
+   "id": "TRD-0565",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "atlassian.com",
+   "nota": "Tranco, puesto 565"
+  },
+  {
+   "id": "TRD-0566",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "oup.com",
+   "nota": "Tranco, puesto 566"
+  },
+  {
+   "id": "TRD-0567",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pangle.io",
+   "nota": "Tranco, puesto 567"
+  },
+  {
+   "id": "TRD-0568",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "whecloud.com",
+   "nota": "Tranco, puesto 568"
+  },
+  {
+   "id": "TRD-0569",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tandfonline.com",
+   "nota": "Tranco, puesto 569"
+  },
+  {
+   "id": "TRD-0570",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "maricopa.gov",
+   "nota": "Tranco, puesto 570"
+  },
+  {
+   "id": "TRD-0571",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "exp-tas.com",
+   "nota": "Tranco, puesto 571"
+  },
+  {
+   "id": "TRD-0572",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "svc.ms",
+   "nota": "Tranco, puesto 572"
+  },
+  {
+   "id": "TRD-0573",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "discord.media",
+   "nota": "Tranco, puesto 573"
+  },
+  {
+   "id": "TRD-0574",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "stackoverflow.com",
+   "nota": "Tranco, puesto 574"
+  },
+  {
+   "id": "TRD-0575",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vercel.app",
+   "nota": "Tranco, puesto 575"
+  },
+  {
+   "id": "TRD-0576",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pubmatic.com",
+   "nota": "Tranco, puesto 576"
+  },
+  {
+   "id": "TRD-0577",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "timeweb.ru",
+   "nota": "Tranco, puesto 577"
+  },
+  {
+   "id": "TRD-0578",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "goskope.com",
+   "nota": "Tranco, puesto 578"
+  },
+  {
+   "id": "TRD-0579",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mediatek.com",
+   "nota": "Tranco, puesto 579"
+  },
+  {
+   "id": "TRD-0580",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "edgecdn.ru",
+   "nota": "Tranco, puesto 580"
+  },
+  {
+   "id": "TRD-0581",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wired.com",
+   "nota": "Tranco, puesto 581"
+  },
+  {
+   "id": "TRD-0582",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dailymail.com",
+   "nota": "Tranco, puesto 582"
+  },
+  {
+   "id": "TRD-0583",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "noaa.gov",
+   "nota": "Tranco, puesto 583"
+  },
+  {
+   "id": "TRD-0584",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "samsungqbe.com",
+   "nota": "Tranco, puesto 584"
+  },
+  {
+   "id": "TRD-0585",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "media.net",
+   "nota": "Tranco, puesto 585"
+  },
+  {
+   "id": "TRD-0586",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jquery.com",
+   "nota": "Tranco, puesto 586"
+  },
+  {
+   "id": "TRD-0587",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "byteglb.com",
+   "nota": "Tranco, puesto 587"
+  },
+  {
+   "id": "TRD-0588",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "behance.net",
+   "nota": "Tranco, puesto 588"
+  },
+  {
+   "id": "TRD-0589",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ipv4only.arpa",
+   "nota": "Tranco, puesto 589"
+  },
+  {
+   "id": "TRD-0590",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fandom.com",
+   "nota": "Tranco, puesto 590"
+  },
+  {
+   "id": "TRD-0591",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adsrvr.org",
+   "nota": "Tranco, puesto 591"
+  },
+  {
+   "id": "TRD-0592",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rakuten.co.jp",
+   "nota": "Tranco, puesto 592"
+  },
+  {
+   "id": "TRD-0593",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ft.com",
+   "nota": "Tranco, puesto 593"
+  },
+  {
+   "id": "TRD-0594",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "playstation.com",
+   "nota": "Tranco, puesto 594"
+  },
+  {
+   "id": "TRD-0595",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "aboutads.info",
+   "nota": "Tranco, puesto 595"
+  },
+  {
+   "id": "TRD-0596",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "360yield.com",
+   "nota": "Tranco, puesto 596"
+  },
+  {
+   "id": "TRD-0597",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "deviantart.com",
+   "nota": "Tranco, puesto 597"
+  },
+  {
+   "id": "TRD-0598",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "squarespacedns.com",
+   "nota": "Tranco, puesto 598"
+  },
+  {
+   "id": "TRD-0599",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "uol.com.br",
+   "nota": "Tranco, puesto 599"
+  },
+  {
+   "id": "TRD-0600",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "slideshare.net",
+   "nota": "Tranco, puesto 600"
+  },
+  {
+   "id": "TRD-0601",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudns.net",
+   "nota": "Tranco, puesto 601"
+  },
+  {
+   "id": "TRD-0602",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "supercell.com",
+   "nota": "Tranco, puesto 602"
+  },
+  {
+   "id": "TRD-0603",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tripadvisor.com",
+   "nota": "Tranco, puesto 603"
+  },
+  {
+   "id": "TRD-0604",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "samsungapps.com",
+   "nota": "Tranco, puesto 604"
+  },
+  {
+   "id": "TRD-0605",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "comcast.com",
+   "nota": "Tranco, puesto 605"
+  },
+  {
+   "id": "TRD-0606",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ks-cdn.com",
+   "nota": "Tranco, puesto 606"
+  },
+  {
+   "id": "TRD-0607",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ieee.org",
+   "nota": "Tranco, puesto 607"
+  },
+  {
+   "id": "TRD-0608",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shopee.com.br",
+   "nota": "Tranco, puesto 608"
+  },
+  {
+   "id": "TRD-0609",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "time.com",
+   "nota": "Tranco, puesto 609"
+  },
+  {
+   "id": "TRD-0610",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mdpi.com",
+   "nota": "Tranco, puesto 610"
+  },
+  {
+   "id": "TRD-0611",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "herokudns.com",
+   "nota": "Tranco, puesto 611"
+  },
+  {
+   "id": "TRD-0612",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "unesco.org",
+   "nota": "Tranco, puesto 612"
+  },
+  {
+   "id": "TRD-0613",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "live.net",
+   "nota": "Tranco, puesto 613"
+  },
+  {
+   "id": "TRD-0614",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wix.com",
+   "nota": "Tranco, puesto 614"
+  },
+  {
+   "id": "TRD-0615",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "resolver.arpa",
+   "nota": "Tranco, puesto 615"
+  },
+  {
+   "id": "TRD-0616",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "techcrunch.com",
+   "nota": "Tranco, puesto 616"
+  },
+  {
+   "id": "TRD-0617",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "intercom.io",
+   "nota": "Tranco, puesto 617"
+  },
+  {
+   "id": "TRD-0618",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "iso.org",
+   "nota": "Tranco, puesto 618"
+  },
+  {
+   "id": "TRD-0619",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dreamhost.com",
+   "nota": "Tranco, puesto 619"
+  },
+  {
+   "id": "TRD-0620",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hotjar.com",
+   "nota": "Tranco, puesto 620"
+  },
+  {
+   "id": "TRD-0621",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vkuser.net",
+   "nota": "Tranco, puesto 621"
+  },
+  {
+   "id": "TRD-0622",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "target.com",
+   "nota": "Tranco, puesto 622"
+  },
+  {
+   "id": "TRD-0623",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rlcdn.com",
+   "nota": "Tranco, puesto 623"
+  },
+  {
+   "id": "TRD-0624",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bamgrid.com",
+   "nota": "Tranco, puesto 624"
+  },
+  {
+   "id": "TRD-0625",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mynetname.net",
+   "nota": "Tranco, puesto 625"
+  },
+  {
+   "id": "TRD-0626",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "onetrust.com",
+   "nota": "Tranco, puesto 626"
+  },
+  {
+   "id": "TRD-0627",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ring.com",
+   "nota": "Tranco, puesto 627"
+  },
+  {
+   "id": "TRD-0628",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gmail.com",
+   "nota": "Tranco, puesto 628"
+  },
+  {
+   "id": "TRD-0629",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sagepub.com",
+   "nota": "Tranco, puesto 629"
+  },
+  {
+   "id": "TRD-0630",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vidaahub.com",
+   "nota": "Tranco, puesto 630"
+  },
+  {
+   "id": "TRD-0631",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ddns.net",
+   "nota": "Tranco, puesto 631"
+  },
+  {
+   "id": "TRD-0632",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "meta.com",
+   "nota": "Tranco, puesto 632"
+  },
+  {
+   "id": "TRD-0633",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.fr",
+   "nota": "Tranco, puesto 633"
+  },
+  {
+   "id": "TRD-0634",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdn20.com",
+   "nota": "Tranco, puesto 634"
+  },
+  {
+   "id": "TRD-0635",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "squarespace.com",
+   "nota": "Tranco, puesto 635"
+  },
+  {
+   "id": "TRD-0636",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "t-s1-msedge.net",
+   "nota": "Tranco, puesto 636"
+  },
+  {
+   "id": "TRD-0637",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "avito.ru",
+   "nota": "Tranco, puesto 637"
+  },
+  {
+   "id": "TRD-0638",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "digitalocean.com",
+   "nota": "Tranco, puesto 638"
+  },
+  {
+   "id": "TRD-0639",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "stackadapt.com",
+   "nota": "Tranco, puesto 639"
+  },
+  {
+   "id": "TRD-0640",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "attn.tv",
+   "nota": "Tranco, puesto 640"
+  },
+  {
+   "id": "TRD-0641",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "t-msedge.net",
+   "nota": "Tranco, puesto 641"
+  },
+  {
+   "id": "TRD-0642",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "box.com",
+   "nota": "Tranco, puesto 642"
+  },
+  {
+   "id": "TRD-0643",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "optimizely.com",
+   "nota": "Tranco, puesto 643"
+  },
+  {
+   "id": "TRD-0644",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "accuweather.com",
+   "nota": "Tranco, puesto 644"
+  },
+  {
+   "id": "TRD-0645",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "smaato.net",
+   "nota": "Tranco, puesto 645"
+  },
+  {
+   "id": "TRD-0646",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bitrix24.ru",
+   "nota": "Tranco, puesto 646"
+  },
+  {
+   "id": "TRD-0647",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "doubleverify.com",
+   "nota": "Tranco, puesto 647"
+  },
+  {
+   "id": "TRD-0648",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ikea.com",
+   "nota": "Tranco, puesto 648"
+  },
+  {
+   "id": "TRD-0649",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ups.com",
+   "nota": "Tranco, puesto 649"
+  },
+  {
+   "id": "TRD-0650",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vercel-dns-3.com",
+   "nota": "Tranco, puesto 650"
+  },
+  {
+   "id": "TRD-0651",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "telegraph.co.uk",
+   "nota": "Tranco, puesto 651"
+  },
+  {
+   "id": "TRD-0652",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "supabase.co",
+   "nota": "Tranco, puesto 652"
+  },
+  {
+   "id": "TRD-0653",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "service.gov.uk",
+   "nota": "Tranco, puesto 653"
+  },
+  {
+   "id": "TRD-0654",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "msidentity.com",
+   "nota": "Tranco, puesto 654"
+  },
+  {
+   "id": "TRD-0655",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "loc.gov",
+   "nota": "Tranco, puesto 655"
+  },
+  {
+   "id": "TRD-0656",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "merriam-webster.com",
+   "nota": "Tranco, puesto 656"
+  },
+  {
+   "id": "TRD-0657",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gtm-a2b2.com",
+   "nota": "Tranco, puesto 657"
+  },
+  {
+   "id": "TRD-0658",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.ca",
+   "nota": "Tranco, puesto 658"
+  },
+  {
+   "id": "TRD-0659",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "telephony.goog",
+   "nota": "Tranco, puesto 659"
+  },
+  {
+   "id": "TRD-0660",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spectrum.com",
+   "nota": "Tranco, puesto 660"
+  },
+  {
+   "id": "TRD-0661",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "verisign.com",
+   "nota": "Tranco, puesto 661"
+  },
+  {
+   "id": "TRD-0662",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "inner-active.mobi",
+   "nota": "Tranco, puesto 662"
+  },
+  {
+   "id": "TRD-0663",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nike.com",
+   "nota": "Tranco, puesto 663"
+  },
+  {
+   "id": "TRD-0664",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rfc-editor.org",
+   "nota": "Tranco, puesto 664"
+  },
+  {
+   "id": "TRD-0665",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hicloud.com",
+   "nota": "Tranco, puesto 665"
+  },
+  {
+   "id": "TRD-0666",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "usatoday.com",
+   "nota": "Tranco, puesto 666"
+  },
+  {
+   "id": "TRD-0667",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dyingbirds.com",
+   "nota": "Tranco, puesto 667"
+  },
+  {
+   "id": "TRD-0668",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "imrworldwide.com",
+   "nota": "Tranco, puesto 668"
+  },
+  {
+   "id": "TRD-0669",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bytedns1.com",
+   "nota": "Tranco, puesto 669"
+  },
+  {
+   "id": "TRD-0670",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "oneme.ru",
+   "nota": "Tranco, puesto 670"
+  },
+  {
+   "id": "TRD-0671",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "berkeley.edu",
+   "nota": "Tranco, puesto 671"
+  },
+  {
+   "id": "TRD-0672",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fda.gov",
+   "nota": "Tranco, puesto 672"
+  },
+  {
+   "id": "TRD-0673",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "zpath.net",
+   "nota": "Tranco, puesto 673"
+  },
+  {
+   "id": "TRD-0674",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "easebar.com",
+   "nota": "Tranco, puesto 674"
+  },
+  {
+   "id": "TRD-0675",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tencent.com",
+   "nota": "Tranco, puesto 675"
+  },
+  {
+   "id": "TRD-0676",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "enacdn.net",
+   "nota": "Tranco, puesto 676"
+  },
+  {
+   "id": "TRD-0677",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fontawesome.com",
+   "nota": "Tranco, puesto 677"
+  },
+  {
+   "id": "TRD-0678",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sl-reverse.com",
+   "nota": "Tranco, puesto 678"
+  },
+  {
+   "id": "TRD-0679",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "binance.com",
+   "nota": "Tranco, puesto 679"
+  },
+  {
+   "id": "TRD-0680",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jotform.com",
+   "nota": "Tranco, puesto 680"
+  },
+  {
+   "id": "TRD-0681",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ui-dns.com",
+   "nota": "Tranco, puesto 681"
+  },
+  {
+   "id": "TRD-0682",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tubi.io",
+   "nota": "Tranco, puesto 682"
+  },
+  {
+   "id": "TRD-0683",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "elpais.com",
+   "nota": "Tranco, puesto 683"
+  },
+  {
+   "id": "TRD-0684",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bidswitch.net",
+   "nota": "Tranco, puesto 684"
+  },
+  {
+   "id": "TRD-0685",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cbsnews.com",
+   "nota": "Tranco, puesto 685"
+  },
+  {
+   "id": "TRD-0686",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "primevideo.com",
+   "nota": "Tranco, puesto 686"
+  },
+  {
+   "id": "TRD-0687",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "life360.com",
+   "nota": "Tranco, puesto 687"
+  },
+  {
+   "id": "TRD-0688",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cambridge.org",
+   "nota": "Tranco, puesto 688"
+  },
+  {
+   "id": "TRD-0689",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sberbank.ru",
+   "nota": "Tranco, puesto 689"
+  },
+  {
+   "id": "TRD-0690",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nintendo.net",
+   "nota": "Tranco, puesto 690"
+  },
+  {
+   "id": "TRD-0691",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hstgr.net",
+   "nota": "Tranco, puesto 691"
+  },
+  {
+   "id": "TRD-0692",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "manutouch.com.cn",
+   "nota": "Tranco, puesto 692"
+  },
+  {
+   "id": "TRD-0693",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xhamster.com",
+   "nota": "Tranco, puesto 693"
+  },
+  {
+   "id": "TRD-0694",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.in",
+   "nota": "Tranco, puesto 694"
+  },
+  {
+   "id": "TRD-0695",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kick.com",
+   "nota": "Tranco, puesto 695"
+  },
+  {
+   "id": "TRD-0696",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "britannica.com",
+   "nota": "Tranco, puesto 696"
+  },
+  {
+   "id": "TRD-0697",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spiegel.de",
+   "nota": "Tranco, puesto 697"
+  },
+  {
+   "id": "TRD-0698",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "alipaydns.com",
+   "nota": "Tranco, puesto 698"
+  },
+  {
+   "id": "TRD-0699",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gosuslugi.ru",
+   "nota": "Tranco, puesto 699"
+  },
+  {
+   "id": "TRD-0700",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "itch.io",
+   "nota": "Tranco, puesto 700"
+  },
+  {
+   "id": "TRD-0701",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "palmplaystore.com",
+   "nota": "Tranco, puesto 701"
+  },
+  {
+   "id": "TRD-0702",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "redhat.com",
+   "nota": "Tranco, puesto 702"
+  },
+  {
+   "id": "TRD-0703",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "stripchat.com",
+   "nota": "Tranco, puesto 703"
+  },
+  {
+   "id": "TRD-0704",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "deepseek.com",
+   "nota": "Tranco, puesto 704"
+  },
+  {
+   "id": "TRD-0705",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fb.com",
+   "nota": "Tranco, puesto 705"
+  },
+  {
+   "id": "TRD-0706",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lemonde.fr",
+   "nota": "Tranco, puesto 706"
+  },
+  {
+   "id": "TRD-0707",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "free.fr",
+   "nota": "Tranco, puesto 707"
+  },
+  {
+   "id": "TRD-0708",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "surveymonkey.com",
+   "nota": "Tranco, puesto 708"
+  },
+  {
+   "id": "TRD-0709",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dnse0.com",
+   "nota": "Tranco, puesto 709"
+  },
+  {
+   "id": "TRD-0710",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "deepl.com",
+   "nota": "Tranco, puesto 710"
+  },
+  {
+   "id": "TRD-0711",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bandcamp.com",
+   "nota": "Tranco, puesto 711"
+  },
+  {
+   "id": "TRD-0712",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "uber.com",
+   "nota": "Tranco, puesto 712"
+  },
+  {
+   "id": "TRD-0713",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "outbrain.com",
+   "nota": "Tranco, puesto 713"
+  },
+  {
+   "id": "TRD-0714",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "asus.com",
+   "nota": "Tranco, puesto 714"
+  },
+  {
+   "id": "TRD-0715",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.es",
+   "nota": "Tranco, puesto 715"
+  },
+  {
+   "id": "TRD-0716",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bugsnag.com",
+   "nota": "Tranco, puesto 716"
+  },
+  {
+   "id": "TRD-0717",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gumgum.com",
+   "nota": "Tranco, puesto 717"
+  },
+  {
+   "id": "TRD-0718",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "typekit.net",
+   "nota": "Tranco, puesto 718"
+  },
+  {
+   "id": "TRD-0719",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "python.org",
+   "nota": "Tranco, puesto 719"
+  },
+  {
+   "id": "TRD-0720",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dv.tech",
+   "nota": "Tranco, puesto 720"
+  },
+  {
+   "id": "TRD-0721",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shopeemobile.com",
+   "nota": "Tranco, puesto 721"
+  },
+  {
+   "id": "TRD-0722",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rings.solutions",
+   "nota": "Tranco, puesto 722"
+  },
+  {
+   "id": "TRD-0723",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wildberries.ru",
+   "nota": "Tranco, puesto 723"
+  },
+  {
+   "id": "TRD-0724",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "zoho.com",
+   "nota": "Tranco, puesto 724"
+  },
+  {
+   "id": "TRD-0725",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "quantserve.com",
+   "nota": "Tranco, puesto 725"
+  },
+  {
+   "id": "TRD-0726",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wpguardian.com",
+   "nota": "Tranco, puesto 726"
+  },
+  {
+   "id": "TRD-0727",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pinimg.com",
+   "nota": "Tranco, puesto 727"
+  },
+  {
+   "id": "TRD-0728",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wpguardian.io",
+   "nota": "Tranco, puesto 728"
+  },
+  {
+   "id": "TRD-0729",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vecdnlb.com",
+   "nota": "Tranco, puesto 729"
+  },
+  {
+   "id": "TRD-0730",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "netflix.net",
+   "nota": "Tranco, puesto 730"
+  },
+  {
+   "id": "TRD-0731",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.it",
+   "nota": "Tranco, puesto 731"
+  },
+  {
+   "id": "TRD-0732",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ivi.ru",
+   "nota": "Tranco, puesto 732"
+  },
+  {
+   "id": "TRD-0733",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bidr.io",
+   "nota": "Tranco, puesto 733"
+  },
+  {
+   "id": "TRD-0734",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mhverifier.ru",
+   "nota": "Tranco, puesto 734"
+  },
+  {
+   "id": "TRD-0735",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "craigslist.org",
+   "nota": "Tranco, puesto 735"
+  },
+  {
+   "id": "TRD-0736",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cookielaw.org",
+   "nota": "Tranco, puesto 736"
+  },
+  {
+   "id": "TRD-0737",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "auth0.com",
+   "nota": "Tranco, puesto 737"
+  },
+  {
+   "id": "TRD-0738",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "newrelic.com",
+   "nota": "Tranco, puesto 738"
+  },
+  {
+   "id": "TRD-0739",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "anydesk.com",
+   "nota": "Tranco, puesto 739"
+  },
+  {
+   "id": "TRD-0740",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ya.ru",
+   "nota": "Tranco, puesto 740"
+  },
+  {
+   "id": "TRD-0741",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudinary.com",
+   "nota": "Tranco, puesto 741"
+  },
+  {
+   "id": "TRD-0742",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nel.goog",
+   "nota": "Tranco, puesto 742"
+  },
+  {
+   "id": "TRD-0743",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "airbnb.com",
+   "nota": "Tranco, puesto 743"
+  },
+  {
+   "id": "TRD-0744",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "creativecdn.com",
+   "nota": "Tranco, puesto 744"
+  },
+  {
+   "id": "TRD-0745",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adriver.ru",
+   "nota": "Tranco, puesto 745"
+  },
+  {
+   "id": "TRD-0746",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "agkn.com",
+   "nota": "Tranco, puesto 746"
+  },
+  {
+   "id": "TRD-0747",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shopee.co.id",
+   "nota": "Tranco, puesto 747"
+  },
+  {
+   "id": "TRD-0748",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "viber.com",
+   "nota": "Tranco, puesto 748"
+  },
+  {
+   "id": "TRD-0749",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "apnews.com",
+   "nota": "Tranco, puesto 749"
+  },
+  {
+   "id": "TRD-0750",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "360.cn",
+   "nota": "Tranco, puesto 750"
+  },
+  {
+   "id": "TRD-0751",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "agora.io",
+   "nota": "Tranco, puesto 751"
+  },
+  {
+   "id": "TRD-0752",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "globalsign.com",
+   "nota": "Tranco, puesto 752"
+  },
+  {
+   "id": "TRD-0753",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lijit.com",
+   "nota": "Tranco, puesto 753"
+  },
+  {
+   "id": "TRD-0754",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mediafire.com",
+   "nota": "Tranco, puesto 754"
+  },
+  {
+   "id": "TRD-0755",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cmediahub.ru",
+   "nota": "Tranco, puesto 755"
+  },
+  {
+   "id": "TRD-0756",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bild.de",
+   "nota": "Tranco, puesto 756"
+  },
+  {
+   "id": "TRD-0757",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "homedepot.com",
+   "nota": "Tranco, puesto 757"
+  },
+  {
+   "id": "TRD-0758",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sedo.com",
+   "nota": "Tranco, puesto 758"
+  },
+  {
+   "id": "TRD-0759",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yelp.com",
+   "nota": "Tranco, puesto 759"
+  },
+  {
+   "id": "TRD-0760",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dbankcloud.com",
+   "nota": "Tranco, puesto 760"
+  },
+  {
+   "id": "TRD-0761",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wattpad.com",
+   "nota": "Tranco, puesto 761"
+  },
+  {
+   "id": "TRD-0762",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "incapdns.net",
+   "nota": "Tranco, puesto 762"
+  },
+  {
+   "id": "TRD-0763",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "yahoodns.net",
+   "nota": "Tranco, puesto 763"
+  },
+  {
+   "id": "TRD-0764",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "netlify.app",
+   "nota": "Tranco, puesto 764"
+  },
+  {
+   "id": "TRD-0765",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "1rx.io",
+   "nota": "Tranco, puesto 765"
+  },
+  {
+   "id": "TRD-0766",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hugedomains.com",
+   "nota": "Tranco, puesto 766"
+  },
+  {
+   "id": "TRD-0767",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "googlezip.net",
+   "nota": "Tranco, puesto 767"
+  },
+  {
+   "id": "TRD-0768",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lenovo.com",
+   "nota": "Tranco, puesto 768"
+  },
+  {
+   "id": "TRD-0769",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jamfcloud.com",
+   "nota": "Tranco, puesto 769"
+  },
+  {
+   "id": "TRD-0770",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "chess.com",
+   "nota": "Tranco, puesto 770"
+  },
+  {
+   "id": "TRD-0771",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "marriott.com",
+   "nota": "Tranco, puesto 771"
+  },
+  {
+   "id": "TRD-0772",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ovscdns.com",
+   "nota": "Tranco, puesto 772"
+  },
+  {
+   "id": "TRD-0773",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "safebrowsing.apple",
+   "nota": "Tranco, puesto 773"
+  },
+  {
+   "id": "TRD-0774",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "independent.co.uk",
+   "nota": "Tranco, puesto 774"
+  },
+  {
+   "id": "TRD-0775",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hihonorcloud.com",
+   "nota": "Tranco, puesto 775"
+  },
+  {
+   "id": "TRD-0776",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "linode.com",
+   "nota": "Tranco, puesto 776"
+  },
+  {
+   "id": "TRD-0777",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nikkei.com",
+   "nota": "Tranco, puesto 777"
+  },
+  {
+   "id": "TRD-0778",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "shalltry.com",
+   "nota": "Tranco, puesto 778"
+  },
+  {
+   "id": "TRD-0779",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "samsungosp.com",
+   "nota": "Tranco, puesto 779"
+  },
+  {
+   "id": "TRD-0780",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdnhwc1.com",
+   "nota": "Tranco, puesto 780"
+  },
+  {
+   "id": "TRD-0781",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dailymail.co.uk",
+   "nota": "Tranco, puesto 781"
+  },
+  {
+   "id": "TRD-0782",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "moloco.com",
+   "nota": "Tranco, puesto 782"
+  },
+  {
+   "id": "TRD-0783",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ovh.net",
+   "nota": "Tranco, puesto 783"
+  },
+  {
+   "id": "TRD-0784",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "beget.ru",
+   "nota": "Tranco, puesto 784"
+  },
+  {
+   "id": "TRD-0785",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wp.pl",
+   "nota": "Tranco, puesto 785"
+  },
+  {
+   "id": "TRD-0786",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cnet.com",
+   "nota": "Tranco, puesto 786"
+  },
+  {
+   "id": "TRD-0787",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "prnewswire.com",
+   "nota": "Tranco, puesto 787"
+  },
+  {
+   "id": "TRD-0788",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mailchimp.com",
+   "nota": "Tranco, puesto 788"
+  },
+  {
+   "id": "TRD-0789",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "welt.de",
+   "nota": "Tranco, puesto 789"
+  },
+  {
+   "id": "TRD-0790",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "criteo.net",
+   "nota": "Tranco, puesto 790"
+  },
+  {
+   "id": "TRD-0791",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "zillow.com",
+   "nota": "Tranco, puesto 791"
+  },
+  {
+   "id": "TRD-0792",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "steamstatic.com",
+   "nota": "Tranco, puesto 792"
+  },
+  {
+   "id": "TRD-0793",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fbsbx.com",
+   "nota": "Tranco, puesto 793"
+  },
+  {
+   "id": "TRD-0794",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mckinsey.com",
+   "nota": "Tranco, puesto 794"
+  },
+  {
+   "id": "TRD-0795",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "gpcloudservice.com",
+   "nota": "Tranco, puesto 795"
+  },
+  {
+   "id": "TRD-0796",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "erome.com",
+   "nota": "Tranco, puesto 796"
+  },
+  {
+   "id": "TRD-0797",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bestbuy.com",
+   "nota": "Tranco, puesto 797"
+  },
+  {
+   "id": "TRD-0798",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "crwdcntrl.net",
+   "nota": "Tranco, puesto 798"
+  },
+  {
+   "id": "TRD-0799",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google.co.uk",
+   "nota": "Tranco, puesto 799"
+  },
+  {
+   "id": "TRD-0800",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "2gis.com",
+   "nota": "Tranco, puesto 800"
+  },
+  {
+   "id": "TRD-0801",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "service-now.com",
+   "nota": "Tranco, puesto 801"
+  },
+  {
+   "id": "TRD-0802",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sentinelone.net",
+   "nota": "Tranco, puesto 802"
+  },
+  {
+   "id": "TRD-0803",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "arcgis.com",
+   "nota": "Tranco, puesto 803"
+  },
+  {
+   "id": "TRD-0804",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "herokuapp.com",
+   "nota": "Tranco, puesto 804"
+  },
+  {
+   "id": "TRD-0805",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rakuten.com",
+   "nota": "Tranco, puesto 805"
+  },
+  {
+   "id": "TRD-0806",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sussybaka.store",
+   "nota": "Tranco, puesto 806"
+  },
+  {
+   "id": "TRD-0807",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "instructure.com",
+   "nota": "Tranco, puesto 807"
+  },
+  {
+   "id": "TRD-0808",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "discordapp.com",
+   "nota": "Tranco, puesto 808"
+  },
+  {
+   "id": "TRD-0809",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kleinanzeigen.de",
+   "nota": "Tranco, puesto 809"
+  },
+  {
+   "id": "TRD-0810",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "px-cloud.net",
+   "nota": "Tranco, puesto 810"
+  },
+  {
+   "id": "TRD-0811",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "azure-devices.net",
+   "nota": "Tranco, puesto 811"
+  },
+  {
+   "id": "TRD-0812",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "onlyfans.com",
+   "nota": "Tranco, puesto 812"
+  },
+  {
+   "id": "TRD-0813",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "recaptcha.net",
+   "nota": "Tranco, puesto 813"
+  },
+  {
+   "id": "TRD-0814",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "frontiersin.org",
+   "nota": "Tranco, puesto 814"
+  },
+  {
+   "id": "TRD-0815",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "liadm.com",
+   "nota": "Tranco, puesto 815"
+  },
+  {
+   "id": "TRD-0816",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vivo.com.cn",
+   "nota": "Tranco, puesto 816"
+  },
+  {
+   "id": "TRD-0817",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ssa.gov",
+   "nota": "Tranco, puesto 817"
+  },
+  {
+   "id": "TRD-0818",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "www.gov.br",
+   "nota": "Tranco, puesto 818"
+  },
+  {
+   "id": "TRD-0819",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "teads.tv",
+   "nota": "Tranco, puesto 819"
+  },
+  {
+   "id": "TRD-0820",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "contentsquare.net",
+   "nota": "Tranco, puesto 820"
+  },
+  {
+   "id": "TRD-0821",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "disneyplus.com",
+   "nota": "Tranco, puesto 821"
+  },
+  {
+   "id": "TRD-0822",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sc-cdn.net",
+   "nota": "Tranco, puesto 822"
+  },
+  {
+   "id": "TRD-0823",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cdnhwc2.com",
+   "nota": "Tranco, puesto 823"
+  },
+  {
+   "id": "TRD-0824",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "imgur.com",
+   "nota": "Tranco, puesto 824"
+  },
+  {
+   "id": "TRD-0825",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ngenix.net",
+   "nota": "Tranco, puesto 825"
+  },
+  {
+   "id": "TRD-0826",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cpmstar.com",
+   "nota": "Tranco, puesto 826"
+  },
+  {
+   "id": "TRD-0827",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adjust.com",
+   "nota": "Tranco, puesto 827"
+  },
+  {
+   "id": "TRD-0828",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "33across.com",
+   "nota": "Tranco, puesto 828"
+  },
+  {
+   "id": "TRD-0829",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "g.co",
+   "nota": "Tranco, puesto 829"
+  },
+  {
+   "id": "TRD-0830",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ameblo.jp",
+   "nota": "Tranco, puesto 830"
+  },
+  {
+   "id": "TRD-0831",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vtwenty.com",
+   "nota": "Tranco, puesto 831"
+  },
+  {
+   "id": "TRD-0832",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nstld.com",
+   "nota": "Tranco, puesto 832"
+  },
+  {
+   "id": "TRD-0833",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "people.com",
+   "nota": "Tranco, puesto 833"
+  },
+  {
+   "id": "TRD-0834",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "readthedocs.io",
+   "nota": "Tranco, puesto 834"
+  },
+  {
+   "id": "TRD-0835",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "a-mo.net",
+   "nota": "Tranco, puesto 835"
+  },
+  {
+   "id": "TRD-0836",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mixpanel.com",
+   "nota": "Tranco, puesto 836"
+  },
+  {
+   "id": "TRD-0837",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "usps.com",
+   "nota": "Tranco, puesto 837"
+  },
+  {
+   "id": "TRD-0838",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "my.com",
+   "nota": "Tranco, puesto 838"
+  },
+  {
+   "id": "TRD-0839",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "digitaloceanspaces.com",
+   "nota": "Tranco, puesto 839"
+  },
+  {
+   "id": "TRD-0840",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fiverr.com",
+   "nota": "Tranco, puesto 840"
+  },
+  {
+   "id": "TRD-0841",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "allegro.pl",
+   "nota": "Tranco, puesto 841"
+  },
+  {
+   "id": "TRD-0842",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kargo.com",
+   "nota": "Tranco, puesto 842"
+  },
+  {
+   "id": "TRD-0843",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xvideos.com",
+   "nota": "Tranco, puesto 843"
+  },
+  {
+   "id": "TRD-0844",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adform.net",
+   "nota": "Tranco, puesto 844"
+  },
+  {
+   "id": "TRD-0845",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "usda.gov",
+   "nota": "Tranco, puesto 845"
+  },
+  {
+   "id": "TRD-0846",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "livejournal.com",
+   "nota": "Tranco, puesto 846"
+  },
+  {
+   "id": "TRD-0847",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "focus.de",
+   "nota": "Tranco, puesto 847"
+  },
+  {
+   "id": "TRD-0848",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "dnse2.com",
+   "nota": "Tranco, puesto 848"
+  },
+  {
+   "id": "TRD-0849",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "theverge.com",
+   "nota": "Tranco, puesto 849"
+  },
+  {
+   "id": "TRD-0850",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "worldbank.org",
+   "nota": "Tranco, puesto 850"
+  },
+  {
+   "id": "TRD-0851",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "google.com.br",
+   "nota": "Tranco, puesto 851"
+  },
+  {
+   "id": "TRD-0852",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "discogs.com",
+   "nota": "Tranco, puesto 852"
+  },
+  {
+   "id": "TRD-0853",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pexels.com",
+   "nota": "Tranco, puesto 853"
+  },
+  {
+   "id": "TRD-0854",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "statuspage.io",
+   "nota": "Tranco, puesto 854"
+  },
+  {
+   "id": "TRD-0855",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "appspot.com",
+   "nota": "Tranco, puesto 855"
+  },
+  {
+   "id": "TRD-0856",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "seznam.cz",
+   "nota": "Tranco, puesto 856"
+  },
+  {
+   "id": "TRD-0857",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudsink.net",
+   "nota": "Tranco, puesto 857"
+  },
+  {
+   "id": "TRD-0858",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "adgrx.com",
+   "nota": "Tranco, puesto 858"
+  },
+  {
+   "id": "TRD-0859",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "imgsmail.ru",
+   "nota": "Tranco, puesto 859"
+  },
+  {
+   "id": "TRD-0860",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mercadolivre.com.br",
+   "nota": "Tranco, puesto 860"
+  },
+  {
+   "id": "TRD-0861",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ssl-images-amazon.com",
+   "nota": "Tranco, puesto 861"
+  },
+  {
+   "id": "TRD-0862",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nbcnews.com",
+   "nota": "Tranco, puesto 862"
+  },
+  {
+   "id": "TRD-0863",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "deloitte.com",
+   "nota": "Tranco, puesto 863"
+  },
+  {
+   "id": "TRD-0864",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "turn.com",
+   "nota": "Tranco, puesto 864"
+  },
+  {
+   "id": "TRD-0865",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "me.com",
+   "nota": "Tranco, puesto 865"
+  },
+  {
+   "id": "TRD-0866",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "unpkg.com",
+   "nota": "Tranco, puesto 866"
+  },
+  {
+   "id": "TRD-0867",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "figma.com",
+   "nota": "Tranco, puesto 867"
+  },
+  {
+   "id": "TRD-0868",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "flipkart.com",
+   "nota": "Tranco, puesto 868"
+  },
+  {
+   "id": "TRD-0869",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ahacdn.me",
+   "nota": "Tranco, puesto 869"
+  },
+  {
+   "id": "TRD-0870",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "epa.gov",
+   "nota": "Tranco, puesto 870"
+  },
+  {
+   "id": "TRD-0871",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wyzecam.com",
+   "nota": "Tranco, puesto 871"
+  },
+  {
+   "id": "TRD-0872",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ebay.de",
+   "nota": "Tranco, puesto 872"
+  },
+  {
+   "id": "TRD-0873",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "poki.com",
+   "nota": "Tranco, puesto 873"
+  },
+  {
+   "id": "TRD-0874",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ted.com",
+   "nota": "Tranco, puesto 874"
+  },
+  {
+   "id": "TRD-0875",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bankofamerica.com",
+   "nota": "Tranco, puesto 875"
+  },
+  {
+   "id": "TRD-0876",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "agoda.com",
+   "nota": "Tranco, puesto 876"
+  },
+  {
+   "id": "TRD-0877",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "unrulymedia.com",
+   "nota": "Tranco, puesto 877"
+  },
+  {
+   "id": "TRD-0878",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ebay.co.uk",
+   "nota": "Tranco, puesto 878"
+  },
+  {
+   "id": "TRD-0879",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pendo.io",
+   "nota": "Tranco, puesto 879"
+  },
+  {
+   "id": "TRD-0880",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.com.br",
+   "nota": "Tranco, puesto 880"
+  },
+  {
+   "id": "TRD-0881",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "onetag-sys.com",
+   "nota": "Tranco, puesto 881"
+  },
+  {
+   "id": "TRD-0882",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "houseofshipping.pk",
+   "nota": "Tranco, puesto 882"
+  },
+  {
+   "id": "TRD-0883",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "eeroup.com",
+   "nota": "Tranco, puesto 883"
+  },
+  {
+   "id": "TRD-0884",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pimpbunny.com",
+   "nota": "Tranco, puesto 884"
+  },
+  {
+   "id": "TRD-0885",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "academia.edu",
+   "nota": "Tranco, puesto 885"
+  },
+  {
+   "id": "TRD-0886",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "biblegateway.com",
+   "nota": "Tranco, puesto 886"
+  },
+  {
+   "id": "TRD-0887",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "smilewanted.com",
+   "nota": "Tranco, puesto 887"
+  },
+  {
+   "id": "TRD-0888",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "appcenter.ms",
+   "nota": "Tranco, puesto 888"
+  },
+  {
+   "id": "TRD-0889",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazonalexa.com",
+   "nota": "Tranco, puesto 889"
+  },
+  {
+   "id": "TRD-0890",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sfdc.net",
+   "nota": "Tranco, puesto 890"
+  },
+  {
+   "id": "TRD-0891",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "company-target.com",
+   "nota": "Tranco, puesto 891"
+  },
+  {
+   "id": "TRD-0892",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bodis.com",
+   "nota": "Tranco, puesto 892"
+  },
+  {
+   "id": "TRD-0893",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "no-ip.com",
+   "nota": "Tranco, puesto 893"
+  },
+  {
+   "id": "TRD-0894",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "networkadvertising.org",
+   "nota": "Tranco, puesto 894"
+  },
+  {
+   "id": "TRD-0895",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "spamhaus.org",
+   "nota": "Tranco, puesto 895"
+  },
+  {
+   "id": "TRD-0896",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "fwmrm.net",
+   "nota": "Tranco, puesto 896"
+  },
+  {
+   "id": "TRD-0897",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pornhub.com",
+   "nota": "Tranco, puesto 897"
+  },
+  {
+   "id": "TRD-0898",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "flurry.com",
+   "nota": "Tranco, puesto 898"
+  },
+  {
+   "id": "TRD-0899",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jetbrains.com",
+   "nota": "Tranco, puesto 899"
+  },
+  {
+   "id": "TRD-0900",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "docker.io",
+   "nota": "Tranco, puesto 900"
+  },
+  {
+   "id": "TRD-0901",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "paramountplus.com",
+   "nota": "Tranco, puesto 901"
+  },
+  {
+   "id": "TRD-0902",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "salesforceliveagent.com",
+   "nota": "Tranco, puesto 902"
+  },
+  {
+   "id": "TRD-0903",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "tiktokw.us",
+   "nota": "Tranco, puesto 903"
+  },
+  {
+   "id": "TRD-0904",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "uk.com",
+   "nota": "Tranco, puesto 904"
+  },
+  {
+   "id": "TRD-0905",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "myspace.com",
+   "nota": "Tranco, puesto 905"
+  },
+  {
+   "id": "TRD-0906",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "corriere.it",
+   "nota": "Tranco, puesto 906"
+  },
+  {
+   "id": "TRD-0907",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "qualtrics.com",
+   "nota": "Tranco, puesto 907"
+  },
+  {
+   "id": "TRD-0908",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "allaboutcookies.org",
+   "nota": "Tranco, puesto 908"
+  },
+  {
+   "id": "TRD-0909",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "themoviedb.org",
+   "nota": "Tranco, puesto 909"
+  },
+  {
+   "id": "TRD-0910",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "vivoglobal.com",
+   "nota": "Tranco, puesto 910"
+  },
+  {
+   "id": "TRD-0911",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "zoom.com",
+   "nota": "Tranco, puesto 911"
+  },
+  {
+   "id": "TRD-0912",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "seedtag.com",
+   "nota": "Tranco, puesto 912"
+  },
+  {
+   "id": "TRD-0913",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lg.com",
+   "nota": "Tranco, puesto 913"
+  },
+  {
+   "id": "TRD-0914",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cloudflarestorage.com",
+   "nota": "Tranco, puesto 914"
+  },
+  {
+   "id": "TRD-0915",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "classlink.com",
+   "nota": "Tranco, puesto 915"
+  },
+  {
+   "id": "TRD-0916",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "blizzard.com",
+   "nota": "Tranco, puesto 916"
+  },
+  {
+   "id": "TRD-0917",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "note.com",
+   "nota": "Tranco, puesto 917"
+  },
+  {
+   "id": "TRD-0918",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "nexusmods.com",
+   "nota": "Tranco, puesto 918"
+  },
+  {
+   "id": "TRD-0919",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "princeton.edu",
+   "nota": "Tranco, puesto 919"
+  },
+  {
+   "id": "TRD-0920",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "flashtalking.com",
+   "nota": "Tranco, puesto 920"
+  },
+  {
+   "id": "TRD-0921",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "latimes.com",
+   "nota": "Tranco, puesto 921"
+  },
+  {
+   "id": "TRD-0922",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "disqus.com",
+   "nota": "Tranco, puesto 922"
+  },
+  {
+   "id": "TRD-0923",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "bund.de",
+   "nota": "Tranco, puesto 923"
+  },
+  {
+   "id": "TRD-0924",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "character.ai",
+   "nota": "Tranco, puesto 924"
+  },
+  {
+   "id": "TRD-0925",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "volcgslb.com",
+   "nota": "Tranco, puesto 925"
+  },
+  {
+   "id": "TRD-0926",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hbr.org",
+   "nota": "Tranco, puesto 926"
+  },
+  {
+   "id": "TRD-0927",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "otto.de",
+   "nota": "Tranco, puesto 927"
+  },
+  {
+   "id": "TRD-0928",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "state.gov",
+   "nota": "Tranco, puesto 928"
+  },
+  {
+   "id": "TRD-0929",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "privacy-mgmt.com",
+   "nota": "Tranco, puesto 929"
+  },
+  {
+   "id": "TRD-0930",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "coupang.com",
+   "nota": "Tranco, puesto 930"
+  },
+  {
+   "id": "TRD-0931",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "repubblica.it",
+   "nota": "Tranco, puesto 931"
+  },
+  {
+   "id": "TRD-0932",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "alphonso.tv",
+   "nota": "Tranco, puesto 932"
+  },
+  {
+   "id": "TRD-0933",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "patreon.com",
+   "nota": "Tranco, puesto 933"
+  },
+  {
+   "id": "TRD-0934",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "go-mpulse.net",
+   "nota": "Tranco, puesto 934"
+  },
+  {
+   "id": "TRD-0935",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hilton.com",
+   "nota": "Tranco, puesto 935"
+  },
+  {
+   "id": "TRD-0936",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ctecdn.cn",
+   "nota": "Tranco, puesto 936"
+  },
+  {
+   "id": "TRD-0937",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "odoo.com",
+   "nota": "Tranco, puesto 937"
+  },
+  {
+   "id": "TRD-0938",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pikabu.ru",
+   "nota": "Tranco, puesto 938"
+  },
+  {
+   "id": "TRD-0939",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "cootlogix.com",
+   "nota": "Tranco, puesto 939"
+  },
+  {
+   "id": "TRD-0940",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "genius.com",
+   "nota": "Tranco, puesto 940"
+  },
+  {
+   "id": "TRD-0941",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "akamaitech.net",
+   "nota": "Tranco, puesto 941"
+  },
+  {
+   "id": "TRD-0942",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "a-msedge.net",
+   "nota": "Tranco, puesto 942"
+  },
+  {
+   "id": "TRD-0943",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pbs.org",
+   "nota": "Tranco, puesto 943"
+  },
+  {
+   "id": "TRD-0944",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mercadolibre.com.ar",
+   "nota": "Tranco, puesto 944"
+  },
+  {
+   "id": "TRD-0945",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ndtv.com",
+   "nota": "Tranco, puesto 945"
+  },
+  {
+   "id": "TRD-0946",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "chaturbate.com",
+   "nota": "Tranco, puesto 946"
+  },
+  {
+   "id": "TRD-0947",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "onet.pl",
+   "nota": "Tranco, puesto 947"
+  },
+  {
+   "id": "TRD-0948",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "curseforge.com",
+   "nota": "Tranco, puesto 948"
+  },
+  {
+   "id": "TRD-0949",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mayoclinic.org",
+   "nota": "Tranco, puesto 949"
+  },
+  {
+   "id": "TRD-0950",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "leiniao.com",
+   "nota": "Tranco, puesto 950"
+  },
+  {
+   "id": "TRD-0951",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "huggingface.co",
+   "nota": "Tranco, puesto 951"
+  },
+  {
+   "id": "TRD-0952",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "app-ads-services.com",
+   "nota": "Tranco, puesto 952"
+  },
+  {
+   "id": "TRD-0953",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "perplexity.ai",
+   "nota": "Tranco, puesto 953"
+  },
+  {
+   "id": "TRD-0954",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amazon.com.au",
+   "nota": "Tranco, puesto 954"
+  },
+  {
+   "id": "TRD-0955",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "msftauth.net",
+   "nota": "Tranco, puesto 955"
+  },
+  {
+   "id": "TRD-0956",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "posthog.com",
+   "nota": "Tranco, puesto 956"
+  },
+  {
+   "id": "TRD-0957",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "rustore.ru",
+   "nota": "Tranco, puesto 957"
+  },
+  {
+   "id": "TRD-0958",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "eu-1-id5-sync.com",
+   "nota": "Tranco, puesto 958"
+  },
+  {
+   "id": "TRD-0959",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hm.com",
+   "nota": "Tranco, puesto 959"
+  },
+  {
+   "id": "TRD-0960",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "huffpost.com",
+   "nota": "Tranco, puesto 960"
+  },
+  {
+   "id": "TRD-0961",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "lowes.com",
+   "nota": "Tranco, puesto 961"
+  },
+  {
+   "id": "TRD-0962",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "youku.com",
+   "nota": "Tranco, puesto 962"
+  },
+  {
+   "id": "TRD-0963",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "translate.goog",
+   "nota": "Tranco, puesto 963"
+  },
+  {
+   "id": "TRD-0964",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "att.net",
+   "nota": "Tranco, puesto 964"
+  },
+  {
+   "id": "TRD-0965",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "revenuecat.com",
+   "nota": "Tranco, puesto 965"
+  },
+  {
+   "id": "TRD-0966",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "thenai.org",
+   "nota": "Tranco, puesto 966"
+  },
+  {
+   "id": "TRD-0967",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xhamster46.desi",
+   "nota": "Tranco, puesto 967"
+  },
+  {
+   "id": "TRD-0968",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "xnxx.com",
+   "nota": "Tranco, puesto 968"
+  },
+  {
+   "id": "TRD-0969",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "caixa.gov.br",
+   "nota": "Tranco, puesto 969"
+  },
+  {
+   "id": "TRD-0970",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "kwcdn.com",
+   "nota": "Tranco, puesto 970"
+  },
+  {
+   "id": "TRD-0971",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "opera-api.com",
+   "nota": "Tranco, puesto 971"
+  },
+  {
+   "id": "TRD-0972",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "washington.edu",
+   "nota": "Tranco, puesto 972"
+  },
+  {
+   "id": "TRD-0973",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "change.org",
+   "nota": "Tranco, puesto 973"
+  },
+  {
+   "id": "TRD-0974",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "jd.com",
+   "nota": "Tranco, puesto 974"
+  },
+  {
+   "id": "TRD-0975",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "flightradar24.com",
+   "nota": "Tranco, puesto 975"
+  },
+  {
+   "id": "TRD-0976",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "inkuai.com",
+   "nota": "Tranco, puesto 976"
+  },
+  {
+   "id": "TRD-0977",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hostedemail.com",
+   "nota": "Tranco, puesto 977"
+  },
+  {
+   "id": "TRD-0978",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "sofascore.com",
+   "nota": "Tranco, puesto 978"
+  },
+  {
+   "id": "TRD-0979",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "clever.com",
+   "nota": "Tranco, puesto 979"
+  },
+  {
+   "id": "TRD-0980",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "costco.com",
+   "nota": "Tranco, puesto 980"
+  },
+  {
+   "id": "TRD-0981",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "docomo.ne.jp",
+   "nota": "Tranco, puesto 981"
+  },
+  {
+   "id": "TRD-0982",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "usgovtrafficmanager.net",
+   "nota": "Tranco, puesto 982"
+  },
+  {
+   "id": "TRD-0983",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "t-mobile.com",
+   "nota": "Tranco, puesto 983"
+  },
+  {
+   "id": "TRD-0984",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "presage.io",
+   "nota": "Tranco, puesto 984"
+  },
+  {
+   "id": "TRD-0985",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "heytapmobi.com",
+   "nota": "Tranco, puesto 985"
+  },
+  {
+   "id": "TRD-0986",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "n-tv.de",
+   "nota": "Tranco, puesto 986"
+  },
+  {
+   "id": "TRD-0987",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "oecd.org",
+   "nota": "Tranco, puesto 987"
+  },
+  {
+   "id": "TRD-0988",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "btloader.com",
+   "nota": "Tranco, puesto 988"
+  },
+  {
+   "id": "TRD-0989",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ys7.com",
+   "nota": "Tranco, puesto 989"
+  },
+  {
+   "id": "TRD-0990",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "amemv.com",
+   "nota": "Tranco, puesto 990"
+  },
+  {
+   "id": "TRD-0991",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ancestry.com",
+   "nota": "Tranco, puesto 991"
+  },
+  {
+   "id": "TRD-0992",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "office365.us",
+   "nota": "Tranco, puesto 992"
+  },
+  {
+   "id": "TRD-0993",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "ozone.ru",
+   "nota": "Tranco, puesto 993"
+  },
+  {
+   "id": "TRD-0994",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "wswebcdn.com",
+   "nota": "Tranco, puesto 994"
+  },
+  {
+   "id": "TRD-0995",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "threema.ch",
+   "nota": "Tranco, puesto 995"
+  },
+  {
+   "id": "TRD-0996",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "porkbun.com",
+   "nota": "Tranco, puesto 996"
+  },
+  {
+   "id": "TRD-0997",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "mps.gov.cn",
+   "nota": "Tranco, puesto 997"
+  },
+  {
+   "id": "TRD-0998",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "pvp.net",
+   "nota": "Tranco, puesto 998"
+  },
+  {
+   "id": "TRD-0999",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "hostgator.com.br",
+   "nota": "Tranco, puesto 999"
+  },
+  {
+   "id": "TRD-1000",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "geobasket.ru",
+   "nota": "Tranco, puesto 1000"
+  }
+ ]
+}

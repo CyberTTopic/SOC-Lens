@@ -33,13 +33,20 @@
 
   function hallazgo(puntos, es, enText) { return { p: puntos, es: es, en: enText }; }
 
+  /* Dominio registrable: las dos últimas etiquetas, salvo sufijos de dos niveles (p. ej. amazon.co.uk). */
+  var SUFIJOS_DOBLES = ['co.uk','com.au','co.jp','co.kr','com.br','com.mx','co.in','com.ar','com.tr','co.nz','com.co','com.cn','co.za','com.pe','com.ve'];
+  function raizRegistrable(partes) {
+    var dos = partes.slice(-2).join('.');
+    if (partes.length >= 3 && SUFIJOS_DOBLES.indexOf(dos) > -1) return partes.slice(-3).join('.');
+    return dos;
+  }
   function analizarUrl(texto) {
     var out = [], raw = String(texto || '').trim(), u;
     if (!raw) return { out: out, score: 0, host: '' };
     try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'http://' + raw); } catch (e) {
       return { out: [hallazgo(10, 'No es una URL válida; revísala a mano.', 'Not a valid URL; review it by hand.')], score: 10, host: '' };
     }
-    var host = u.hostname.toLowerCase(), partes = host.split('.'), raiz = partes.slice(-2).join('.'), tld = partes[partes.length - 1];
+    var host = u.hostname.toLowerCase(), partes = host.split('.'), raiz = raizRegistrable(partes), tld = partes[partes.length - 1];
     var path = (u.pathname || '') + (u.search || '');
     if (/^(javascript|data|file|vbscript):/i.test(u.protocol)) out.push(hallazgo(40, 'Esquema ' + u.protocol.replace(':', '') + ': ejecuta contenido directamente.', 'The ' + u.protocol.replace(':', '') + ': scheme runs content directly.'));
     if (u.protocol === 'http:') out.push(hallazgo(10, 'Sin HTTPS: el contenido puede alterarse en el camino.', 'No HTTPS: the content can be altered in transit.'));
@@ -59,6 +66,52 @@
     if (EXT_EJEC.test(u.pathname)) out.push(hallazgo(25, 'El enlace descarga un archivo ejecutable o comprimido.', 'The link downloads an executable or archive file.'));
     var score = out.reduce(function (a, x) { return a + x.p; }, 0);
     return { out: out, score: Math.min(100, score), host: host };
+  }
+
+  /* ---- Dominio o IP: analiza el nombre o la dirección sin abrir la URL ---- */
+  var IP_PRIVADA = /^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
+  var DDNS_TUNEL = ['duckdns.org', 'no-ip.org', 'no-ip.biz', 'ddns.net', 'hopto.org', 'zapto.org', 'servehttp.com', 'ngrok.io', 'ngrok-free.app', 'trycloudflare.com', 'serveo.net', 'localtunnel.me'];
+  var HOSTING_GRATIS = ['pages.dev', 'workers.dev', 'netlify.app', 'web.app', 'firebaseapp.com', 'glitch.me', 'repl.co', '000webhostapp.com', 'herokuapp.com', 'github.io', 'weebly.com', 'wixsite.com', 'blogspot.com'];
+  function aspectoGenerado(etiqueta) {
+    /* Heurística: un nombre largo con muchos dígitos o una cadena larga sin vocales suele ser generado por software. */
+    if (etiqueta.length < 10) return false;
+    var digitos = (etiqueta.match(/\d/g) || []).length / etiqueta.length;
+    return digitos >= 0.3 || /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(etiqueta);
+  }
+  function analizarDominio(texto) {
+    var out = [], raw = String(texto || '').trim();
+    if (!raw) return { out: out, score: 0, host: '', tipo: '' };
+    var host = raw;
+    if (host.indexOf('://') > -1) { try { host = new URL(host).hostname; } catch (e) { host = host.replace(/^[a-z]+:\/\//i, ''); } }
+    host = host.replace(/^[^@]*@/, '').split(/[\/?#]/)[0].replace(/:\d+$/, '').replace(/\.$/, '').toLowerCase();
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+      if (IP_PRIVADA.test(host)) out.push(hallazgo(0, 'Dirección privada o local: normal dentro de una red, no es un sitio público.', 'Private or local address: normal inside a network, not a public site.'));
+      else out.push(hallazgo(20, 'Dirección IP pública sin nombre de dominio: difícil de verificar y común en infraestructura de ataque.', 'Public IP address without a domain name: hard to verify and common in attack infrastructure.'));
+      var score = out.reduce(function (a, x) { return a + x.p; }, 0);
+      return { out: out, score: score, host: host, tipo: 'ip' };
+    }
+    if (host.indexOf(':') > -1) {
+      out.push(hallazgo(20, 'Dirección IPv6 directa: sin nombre de dominio.', 'Direct IPv6 address: no domain name.'));
+      return { out: out, score: 20, host: host, tipo: 'ip' };
+    }
+    if (!/^[^\s.]+(\.[^\s.]+)+$/.test(host)) {
+      return { out: [hallazgo(10, 'No parece un nombre de dominio válido; revísalo a mano.', 'Does not look like a valid domain name; check it by hand.')], score: 10, host: host, tipo: 'dominio' };
+    }
+    var partes = host.split('.'), raiz = raizRegistrable(partes), tld = partes[partes.length - 1], etiqueta = raiz.split('.')[0];
+    if (host.indexOf('xn--') > -1) out.push(hallazgo(25, 'Dominio en punycode: puede imitar letras de otro dominio.', 'Punycode domain: it can imitate letters of another domain.'));
+    if (/[^\x00-\x7f]/.test(host)) out.push(hallazgo(20, 'El nombre tiene caracteres no latinos.', 'The name contains non-Latin characters.'));
+    if (partes.length > 4) out.push(hallazgo(10, 'Demasiados subdominios (' + partes.length + ').', 'Too many subdomains (' + partes.length + ').'));
+    if ((etiqueta.match(/-/g) || []).length >= 3) out.push(hallazgo(8, 'Nombre con varios guiones: patrón típico de dominios de imitación.', 'Name with several hyphens: typical of look-alike domains.'));
+    if (TLD_RIESGO.indexOf(tld) > -1) out.push(hallazgo(15, 'Extensión de dominio con mucho abuso (.' + tld + ').', 'Domain extension heavily abused (.' + tld + ').'));
+    if (DDNS_TUNEL.indexOf(raiz) > -1) out.push(hallazgo(15, 'Servicio de DNS dinámico o túnel: cualquiera puede crear un nombre en él.', 'Dynamic DNS or tunnel service: anyone can create a name on it.'));
+    else if (HOSTING_GRATIS.indexOf(raiz) > -1) out.push(hallazgo(8, 'Hospedaje gratuito o público: el sitio puede no pertenecer a una organización verificada.', 'Free or public hosting: the site may not belong to a verified organization.'));
+    if (ACORTADORES.indexOf(raiz) > -1 || ACORTADORES.indexOf(host) > -1) out.push(hallazgo(12, 'Acortador de enlaces: no se ve el destino real.', 'Link shortener: the real destination is hidden.'));
+    if (aspectoGenerado(etiqueta)) out.push(hallazgo(15, 'El nombre tiene aspecto generado por software (muchos dígitos o consonantes seguidas).', 'The name looks machine-generated (many digits or consonants in a row).'));
+    MARCAS.forEach(function (m) {
+      if (host.indexOf(m) > -1 && raiz.indexOf(m + '.') !== 0 && (DUENOS[m] || []).indexOf(raiz) < 0) out.push(hallazgo(30, 'Menciona "' + m + '" pero el dominio real es ' + raiz + '.', 'Mentions "' + m + '" but the real domain is ' + raiz + '.'));
+    });
+    var score = out.reduce(function (a, x) { return a + x.p; }, 0);
+    return { out: out, score: Math.min(100, score), host: host, tipo: 'dominio', raiz: raiz };
   }
 
   /* ---- Correo: MIME (multipart anidado, base64, quoted-printable, encabezados codificados) ---- */
@@ -172,7 +225,7 @@
   }
 
   function dominioDe(s) { var m = String(s || '').match(/@([A-Za-z0-9.-]+)/); return m ? m[1].toLowerCase() : ''; }
-  function raizDe(d) { return d ? d.split('.').slice(-2).join('.') : ''; }
+  function raizDe(d) { return d ? raizRegistrable(d.split('.')) : ''; }
 
   function analizarCorreo(raw) {
     var m = parseMime(raw, 0), h = m.h, hojas = m.partes, out = [];
@@ -421,16 +474,18 @@
   function botonExportar() {
     return '<div class="hv-acciones"><button class="ghost sm" type="button" data-export="1">' + esc(L('Descargar resultado (JSON)', 'Download result (JSON)')) + '</button></div>';
   }
+  /* Versión del motor: se muestra en cada resultado y se incluye en la exportación JSON. */
+  var MOTOR = { reglas: '2026-12-08', corpus: '1.0', metodologia: 'METODOLOGIA.md' };
   function bloqueResultado(titulo, res, extra, consejoTxt) {
     var nivel = nivelDe(res.score);
-    window.__hvUltimo = { herramienta: 'analizador-previo', titulo: titulo, puntaje: res.score, nivel: nivel,
+    window.__hvUltimo = { herramienta: 'analizador-previo', motor: MOTOR, titulo: titulo, puntaje: res.score, nivel: nivel,
       hallazgos: res.out.map(function (x) { return { puntos: x.p, descripcion: en() ? x.en : x.es }; }) };
     registrarHistorial(titulo, res.score, nivel);
     return '<div class="hv-result ' + NIVEL[nivel].cls + '">' +
       '<div class="hv-head"><div><b>' + esc(titulo) + '</b>' + (extra || '') + '</div>' + tagNivel(nivel) + '</div>' +
       '<div class="hv-score"><span data-style="width:' + Math.max(4, res.score) + '%"></span></div>' +
       '<p class="hv-consejo">' + esc(consejoTxt || consejo(nivel)) + '</p>' +
-      hallazgosHtml(res.out) + botonExportar() + '</div>';
+      hallazgosHtml(res.out) + '<p class="muted small">' + esc(L('Motor de reglas ' + MOTOR.reglas + ' · corpus de validación ' + MOTOR.corpus + ' · método en ' + MOTOR.metodologia, 'Rule engine ' + MOTOR.reglas + ' · validation corpus ' + MOTOR.corpus + ' · method in ' + MOTOR.metodologia)) + '</p>' + botonExportar() + '</div>';
   }
 
   /* Historial local: solo nombres, puntajes y fechas (no se guarda el contenido analizado). */
@@ -462,6 +517,7 @@
       el.innerHTML = '<div class="hv-hero hv-hero-verde"><h2 id="hvAnaT"></h2><p id="hvAnaP"></p></div>' +
         '<div class="hv-seg" role="tablist" id="hvSeg">' +
           '<button type="button" data-m="url" class="on"></button>' +
+          '<button type="button" data-m="dominio"></button>' +
           '<button type="button" data-m="correo"></button>' +
           '<button type="button" data-m="archivo"></button></div>' +
         '<div class="card hv-panel" id="hvPanel"></div>' +
@@ -477,7 +533,7 @@
   function pintarAnaliza(el) {
     $('hvAnaT').textContent = L('Analizador previo: revisa antes de descargar', 'Pre-download analyzer: check before you download');
     $('hvAnaP').textContent = L('Revisa un enlace, un correo o un archivo dentro de tu navegador. Nada se envía a ningún servicio.', 'Check a link, an email or a file inside your browser. Nothing is sent to any service.');
-    var etiquetas = { url: L('Enlace o sitio', 'Link or site'), correo: L('Correo', 'Email'), archivo: L('Documento o archivo', 'Document or file') };
+    var etiquetas = { url: L('Enlace o sitio', 'Link or site'), dominio: L('Dominio o IP', 'Domain or IP'), correo: L('Correo', 'Email'), archivo: L('Documento o archivo', 'Document or file') };
     el.querySelectorAll('#hvSeg button').forEach(function (b) {
       b.textContent = etiquetas[b.dataset.m];
       b.classList.toggle('on', b.dataset.m === anaModo);
@@ -490,6 +546,17 @@
         '<button class="ghost sm" id="hvEjUrl" type="button">' + esc(L('Ver ejemplo', 'Show example')) + '</button></div>';
       $('hvRunUrl').onclick = function () { var v = $('hvUrl').value; var r = analizarUrl(v); $('hvOut').innerHTML = bloqueResultado(v || '—', r, r.host ? '<div class="muted small">' + esc(L('Dominio: ', 'Domain: ')) + esc(r.host) + '</div>' : ''); };
       $('hvEjUrl').onclick = function () { $('hvUrl').value = 'http://paypal-verificacion.zip-cuenta.top/login?ref=4821'; $('hvRunUrl').click(); };
+    } else if (anaModo === 'dominio') {
+      p.innerHTML = '<label class="hv-label" for="hvDom">' + esc(L('Pega el dominio o la dirección IP (sin http://)', 'Paste the domain or IP address (without http://)')) + '</label>' +
+        '<input id="hvDom" class="hv-input" type="text" spellcheck="false" autocomplete="off" placeholder="paypal-verificacion.zip-cuenta.top">' +
+        '<div class="row start"><button class="btn" id="hvRunDom" type="button">' + esc(L('Analizar dominio o IP', 'Analyze domain or IP')) + '</button>' +
+        '<button class="ghost sm" id="hvEjDom" type="button">' + esc(L('Ver ejemplo', 'Show example')) + '</button></div>';
+      $('hvRunDom').onclick = function () {
+        var v = $('hvDom').value, r = analizarDominio(v);
+        var tipo = r.tipo === 'ip' ? L('Tipo: dirección IP', 'Type: IP address') : L('Tipo: nombre de dominio', 'Type: domain name');
+        $('hvOut').innerHTML = bloqueResultado(v || '—', r, r.host ? '<div class="muted small">' + esc(tipo) + ' · ' + esc(L('Nombre analizado: ', 'Name analyzed: ')) + esc(r.host) + '</div>' : '');
+      };
+      $('hvEjDom').onclick = function () { $('hvDom').value = 'paypal-verificacion.zip-cuenta.top'; $('hvRunDom').click(); };
     } else if (anaModo === 'correo') {
       p.innerHTML = '<label class="hv-label" for="hvMail">' + esc(L('Pega el correo completo con sus encabezados (como texto o HTML)', 'Paste the full email with its headers (as text or HTML)')) + '</label>' +
         '<textarea id="hvMail" class="hv-input hv-area" spellcheck="false" placeholder="From: ..."></textarea>' +
@@ -634,7 +701,7 @@
     }
     if (r.sinReconocer) h += '<p class="muted small">' + esc(L(r.sinReconocer + ' línea(s) sin patrón conocido: revísalas a mano antes de confiar en el resultado.', r.sinReconocer + ' line(s) with no known pattern: review them by hand before trusting the result.')) + '</p>';
     h += '<div class="warn hv-aviso">' + esc(L('Este análisis usa reglas y puede pasar por alto técnicas nuevas. Un comando sin patrones reconocidos no es seguro.', 'This analysis uses rules and can miss new techniques. A command with no recognized patterns is not safe.')) + '</div>';
-    window.__hvUltimo = { herramienta: 'sandbox-comandos', sistema: so, lineas: r.lineas, nivel: r.max,
+    window.__hvUltimo = { herramienta: 'sandbox-comandos', motor: MOTOR, sistema: so, lineas: r.lineas, nivel: r.max,
       patrones: r.hallazgos.map(function (x) { return { id: x.r.id, linea: x.linea, sev: x.r.sev, mitre: x.r.mitre, nombre: en() ? x.r.en.nombre : x.r.es.nombre, que: en() ? x.r.en.que : x.r.es.que, efecto: en() ? x.r.en.efecto : x.r.es.efecto, revisar: en() ? x.r.en.revisar : x.r.es.revisar, mitigar: en() ? x.r.en.mitigar : x.r.es.mitigar }; }),
       decodificado: r.decod.map(function (d) { return d.txt; }), sinReconocer: r.sinReconocer };
     h = botonExportar() + h;
@@ -868,6 +935,7 @@
       else if (tab === 'fw') renderFirewall($('t-fw'));
     },
     _analizarUrl: analizarUrl,
+    _analizarDominio: analizarDominio,
     _analizarFw: function (t, lista) { return analizarFw(parseFw(t), lista ? parseListaLegit(lista) : []); },
     _parseListaLegit: parseListaLegit,
     _parseFw: parseFw,

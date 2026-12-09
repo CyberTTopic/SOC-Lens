@@ -1,0 +1,35 @@
+{
+ "version_corpus": "1.0-ip-benignas-minimo",
+ "fuente": "Resolutores DNS públicos conocidos, escritos a mano por el proyecto. Muestra mínima: no es un corpus de IP benignas.",
+ "nota": "La regla de IP pública marca cualquier IP pública, también estos resolutores. Se deja como medida de la regla, no se ajusta.",
+ "casos": [
+  {
+   "id": "IPB-01",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "8.8.8.8",
+   "nota": "Google Public DNS"
+  },
+  {
+   "id": "IPB-02",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "1.1.1.1",
+   "nota": "Cloudflare DNS"
+  },
+  {
+   "id": "IPB-03",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "9.9.9.9",
+   "nota": "Quad9 DNS"
+  },
+  {
+   "id": "IPB-04",
+   "modulo": "dominio",
+   "esperado": "limpio",
+   "entrada": "208.67.222.222",
+   "nota": "OpenDNS"
+  }
+ ]
+}

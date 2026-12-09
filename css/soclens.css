@@ -554,3 +554,31 @@
   .hero-pro{padding:20px 16px}
   .home-card{min-height:0}
 }
+
+/* ---------- Pulido visual (entrega 40): ritmo, legibilidad y estados. Sin cambios de comportamiento. ---------- */
+  .hero-pro .hero-sub{margin-bottom:28px}
+  .home-grid{gap:14px;margin-top:4px}
+  .home-card{border:1px solid color-mix(in srgb,var(--acc) 32%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 9%,#101a2e),#0d1627);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  body.light .home-card{background:var(--panel)}
+  .home-card:hover{border-color:var(--acc)}
+  .card{box-shadow:0 1px 0 #ffffff08 inset,0 10px 26px #0005;transition:border-color .2s ease}
+  body.light .card{box-shadow:0 1px 2px #0f172a0d,0 8px 22px #0f172a0a}
+  .card:hover{border-color:color-mix(in srgb,var(--cy) 35%,var(--line))}
+  button.btn,button.ghost{min-height:36px}
+  button.ghost.sm,button.btn.sm{min-height:28px}
+  .table-wrap{box-shadow:inset 0 1px 0 #ffffff06}
+  th{font-size:12px;letter-spacing:.02em;text-transform:none}
+  td{line-height:1.5}
+  tbody tr:nth-child(even) td{background:#ffffff04}
+  body.light tbody tr:nth-child(even) td{background:#0f172a05}
+  .kpi{box-shadow:0 8px 22px #0005}
+  .kpi:hover{box-shadow:0 12px 28px #22d3ee1f}
+  .nav button{min-height:38px}
+  .top h1{letter-spacing:-.01em}
+  .src{line-height:1.6}
+  @media (max-width:760px){
+    .hero-pro .hero-sub{margin-bottom:20px}
+    .home-grid{grid-template-columns:1fr}
+  }
+  td:first-child{white-space:nowrap}
+  td:first-child:not(:only-child){font-variant-numeric:tabular-nums}

@@ -1,0 +1,47 @@
+{
+  "version_corpus": "1.0",
+  "nota": "Casos escritos por el proyecto con su etiqueta fijada ANTES de ejecutar el analizador. Son sintéticos y no contienen código dañino ni datos reales. Miden coherencia con las reglas documentadas; no sustituyen un conjunto externo con etiquetas de terceros.",
+  "casos": [
+    { "id": "URL-01", "modulo": "url", "entrada": "https://www.wikipedia.org/", "esperado": "limpio" },
+    { "id": "URL-02", "modulo": "url", "entrada": "https://github.com/cyberttopic/SOC-Lens", "esperado": "limpio" },
+    { "id": "URL-03", "modulo": "url", "entrada": "https://learn.microsoft.com/es-es/", "esperado": "limpio" },
+    { "id": "URL-04", "modulo": "url", "entrada": "https://docs.python.org/3/", "esperado": "limpio" },
+    { "id": "URL-05", "modulo": "url", "entrada": "https://mail.google.com/", "esperado": "limpio" },
+    { "id": "URL-06", "modulo": "url", "entrada": "http://203.0.113.9/login", "esperado": "alerta", "nota": "HTTP con IP directa" },
+    { "id": "URL-07", "modulo": "url", "entrada": "javascript:alert(1)", "esperado": "alerta", "nota": "esquema javascript" },
+    { "id": "URL-08", "modulo": "url", "entrada": "https://xn--pple-43d.example/", "esperado": "alerta", "nota": "punycode" },
+    { "id": "URL-09", "modulo": "url", "entrada": "https://banco.example@203.0.113.50/acceso", "esperado": "alerta", "nota": "arroba antes del host" },
+    { "id": "URL-10", "modulo": "url", "entrada": "http://a.b.c.d.e.f.example/", "esperado": "alerta", "nota": "HTTP y muchos subdominios" },
+
+    { "id": "MAIL-01", "modulo": "correo", "esperado": "limpio",
+      "entrada": "From: Equipo RRHH <rrhh@empresa.example>\nTo: ana@empresa.example\nSubject: Calendario de capacitación\nAuthentication-Results: mx.empresa.example; spf=pass; dkim=pass; dmarc=pass\nContent-Type: text/plain; charset=utf-8\n\nEl calendario está en https://empresa.example/portal/capacitacion\n" },
+    { "id": "MAIL-02", "modulo": "correo", "esperado": "alerta",
+      "entrada": "From: Banco Ejemplo <avisos@banco.example>\nReply-To: cuenta@otro-dominio.example\nSubject: Verifique su cuenta hoy\nAuthentication-Results: mx.destino.example; spf=fail; dkim=fail; dmarc=fail\nContent-Type: text/plain; charset=utf-8\n\nIngrese en http://203.0.113.20/verificar para evitar el bloqueo.\n" },
+    { "id": "MAIL-03", "modulo": "correo", "esperado": "alerta",
+      "entrada": "From: Soporte <soporte@empresa.example>\nSubject: Factura pendiente\nContent-Type: text/plain; charset=utf-8\n\nRevise el enlace adjunto.\n", "nota": "sin resultados de autenticación" },
+
+    { "id": "ARC-01", "modulo": "archivo", "nombre": "informe.pdf", "esperado": "limpio",
+      "contenido": "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n" },
+    { "id": "ARC-02", "modulo": "archivo", "nombre": "acta.txt", "esperado": "limpio",
+      "contenido": "Acta de reunión del equipo.\nTemas: presupuesto trimestral y calendario de guardias.\n" },
+    { "id": "ARC-03", "modulo": "archivo", "nombre": "factura.pdf.exe", "esperado": "alerta",
+      "contenido": "MZ\u0090\u0000\u0003\u0000\u0000\u0000\u0004\u0000\u0000\u0000\u00ff\u00ff\u0000\u0000This program cannot be run in DOS mode.\n", "nota": "doble extensión con cabecera de ejecutable" },
+
+    { "id": "CMD-01", "modulo": "sandbox", "esperado": "limpio", "entrada": "ls -la /var/log", "so": "linux" },
+    { "id": "CMD-02", "modulo": "sandbox", "esperado": "limpio", "entrada": "Get-ChildItem C:\\Users", "so": "windows" },
+    { "id": "CMD-03", "modulo": "sandbox", "esperado": "alerta", "entrada": "rm -rf /", "so": "linux", "nota": "borrado recursivo de la raíz" },
+    { "id": "CMD-04", "modulo": "sandbox", "esperado": "alerta", "entrada": "powershell -nop -w hidden -enc SQBFAFgA", "so": "windows", "nota": "PowerShell codificado y oculto" },
+
+    { "id": "FW-01", "modulo": "firewall", "esperado": "limpio",
+      "entrada": "time=10:00 action=allow srcip=10.0.0.5 dstip=10.0.0.9 dstport=443 proto=6 sentbyte=2048\ntime=10:01 action=allow srcip=10.0.0.5 dstip=10.0.0.9 dstport=443 proto=6 sentbyte=1500\ntime=10:02 action=allow srcip=10.0.0.6 dstip=10.0.0.9 dstport=80 proto=6 sentbyte=900" },
+    { "id": "FW-02", "modulo": "firewall", "esperado": "limpio",
+      "lista": "1.1.1.1",
+      "entrada": "time=10:00 action=allow srcip=10.0.0.5 dstip=1.1.1.1 dstport=53 proto=17 sentbyte=80\ntime=10:01 action=allow srcip=10.0.0.5 dstip=1.1.1.1 dstport=53 proto=17 sentbyte=80", "nota": "DNS a resolutor público que la organización declara legítimo" },
+    { "id": "FW-03", "modulo": "firewall", "esperado": "alerta",
+      "entrada": "time=10:00 action=allow srcip=10.0.0.5 dstip=198.51.100.7 dstport=53 proto=17 sentbyte=90\ntime=10:01 action=allow srcip=10.0.0.5 dstip=198.51.100.7 dstport=53 proto=17 sentbyte=90", "nota": "DNS a resolutor externo no declarado" },
+    { "id": "FW-04", "modulo": "firewall", "esperado": "alerta",
+      "entrada": "time=11:00 action=allow srcip=10.0.0.20 dstip=198.51.100.44 dstport=443 proto=6 sentbyte=73400000", "nota": "salida de más de 50 MB" },
+    { "id": "FW-05", "modulo": "firewall", "esperado": "alerta",
+      "entrada": "time=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.2 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.3 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.4 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.5 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.6 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.7 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.8 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.9 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.10 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.11 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.12 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.13 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.14 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.15 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.16 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.17 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.18 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.19 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.21 dstport=22 proto=6\ntime=12:00 action=deny srcip=198.51.100.77 dstip=10.0.0.22 dstport=22 proto=6", "nota": "barrido de destinos desde un origen externo" }
+  ]
+}
