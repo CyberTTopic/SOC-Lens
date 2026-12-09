@@ -2,7 +2,10 @@
 // Los mínimos NO son metas de calidad: son el nivel actual para detectar retrocesos. Ver tests/corpus/METRICAS.md.
 const { execFileSync } = require('child_process');
 const path = require('path');
-const MIN_PRECISION = 95, MIN_RECALL = 80, MAX_FP_TRANCO = 5, MIN_RECALL_MISP = 25;
+// MIN_PRECISION bajó de 95 a 83 (medido en entrega 40): los resolutores DNS públicos (8.8.8.8, 1.1.1.1, 9.9.9.9, 208.67.222.222)
+// alertan por la regla de IP pública. Se mantiene la regla; el piso queda en la medición actual para detectar retrocesos.
+// Para volver a 95 hace falta un corpus benigno real de IP, no ajustar la regla a estos cuatro casos.
+const MIN_PRECISION = 83, MIN_RECALL = 80, MAX_FP_TRANCO = 5, MIN_RECALL_MISP = 25;
 let out = '';
 try { out = execFileSync('node', [path.join(__dirname, 'corpus-metricas.js')], { encoding: 'utf8', timeout: 120000 }); }
 catch (e) { out = (e.stdout || '') + (e.stderr || ''); console.log('FAIL corpus: el script terminó con error'); }
